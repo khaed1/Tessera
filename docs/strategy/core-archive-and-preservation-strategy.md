@@ -411,3 +411,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Administrators should be able to choose how many audit-log events are displayed per page. Example page sizes include 25, 50, and 100 events; the final available options remain an implementation detail to be determined.
 
 - Administrators should be able to save their individual audit-log viewing preferences, including page size and chronological sort order, so those preferences are applied automatically on subsequent visits. The exact preference-storage mechanism and any additional preferences remain open.
+
+- Audit-log viewing preferences must be stored independently for each administrator. One administrator's saved page size or sort order must not change or override another administrator's preferences.
