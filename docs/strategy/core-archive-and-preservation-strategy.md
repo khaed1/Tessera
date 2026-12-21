@@ -56,6 +56,26 @@ This hybrid direction is intended to balance signal quality and operational focu
 
 Discovery or a monitoring alert does not trigger automatic preservation. Candidates must still pass the applicable eligibility and selection reviews.
 
+### 7. Primary sources and secondary intelligence sources
+
+Tessera's monitoring should distinguish sources that provide direct evidence from sources that help surface leads and context.
+
+**Primary sources** are the preferred starting point for discovering models and verifying changes to their availability. The source landscape should include:
+
+- **GitHub and code-hosting repositories:** model-related repositories, releases, source code, project activity, and maintainer announcements.
+- **Official websites and direct publisher channels:** AI labs, companies, universities, research groups, and individual project or model publishers.
+- **Independent developer communities and open-source projects:** communities and project spaces that may publish or discuss models outside major hosting platforms.
+- **Model-hosting platforms:** including Hugging Face and other relevant hosts, treated as useful sources rather than the sole or authoritative center of Tessera's monitoring.
+
+**Secondary intelligence sources** help identify leads, trends, and early warning signals, but should not by themselves be treated as authoritative proof that a model has disappeared, been restricted, or changed ownership or licensing. They should include both:
+
+- **AI news and analysis publications:** specialist reporting and analysis about model releases, industry developments, policy changes, platform decisions, and restrictions.
+- **Technical newsletters and discovery communities:** curated technical updates, independent project roundups, and community discussions that may surface new or overlooked models.
+
+When a secondary source raises a relevant signal, Tessera should seek confirmation from the relevant primary source or other reliable evidence before recording the event as verified or acting on it.
+
+The user has accepted including both news/analysis sources and technical newsletters/discovery communities. Specific publications, communities, source rankings, and monitoring methods have not yet been selected.
+
 ## Proposed operating framework
 
 ### Candidate assessment pipeline
@@ -102,6 +122,7 @@ Tessera should not assume that every removal is censorship, nor should it promis
 
 - Which specific sources should be included in the initial curated monitoring set?
 - How should broad discovery identify relevant models and emerging sources outside that set?
+- Which specific AI news publications, technical newsletters, and discovery communities should be monitored?
 - What signals should indicate that a model is at risk of disappearing or becoming less available?
 - How should disappearance risk and urgency be assessed?
 - What review cadence and escalation process should apply to high-risk candidates?
