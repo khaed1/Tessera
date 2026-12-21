@@ -351,3 +351,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Tessera's team may view aggregate average ratings separately for each appeal-review feedback dimension. These aggregate results must not reveal contributor identities; the feedback remains anonymous within Tessera. The exact aggregation thresholds, display rules, and treatment of dimensions with insufficient responses remain open.
 
 - Tessera's team may filter aggregate appeal-review feedback ratings by time period, in addition to viewing cumulative averages. Example periods such as the last 30 or 90 days are illustrative; the available period presets and any custom-range capability remain open.
+
+- Tessera's team may compare aggregate appeal-review feedback ratings across different time periods to identify trends and assess whether contributors' reported experience is improving or deteriorating. Comparisons must retain the separate dimensions and anonymity safeguards; interpretation should account for response volume and the availability of “Unable to assess” responses.
