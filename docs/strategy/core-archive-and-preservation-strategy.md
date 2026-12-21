@@ -599,3 +599,22 @@ The architecture should:
 IPFS, Filecoin, Arweave, BitTorrent, and other systems are examples of possible integrations, not final technology selections. Their suitability, operational characteristics, economic models, and integration priorities remain subject to separate evaluation.
 
 This direction establishes the architectural principle only. It does not yet select specific backends, define replication counts or retention periods, or prescribe implementation details.
+
+## Phased Core Archive Admission and Curation
+
+Tessera should use a phased approach to model admission and curation. During the initial launch and early operational stage, the Tessera organization will lead and perform the Core Archive work itself: discovering and proposing candidate models, conducting eligibility and preservation assessments, making admission decisions, and carrying out or coordinating publication and preservation.
+
+This initial organization-led model is an intentional practical starting point. Tessera does not need to establish a fully distributed community governance body or delegate final admission authority before it has an operating archive, demonstrated review practices, and an active contributor community.
+
+The initial process should nevertheless be transparent and evidence-based:
+
+- Tessera should publish the admission principles, eligibility requirements, and broad selection criteria it applies.
+- Candidate proposals and supporting evidence may be received from community members, researchers, publishers, independent node operators, and institutions. Receiving a proposal does not guarantee admission.
+- The Tessera team is responsible for checking provenance, rights and licensing, privacy, safety, preservation feasibility, and the candidate's value to the collection as a whole.
+- Admission decisions should have a recorded outcome and rationale, with relevant evidence and provenance retained. The process should provide a way to submit corrections or additional evidence and to request reconsideration.
+- Funding or sponsorship must not purchase admission, priority that overrides the published criteria, or control over preservation decisions.
+- The organization-led authority applies to admission into Tessera's own Core Archive. It does not grant Tessera authority over independently operated community archives, which may establish and publish their own admission policies.
+
+As Tessera matures, it may progressively broaden community participation and delegate or share defined parts of review and admission governance. Any transition should be based on demonstrated operational capacity, clear accountability, conflict-of-interest safeguards, and governance rules. The timing, composition, voting arrangements, and exact delegation model remain open; no immediate transfer to a community committee is required.
+
+Admission into the preservation network remains subject to the established protocol-level non-deletion principle: once content has been accepted and preserved under that network's rules, later changes in the organization's curation preferences must not create a unilateral network-wide deletion power. Admission authority and post-admission deletion authority are separate matters.
