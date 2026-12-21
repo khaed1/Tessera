@@ -359,3 +359,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Exported appeal-review feedback reports should contain data and tables only. Chart and graph generation is not required as part of the export capability; visual analysis may be handled separately outside Tessera.
 
 - Appeal-review feedback report exports are initiated manually by authorized Tessera team members when needed. Automatic scheduled exports (such as weekly or monthly exports) are not required.
+
+- Access to appeal-review feedback reports and the ability to export them are restricted to authorized Tessera administrators. Ordinary team members do not receive these permissions by default. The exact administrator roles, permission granularity, and audit requirements for viewing or exporting reports remain open.
