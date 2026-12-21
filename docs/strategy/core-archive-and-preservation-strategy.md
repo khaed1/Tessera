@@ -458,3 +458,8 @@ For every successful Audit Log export, Tessera retains the generated file's hash
 ### Audit Log retention policy
 
 The default policy is to retain Audit Log records without a predefined expiration period. This is not an absolute prohibition on removal: narrowly scoped exceptions may be necessary to meet applicable legal, privacy, or other binding requirements. Any such exception must be documented and handled under an explicit, auditable policy rather than through routine age-based deletion. The exact exception criteria, authorization, process, and treatment of affected records remain open.
+
+
+### Audit Log tamper resistance
+
+Tessera should protect Audit Log records against unauthorized or silent alteration, deletion, or rewriting, including by users with administrative privileges. This protection should use multiple layers and include mechanisms for detecting and verifying the integrity of the audit history. The existing read-only policy for administrators remains in force: corrections are recorded as new, auditable events rather than changing original events. The specific integrity mechanisms, trust boundaries, key management, verification frequency, and response to detected tampering remain open for architectural design.
