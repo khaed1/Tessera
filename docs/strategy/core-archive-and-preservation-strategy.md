@@ -343,3 +343,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Appeal-review experience feedback uses separate evaluations for multiple dimensions rather than a single overall score. Initial dimensions include clarity of the decision explanation, perceived fairness of the review, and adherence to the stated review process. The exact rating scale and any additional dimensions remain open.
 
 - Appeal-review experience feedback is limited to the structured, separate dimension ratings. Contributors cannot add free-text comments alongside these ratings.
+
+- Each appeal-review feedback dimension uses a five-star rating scale (1 to 5 stars), providing a simple numeric rating for each dimension. The exact meaning/description of each star level remains open.
