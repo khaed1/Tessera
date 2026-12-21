@@ -327,3 +327,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Each appeal is assigned to a single reviewer who is responsible for reviewing the submitted information and issuing the appeal decision. Appeal decisions are not made by a multi-reviewer committee under this policy.
 
 - The appeal reviewer does not have to be different from the reviewer who issued the original rejection. The same person may review the appeal; independent reassignment is not required by this policy.
+
+- Contributors may see the identity of the reviewer who issued the appeal decision, alongside the appeal status and concise decision explanation. This does not grant access to the reviewer's internal notes or deliberations.
