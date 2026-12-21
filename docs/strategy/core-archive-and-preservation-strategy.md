@@ -482,3 +482,8 @@ The Audit Log should have independent backups and a recovery capability designed
 
 
 - Tessera should periodically test Audit Log backups through restoration exercises and integrity checks. Backup creation alone is insufficient: the tests should establish that backup copies are readable, restorable, and consistent with the Audit Log's integrity requirements. The testing cadence, scope, automation, evidence records, and handling of failed tests remain open for architectural design.
+
+
+### Security monitoring for the Audit Log
+
+Tessera should automatically monitor security-relevant activity involving the Audit Log and alert authorized administrators when unusual or suspicious patterns are detected. Examples include unauthorized access attempts, repeated denials of sensitive operations, and failures of Audit Log integrity verification. Monitoring should distinguish individual events from meaningful patterns and preserve enough evidence for investigation. The detection rules, thresholds, alert channels, escalation procedures, and response playbooks remain open for security and architectural design.
