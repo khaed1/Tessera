@@ -479,3 +479,6 @@ The Audit Log should have independent backups and a recovery capability designed
 
 
 - Restoring the Audit Log from backup should require approval by two authorized administrators. The person initiating the restoration must not be able to provide both approvals alone; the process should enforce separation between the requester and the second approver. The exact eligible roles, approval evidence, emergency handling, and restoration workflow remain open for architectural and policy design.
+
+
+- Tessera should periodically test Audit Log backups through restoration exercises and integrity checks. Backup creation alone is insufficient: the tests should establish that backup copies are readable, restorable, and consistent with the Audit Log's integrity requirements. The testing cadence, scope, automation, evidence records, and handling of failed tests remain open for architectural design.
