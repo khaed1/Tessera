@@ -393,3 +393,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Audit-log correction requests and their review outcomes are restricted to administrators. Ordinary Tessera team members cannot view these requests or decisions; visibility is available to all administrators as specified above, not only those directly involved.
 
 - Authorized Tessera administrators may export the audit log, including audit-log correction requests and their approval or rejection decisions, in CSV and Excel formats. Export access remains restricted to administrators; the exact export fields, filtering options, and safeguards against exposing sensitive information remain open.
+
+- Audit-log exports, including correction requests and their review decisions, are initiated manually by authorized administrators when needed. Automatic scheduled or recurring exports are not required.
