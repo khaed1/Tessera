@@ -269,6 +269,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Editing submitted contributions with version history (accepted direction):** contributors should be able to edit their submissions after sending them. Edits must not silently overwrite the prior submission: Tessera should retain a version history showing the earlier and revised content, edit timestamps, and the contributor's pseudonymous or attributed identity as applicable. Reviewers should be able to distinguish the originally submitted material from later changes, and material edits may require renewed review. The exact rules for edits after acceptance or rejection, notification of reviewers and commenters, and how version history is displayed publicly remain open questions.
 
+
+**Contributor self-withdrawal of pending submissions (accepted direction):** contributors should be able to delete/withdraw their own submission while it is still pending review (including **Under Review** or **Additional Information Required**). Once Tessera has issued a final decision (**Accepted** or **Rejected**), the contributor may not unilaterally delete the submission through this self-service action; any subsequent removal or restriction is governed by a separate Tessera policy. The detailed treatment of the review history, public visibility, and any legal or privacy-based removal exceptions remains open.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
