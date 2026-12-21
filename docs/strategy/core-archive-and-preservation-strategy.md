@@ -260,6 +260,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Contributor reputation based on contribution history (accepted direction):** Tessera should support a contributor reputation signal informed by the quality and outcomes of their previous contributions, such as the relevance, accuracy, provenance, and usefulness of evidence they have submitted over time. Reputation may help reviewers assess contribution history and prioritize review, but it must not be treated as proof that a new submission is correct, replace claim-level evidence assessment, or grant contributors authority to approve or modify canonical records. The system should account for corrections, disputed outcomes, contribution context, and the possibility of good-faith mistakes; it should avoid reducing reputation to raw submission volume or community votes. The exact reputation criteria, weighting, transparency, privacy, anti-gaming safeguards, and appeal/correction process remain open questions.
 
+
+**Public contributor reputation profiles (accepted direction):** contributor reputation should be visible publicly on contributor profiles, rather than being an internal-only signal for Tessera reviewers. Public presentation should explain what the reputation reflects and its limitations, and should avoid implying that reputation guarantees the accuracy of any individual submission or gives the contributor authority over canonical records. The design should account for privacy and consent, pseudonymous participation where appropriate, contextual contribution history, good-faith corrections, and safeguards against manipulation or popularity bias. The exact metrics, display format, identity controls, and appeal/correction process remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
