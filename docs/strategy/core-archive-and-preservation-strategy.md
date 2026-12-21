@@ -473,3 +473,6 @@ The Audit Log should be logically independent from Tessera's primary operational
 ### Audit Log backup and disaster recovery
 
 The Audit Log should have independent backups and a recovery capability designed to allow the audit history to be restored and its integrity verified even after complete loss of Tessera's primary system. Backup and recovery arrangements should preserve the Audit Log's logical separation and tamper-resistance objectives. The backup architecture, replication topology, backup cadence, retention tiers, recovery objectives, restore authorization, and verification procedures remain open for architectural design.
+
+
+- At least one Audit Log backup copy should be kept in a storage location or environment independent of the primary infrastructure. This separation is intended to reduce the risk that compromise or a disaster affecting the primary environment will also destroy or expose every backup. The exact geographic separation, provider model, isolation controls, and number of copies remain open for architectural design.
