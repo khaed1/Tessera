@@ -2182,3 +2182,26 @@ The strategic principles are:
 - **Compatibility with independent evolution:** Conformance criteria should support protocol evolution and independent implementations without giving one institution unilateral power to block compatible alternatives.
 
 These principles establish quality standards and conformance independence as strategic requirements. They do not select a certification organization, test framework, mandatory test suite, compliance label, accreditation process, or enforcement mechanism. Those details remain open for later protocol and ecosystem design.
+
+
+## Release and Change Management Independence
+
+Tessera must be able to evolve without making the founding organization, official application, a single release channel, or one update service the mandatory authority for distributing changes. Protocol specifications, implementations, applications, and supporting services have distinct release lifecycles and must remain independently maintainable while preserving compatibility and verifiability.
+
+The strategic principles are:
+
+- **Separate release domains:** Protocol versions, data formats, client applications, node implementations, tools, and optional services should have distinguishable release identities and lifecycles. A release in one domain must not silently redefine another.
+- **Independent release capability:** Independent maintainers and organizations should be able to publish compatible releases of their own implementations without permission from the founding organization or dependence on its infrastructure.
+- **Verifiable release provenance:** Releases should provide evidence about their source, publisher or maintainer claims, version, build context where available, and integrity. Such claims must remain distinguishable from independently verified facts.
+- **No automatic trust in official releases:** An update must not be considered safe or authentic solely because it is distributed by Tessera's founding organization or official application. Users and operators should be able to verify relevant evidence independently.
+- **Transparent change records:** Material changes should have documented descriptions, rationale, affected components, compatibility implications, and known risks. Changes should not silently alter protocol behavior or historical interpretation.
+- **Independent update channels:** Implementations should not require one central update server or release channel. Alternative distribution and verification paths should remain possible.
+- **No forced central updates:** The founding organization or a service provider must not have a universal mechanism to force updates onto independently operated nodes. Operators retain control over their deployments, while security advisories and compatibility information should make risks of outdated versions understandable.
+- **Compatibility and migration clarity:** Releases should identify supported protocol and data-format versions, transitions, deprecations, and any breaking changes. Migration guidance should preserve the ability to interpret and verify historical records.
+- **Reproducible and inspectable builds where feasible:** Build instructions, source references, dependency information, and reproducibility evidence should be published where practical. Limits caused by toolchains, hardware, or external dependencies should be disclosed.
+- **Rollback and recovery considerations:** Release processes should consider failed or compromised updates, safe recovery, and preservation of existing data and evidence. Rollback must not silently erase valid historical events or conceal that a release was deployed.
+- **Security response without release monopoly:** Coordinated security fixes and advisories should be possible across independent implementations, without implying that one organization can compel every operator to install a particular release.
+- **Historical release preservation:** Relevant release artifacts, metadata, signatures, change records, and compatibility information should remain discoverable and verifiable over time where rights and practical constraints permit.
+- **Honest release status:** Experimental, preview, stable, deprecated, withdrawn, and compromised statuses should be clearly distinguished and supported by traceable evidence. A status label alone is not proof of safety or correctness.
+
+These principles establish release and change management independence as strategic requirements. They do not select a versioning scheme, package manager, build system, signing algorithm, update protocol, release authority, or mandatory rollout policy. Those details remain open for later technical and governance design.
