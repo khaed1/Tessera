@@ -511,3 +511,17 @@ Tessera is intended to be decentralized at both the infrastructure and governanc
 - **Legitimate constraints:** Copyright, privacy, safety, and binding legal obligations still require defined handling. Such constraints must not be treated as an unrestricted or hidden power to control or erase the wider network.
 
 The detailed governance model, decision mechanisms, node responsibilities, protocol design, dispute handling, and implementation choices remain open and must be developed consistently with this principle.
+
+
+### Protocol-Level Non-Deletion and Replicated Preservation
+
+The intended preservation guarantee is a protocol- and architecture-level invariant, not merely a governance policy or an administrative permission rule.
+
+- The protocol and associated smart contracts must not expose a governance or administrator operation capable of globally deleting preserved model or dataset content, or invalidating all independently held copies.
+- Once content is accepted into the preservation network, the design must cause or coordinate replication across multiple independent parties and storage systems, so that the founding organization, a governance body, or control of a single service cannot remove it from the network.
+- The design may use multiple complementary distribution and preservation systems (for example, IPFS, Filecoin, Arweave, and BitTorrent), subject to their distinct persistence, availability, and incentive properties. No single storage network or provider should be treated as an unconditional guarantee of permanent availability.
+- An individual node or storage provider may be able to stop serving or delete its own local copy, but this must not give it the ability to erase copies held independently elsewhere. The preservation design must account for replication, independent custody, continued availability, and recovery when providers disappear.
+- Governance may define admission, curation, discovery, or other bounded network policies, but it must not be able to override the protocol-level non-deletion invariant for content already preserved.
+- The intended guarantee is resistance to network-wide or governance-driven deletion by design. It must not be represented as a literal guarantee against every conceivable physical catastrophe, simultaneous loss of all copies, cryptographic compromise, or failure of every independent storage provider.
+
+The exact replication requirements, storage commitments, smart-contract constraints, upgradeability assumptions, economic incentives, and availability/recovery mechanisms require separate technical specification and verification.
