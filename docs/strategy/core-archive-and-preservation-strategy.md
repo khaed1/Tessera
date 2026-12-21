@@ -365,3 +365,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Tessera should maintain an audit log for every administrator action that views or exports appeal-review feedback reports, recording at minimum who performed the action and when it occurred. The exact event fields, retention period, access controls, and audit-log review process remain open.
 
 - The audit log should also record failed or denied access attempts involving appeal-review feedback reports, including attempts by users who are not authorized to view or export them. The exact event fields and handling of unauthenticated attempts remain open.
+
+- Authorized Tessera administrators should be able to review the audit log for appeal-review feedback report access and export activity through an interface within Tessera. The exact filtering, search, and display capabilities remain open.
