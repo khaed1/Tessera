@@ -407,3 +407,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Authorized Tessera administrators should be able to view audit-log events in either ascending or descending chronological order. The default ordering should show the newest events first. The exact timestamp semantics and any additional sorting options remain open.
 
 - The audit-log interface should support pagination rather than requiring all events to load at once. This should allow administrators to navigate large audit histories in manageable pages. The page size, navigation controls, and pagination strategy remain open.
+
+- Administrators should be able to choose how many audit-log events are displayed per page. Example page sizes include 25, 50, and 100 events; the final available options remain an implementation detail to be determined.
