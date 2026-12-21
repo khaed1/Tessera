@@ -1456,3 +1456,22 @@ Guiding principles:
 - **Respect for independent operation:** Advisories and fixes should be expressed in implementation-neutral terms wherever possible. Independent implementations and node operators should be able to assess the issue and make informed decisions without depending exclusively on a Tessera-controlled service.
 
 This direction establishes coordinated vulnerability handling, proportionate disclosure, and transparent incident response as ecosystem-wide principles. It does not select a particular security-response team, disclosure deadline, severity scoring system, bug-bounty program, mandatory update mechanism, or emergency governance structure. Those details remain open for later design and must remain consistent with decentralization, institutional independence, privacy, and the prohibition on unrestricted centralized emergency authority.
+
+
+## Availability, Resilience, and Resistance to Disruption
+
+Tessera should be designed so that failures, attacks, or withdrawal of individual infrastructure providers do not create a single point of failure capable of disabling the network's essential functions. Resilience should be achieved through independent operation, multiple access and retrieval paths, verifiable replication, and graceful degradation rather than dependence on a central service.
+
+Guiding principles:
+
+- **No single point of failure:** Core network functions should not depend exclusively on the official Model Hub, one organization, one operator, one hosting provider, one storage network, one gateway, or one software implementation.
+- **Multiple independent access paths:** Where practical, participants should be able to discover, retrieve, verify, and exchange preserved content through more than one independently operated route. The failure or blocking of one route should not automatically make content unreachable through all others.
+- **Independent and verifiable replication:** Preservation copies should be distributed across genuinely independent operators and infrastructure domains. Replication claims must be distinguishable from verified availability, and copies must remain independently checkable against established integrity references.
+- **Graceful degradation:** If parts of the network become unavailable, unaffected functions should continue where feasible. Loss of advanced discovery, analytics, a particular interface, or an optional service should not automatically prevent basic retrieval and integrity verification.
+- **Recovery and continuity:** Network components should support restoration after outages, provider withdrawal, software failure, or compromise. Recovery must preserve established identities, provenance evidence, and historical records rather than silently replacing or discarding them.
+- **Resistance to concentrated disruption:** Resilience planning should consider correlated failures and coordinated disruption, including shared ownership, hosting, upstream providers, network dependencies, and geographic concentration. A large number of nominally separate nodes is not sufficient if they depend on the same underlying infrastructure.
+- **No availability guarantees beyond evidence:** Tessera should report preservation and availability status accurately. Replication and decentralization reduce risks but cannot guarantee uninterrupted access or permanent availability under every physical, economic, legal, or adversarial condition.
+- **Separation of preservation from interface availability:** The continued existence and integrity of preserved copies should not depend on the continued operation of a particular website, application, gateway, or discovery service.
+- **Independent operation and recovery:** Participants should be able to operate compatible access, retrieval, and verification mechanisms without permission from or continuous coordination with the founding organization.
+
+This establishes resilience, multiple independent paths, and graceful degradation as foundational design requirements. It does not select a specific replication protocol, availability threshold, redundancy factor, routing mechanism, recovery-time objective, storage provider, or network topology. Those details remain open for later technical and operational design and must remain consistent with decentralization, verifiable preservation, privacy, and institutional independence.
