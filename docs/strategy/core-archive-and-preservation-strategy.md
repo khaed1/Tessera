@@ -403,3 +403,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Authorized Tessera administrators should be able to search and filter the audit log. Initial useful filter dimensions include the responsible administrator, date or time range, operation/event type, and operation outcome (such as successful, failed, or denied). The exact search syntax, filter combinations, indexing, and interface behavior remain open.
 
 - Authorized Tessera administrators should be able to open an individual audit-log event and inspect its recorded details, not only a summary. This includes the event data and any evidence or related records linked to that event, subject to applicable access controls and sensitive-information protections. The exact detail fields, evidence-link behavior, and redaction rules remain open.
+
+- Authorized Tessera administrators should be able to view audit-log events in either ascending or descending chronological order. The default ordering should show the newest events first. The exact timestamp semantics and any additional sorting options remain open.
