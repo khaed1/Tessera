@@ -257,6 +257,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Community feedback on evidence and comments (accepted direction):** community members should be able to provide lightweight feedback on the usefulness of submissions, evidence, and discussion contributions—for example, **Helpful** or **Not Helpful**. This feedback may help reviewers discover useful material and prioritize further examination, but it is not proof of factual accuracy and must not automatically change a claim's verification status, confidence assessment, or canonical record. Tessera's reviewers remain responsible for evaluating evidence quality, provenance, independence, and relevance. The exact voting eligibility, abuse resistance, display of aggregate feedback, and safeguards against popularity bias remain open questions.
 
+
+**Contributor reputation based on contribution history (accepted direction):** Tessera should support a contributor reputation signal informed by the quality and outcomes of their previous contributions, such as the relevance, accuracy, provenance, and usefulness of evidence they have submitted over time. Reputation may help reviewers assess contribution history and prioritize review, but it must not be treated as proof that a new submission is correct, replace claim-level evidence assessment, or grant contributors authority to approve or modify canonical records. The system should account for corrections, disputed outcomes, contribution context, and the possibility of good-faith mistakes; it should avoid reducing reputation to raw submission volume or community votes. The exact reputation criteria, weighting, transparency, privacy, anti-gaming safeguards, and appeal/correction process remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
