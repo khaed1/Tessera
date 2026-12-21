@@ -1157,3 +1157,21 @@ Guiding principles:
 - **No immunity through institutional position:** Seniority, founding status, governance membership, or control of institutional resources must not exempt anyone from independent scrutiny.
 
 The specific appointment process, reviewer qualifications, funding safeguards, evidentiary standards, access to records, investigation timelines, appeal routes, and remedies for obstruction remain open for later governance design.
+
+## Protection of Witnesses and Investigation Participants
+
+Tessera should protect witnesses and other people who provide information, evidence, or cooperation in good faith during investigations and accountability reviews. These safeguards complement whistleblower protections and should apply whether or not the person initiated the report.
+
+Guiding principles:
+
+- **Protection against retaliation and intimidation:** No person should face threats, harassment, coercion, discrimination, or adverse treatment because they provide evidence, act as a witness, or otherwise cooperate honestly with a review.
+- **Confidentiality and identity protection:** A witness's identity and sensitive information should be disclosed only when necessary for a legitimate investigative or procedural purpose, with appropriate safeguards and notice where feasible.
+- **Need-to-know access:** Access to witness identities, statements, and supporting materials should be limited to people who require them for the investigation, review, or a fair response process.
+- **Evidence integrity:** Witness protection must not involve destroying, concealing, falsifying, or improperly altering evidence. Relevant material should be preserved and handled in a way that supports reliable assessment.
+- **Fair process for all parties:** Protective measures should be balanced with the subject's right to understand and respond to the substance of allegations. Where identity disclosure is restricted, the process should consider alternative ways to test the evidence fairly.
+- **Protection against indirect pressure:** Safeguards should account for retaliation through employment, governance access, reputation, funding relationships, administrative procedures, or coordinated conduct.
+- **Good-faith cooperation:** Protection should extend to honest cooperation even when the information provided is incomplete, mistaken, or does not ultimately substantiate the allegation.
+- **No immunity for deliberate fabrication:** Knowingly fabricated evidence or intentionally misleading testimony may be addressed through fair procedures, without treating ordinary inconsistencies, memory limitations, or good-faith mistakes as misconduct.
+- **Appropriate support and remedies:** The process should provide reasonable ways to report intimidation or retaliation and seek protective measures or remedies, with independent handling where the alleged retaliator has influence over the ordinary process.
+
+The specific confidentiality rules, identity-disclosure thresholds, protective measures, support arrangements, evidentiary procedures, and remedies remain open for later governance and institutional design.
