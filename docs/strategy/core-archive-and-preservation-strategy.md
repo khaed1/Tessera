@@ -650,3 +650,17 @@ Tessera should publish enough information about individual admission decisions t
 The criteria are intended to guide reasoned judgment, not to create a rigid numerical ranking or guarantee admission to every candidate that meets some individual criteria. Portfolio-aware selection remains important: a candidate's contribution to the collection as a whole may affect its priority relative to other eligible candidates. Criteria, definitions, and operational guidance may evolve, but changes should be published and should not be applied deceptively or retroactively to misrepresent earlier decisions.
 
 Publishing selection criteria and decision rationales supports accountability and community understanding. It does not transfer initial admission authority away from the Tessera organization during the initial organization-led phase, nor does it give donors, publishers, or outside parties a right to dictate admission outcomes.
+
+
+## Version-Level Preservation and Model History
+
+The Core Archive should treat each preserved model version as a distinct historical artifact. The arrival of a newer release must not silently replace, overwrite, or erase an earlier preserved version.
+
+- **Distinct version records:** Each admitted and preserved version should have its own identifiable record and associated files or manifests. Where the available evidence supports it, records should capture the publisher's version identifier, release information, observation and preservation dates, and relevant provenance.
+- **Preserve prior versions:** Preserving a newer version does not automatically make an earlier version obsolete or remove its historical value. Earlier preserved versions should remain part of the archive, subject to the archive's established eligibility and preservation commitments.
+- **No silent replacement:** Changes to the contents of a version must be detectable. A materially different file set should be represented as a distinct version or preservation event, with updated manifests and cryptographic integrity identifiers, rather than silently replacing previously preserved bytes.
+- **Represent version relationships:** Where evidence supports it, Tessera should record relationships such as successor release, correction, re-upload, derivative, fine-tune, or other known lineage. These relationships must not imply equivalence or common authorship where that is not established.
+- **Distinguish official releases from derivatives:** Community modifications, fine-tunes, conversions, repackagings, and other derivatives should have their own records and provenance. They must not be presented as official publisher releases unless supported by evidence.
+- **Retain uncertainty and provenance:** Version identifiers and lineage may be incomplete or ambiguous. Tessera should preserve source references and confidence status rather than inventing a definitive version history.
+
+This establishes the preservation principle for version history. The exact version identity schema, manifest format, treatment of corrected or re-uploaded files, and detailed relationships between releases and derivatives remain open for later design.
