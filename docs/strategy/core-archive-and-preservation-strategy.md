@@ -443,3 +443,7 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The separate plain-text hash file should include the original audit-log export filename to identify which export file the hash belongs to. The exact text-file schema and any additional metadata remain open.
 
 - The separate plain-text hash file should also include the date and time when the corresponding audit-log export file was generated. The exact timestamp format and timezone representation remain open.
+
+### Audit Log export integrity hash retention
+
+For every successful Audit Log export, Tessera retains the generated file's hash in the Audit Log entry for that export, alongside the operation metadata. This retained hash provides an integrity reference associated with the recorded export event. The hash algorithm and exact representation remain open.
