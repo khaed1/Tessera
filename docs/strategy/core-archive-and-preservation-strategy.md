@@ -2116,3 +2116,25 @@ The strategic principles are:
 - **Honest limits:** No decentralized design can guarantee perfectly accurate global time or an indisputable chronology for every event. Tessera should represent uncertainty and conflicting evidence rather than claim certainty that the available mechanisms cannot establish.
 
 These principles establish time and synchronization independence as strategic requirements. They do not select a consensus protocol, trusted timestamping authority, clock synchronization algorithm, logical-clock scheme, event-ordering mechanism, or time format. Those details remain open for later protocol, security, and interoperability design.
+
+
+## Shared State and Consistency Independence
+
+Tessera is a decentralized network in which independent nodes may temporarily observe different subsets or versions of shared information because of latency, intermittent connectivity, concurrent activity, partial failures, or malicious behavior. The protocol must not assume that every node always holds an identical, globally synchronized view of network state. It should distinguish temporary divergence from genuine conflict, invalid data, and deliberate manipulation, while preserving evidence and enabling independently verifiable convergence where appropriate.
+
+The strategic principles are:
+
+- **No assumption of instantaneous global consistency:** Nodes may have incomplete or temporarily different views of shared state. Such differences alone do not establish compromise, misconduct, or invalidity.
+- **Distinguish divergence from conflict:** Delayed, missing, reordered, or not-yet-observed information should be distinguished from mutually incompatible claims or records, and both should be distinguished from evidence of tampering.
+- **Preserve conflicting evidence:** Conflicting records and claims should not be silently overwritten or discarded merely to produce an appearance of uniformity. Their origins, relationships, verification status, and resolution history should remain traceable.
+- **Validation by data type and purpose:** Rules for validating model identities, archive records, provenance claims, integrity evidence, operational state, and authorization should reflect the properties and risks of each category. A single generic rule or vote must not determine the validity of all data.
+- **Evidence over popularity:** The number of nodes, copies, reports, or endorsements supporting a state does not by itself prove that state correct, authentic, or independent. Validation should consider evidence quality, provenance, and correlated control.
+- **Independent verification:** Compatible nodes and external tools should be able to verify relevant records and transitions against published protocol rules and evidence, without trusting one node or service as the exclusive source of truth.
+- **Convergence without historical erasure:** Nodes should be able to reconcile their views and converge where protocol rules and evidence permit, while retaining significant prior states, conflicts, corrections, and the reasons for resolution.
+- **Explicit uncertainty and unresolved conflicts:** Where available evidence or protocol rules do not justify a definitive resolution, the network should preserve and communicate the unresolved status rather than manufacture certainty.
+- **Resilience to partial failure and adversarial state:** A compromised, unavailable, or inconsistent node should not automatically invalidate unrelated network functions or force all participants to adopt its view. Conflicting or suspicious inputs should be contained and evaluated within their scope.
+- **Separate current state from historical record:** A record's current status, present authorization, and historical existence are distinct. Changes in current state must not silently rewrite the history of model identities, archive events, or previously recorded evidence.
+- **No unilateral central reconciliation authority:** No institution, gateway, index, operator, or governance body should acquire an unrestricted power to declare the entire network's shared history valid or invalid solely by virtue of its position.
+- **Honest consistency guarantees:** Tessera should state the consistency and convergence properties actually provided by each protocol function. It must not imply immediate global agreement, universal availability, or automatic resolution of every conflict.
+
+These principles establish shared-state and consistency independence as strategic requirements. They do not select a consensus algorithm, replication model, conflict-free data structure, state machine, finality rule, conflict-resolution procedure, or consistency guarantee. Those choices remain open for later protocol, security, and operational design.
