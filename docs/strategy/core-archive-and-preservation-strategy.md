@@ -245,6 +245,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Independent review for reconsideration requests (accepted direction):** where operationally feasible, a reconsideration request should be reviewed by someone other than the reviewer who made the original rejection decision. This separation is intended to reduce individual bias and conflicts of interest and to provide a meaningful second look at the submission and any new evidence. If an independent reviewer is unavailable, Tessera should record that limitation and must not represent the reconsideration as independently reviewed. Reviewer assignment rules, conflict-of-interest handling, and escalation for disputed outcomes remain open questions.
 
+
+**Scope of rejection explanations for contributors (accepted direction):** contributors should receive a concise, understandable explanation when a submission is rejected, identifying the main reason for the outcome without exposing detailed internal deliberations, private reviewer notes, sensitive information, or internal moderation/security procedures. The explanation should still be sufficiently specific to help the contributor understand the decision and, where appropriate, what kind of new evidence or clarification could support a reconsideration request. The exact explanation templates and disclosure boundaries remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
