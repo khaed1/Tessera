@@ -417,3 +417,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Administrators should be able to export the currently filtered or searched audit-log results, rather than being limited to exporting the entire audit log. The export should reflect the active search and filter criteria at the time it is initiated. Exact export behavior for pagination, selected columns, and result limits remains open.
 
 - Before downloading an audit-log export, administrators should be able to preview the export contents so they can inspect which records and data will be included. The preview should reflect the active search and filter criteria. The exact preview layout, row limits, and treatment of very large exports remain open.
+
+- During audit-log export preparation, administrators should be able to exclude specific records and/or fields from the export after reviewing the preview and before downloading the file. These exclusions affect the exported file only; they must not alter or delete the underlying audit-log records. The exact exclusion controls, permission boundaries, and safeguards against omitting required audit information remain open.
