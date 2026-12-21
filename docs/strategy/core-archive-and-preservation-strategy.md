@@ -1986,3 +1986,23 @@ The strategic principles are:
 - **Evidence-based responses:** Concerns about monopolization or exclusion should be assessed using observable dependencies and conduct, with proportionate responses and transparent reasoning rather than assumptions based solely on market share, wealth, or reputation.
 
 These principles establish economic neutrality and anti-monopolization as strategic requirements. They do not define competition-law conclusions, market-share thresholds, price controls, antitrust enforcement powers, a mandatory marketplace, or a specific economic model. Such matters remain subject to applicable law and later institutional, economic, and technical analysis.
+
+
+## Independence from Centralized Financial Dependency
+
+Tessera's essential protocol, archive, and preservation commitments should not depend on the continued financial support, discretion, or goodwill of one funder, donor, sponsor, investor, institution, revenue source, or funding platform. Financial resilience should be designed around diversified and replaceable sources of support, transparent dependencies, and continuity planning. Funding may enable the work, but it must not become a mechanism through which any single financial actor acquires control over the protocol, archive, governance, or preservation priorities.
+
+The strategic principles are:
+
+- **No single-source financial dependency:** Essential protocol and Core Archive functions should not rely on one funder, sponsor, donor, investor, commercial partner, grant program, or funding platform as an irreplaceable source of support.
+- **Diversified funding:** Where feasible, pursue a balanced mix of independent contributions, public donations, purpose-specific donations, grants, institutional sponsorships, in-kind contributions, and optional commercial services. The appropriate mix may evolve with the project's scale and operating needs.
+- **Financial independence of core preservation:** Core Archive commitments should have a continuity plan that does not assume optional commercial services, model execution revenue, token value, or speculative market activity will automatically finance preservation.
+- **Reserves and continuity planning:** Consider appropriate financial reserves, staged commitments, and contingency plans to protect essential preservation and protocol functions during funding interruptions. Reserve targets and funding policies remain open until costs and obligations are understood.
+- **No financial control rights by default:** Funding, donations, sponsorships, investment, purchasing volume, or the provision of in-kind resources must not automatically confer governance authority, privileged access, veto rights, control over archive admission, or influence over preservation decisions.
+- **Transparent funding dependencies:** Material sources of support, restrictions, conditions, conflicts, and concentration risks should be disclosed to an appropriate degree, while respecting legitimate privacy and security constraints.
+- **Independence of preservation decisions:** Funding conditions must not silently distort archival selection, integrity findings, historical records, or access and verification rules. Any restricted or sponsored preservation activity should remain distinguishable from the independently governed Core Archive.
+- **Replaceable funding relationships:** Tessera should avoid contractual, technical, or operational arrangements that make essential functions impossible to continue when a funder or funding platform withdraws, changes terms, or becomes unavailable.
+- **No compulsory financial participation:** Basic protocol participation and access should not require donations, investment, token ownership, or payment to a central Tessera entity, subject to clearly identified costs of optional third-party services.
+- **Honest financial limits:** Diversification reduces concentration risk but does not guarantee adequate funding. Tessera should communicate funding gaps, obligations, and continuity risks without presenting long-term preservation as financially guaranteed.
+
+These principles establish independence from centralized financial dependency as a strategic requirement. They do not select a legal fundraising structure, reserve amount, funding allocation formula, donor-benefit policy, token model, or specific revenue mix. Those decisions remain open for later analysis based on actual costs, scale, legal obligations, and operational experience.
