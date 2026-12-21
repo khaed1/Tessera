@@ -183,7 +183,9 @@ Model-level monitoring histories should be linked to the relevant persistent Pub
 
 These links must be evidence-backed and preserve the nature and confidence of each relationship (for example, published by, maintained by, or contributed to). A link must not imply ownership, endorsement, or responsibility beyond what the evidence supports. Where attribution is uncertain, disputed, or unverified, that status should remain explicit rather than being presented as a confirmed relationship.
 
-The exact relationship taxonomy, evidence model, and handling of publisher changes over time remain open questions.
+Publisher-to-model relationships should be time-aware and historically preserved. When a model's publisher, maintainer, or contributor relationships change, Tessera should retain the earlier relationship and record the new one with the available effective dates or observed dates, evidence, and confidence status. Historical relationships should not be silently overwritten by the current relationship; the record should make clear which associations are current, ended, disputed, or unverified.
+
+The exact relationship taxonomy, evidence model, date semantics, and process for correcting historical attribution remain open questions.
 
 ### Model-level monitoring history (accepted direction)
 
