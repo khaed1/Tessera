@@ -371,3 +371,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The audit log for appeal-review feedback report access and export activity is read-only: administrators may review its records through the Tessera interface, but they cannot manually edit or delete audit events. The exact retention, integrity-protection, and exceptional correction procedures remain open.
 
 - If an audit-log event is found to contain an error, an authorized correction may be recorded as a new, documented event linked to the original. The original audit event must remain unchanged; the correction record should preserve the relationship to the original event. The exact authorization, correction fields, and review procedure remain open.
+
+- Permission to add documented correction events to the audit log is restricted to specifically designated administrators, rather than being available to every administrator by default. The exact role definition, authorization workflow, and permission-management controls remain open.
