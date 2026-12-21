@@ -487,3 +487,8 @@ The Audit Log should have independent backups and a recovery capability designed
 ### Security monitoring for the Audit Log
 
 Tessera should automatically monitor security-relevant activity involving the Audit Log and alert authorized administrators when unusual or suspicious patterns are detected. Examples include unauthorized access attempts, repeated denials of sensitive operations, and failures of Audit Log integrity verification. Monitoring should distinguish individual events from meaningful patterns and preserve enough evidence for investigation. The detection rules, thresholds, alert channels, escalation procedures, and response playbooks remain open for security and architectural design.
+
+
+### Incident response for suspected Audit Log compromise
+
+Tessera should have defined incident-response procedures for suspected tampering with or compromise of the Audit Log. Depending on the incident, the response should include containing or restricting affected operations, preserving relevant evidence, and initiating a documented investigation. Response actions must not delete, rewrite, or silently alter original audit records to conceal the incident; any necessary corrections or annotations should be recorded as new, traceable events under the established audit policy. The exact triggers, authority, containment measures, investigation workflow, escalation, and recovery criteria remain open for security and operational design.
