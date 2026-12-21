@@ -87,6 +87,24 @@ Publisher-level signals should be linked to the relevant model or project when e
 
 The user has accepted monitoring both models and publishers. The exact publisher identity model, source-to-publisher relationship rules, and monitoring methods remain open questions.
 
+### 9. Persistent publisher profiles
+
+Tessera should maintain persistent profiles for relevant model publishers and maintainers, including AI labs, companies, universities, research groups, independent developers, and other entities or individuals who publish or maintain models.
+
+A publisher profile may connect:
+
+- Known identity information and official websites, repositories, and accounts.
+- Models and projects published, maintained, or contributed to by that publisher.
+- Releases and significant project changes over time.
+- Relevant announcements and public statements.
+- Documented relationships with researchers, institutions, and other publishers.
+
+These profiles should provide continuity across monitoring events and help Tessera build a navigable historical picture of the model ecosystem, rather than treating every announcement as an isolated item.
+
+Relationships and identity claims must retain their evidence and confidence/provenance. Tessera should distinguish confirmed relationships from inferred, disputed, or unverified associations, and should not imply endorsement or affiliation where none is established.
+
+The user has accepted persistent Publisher Profiles as a strategic direction. The exact profile schema, identity-resolution process, relationship taxonomy, update policy, and treatment of personal information remain open questions.
+
 ## Proposed operating framework
 
 ### Candidate assessment pipeline
@@ -136,6 +154,8 @@ Tessera should not assume that every removal is censorship, nor should it promis
 - Which specific AI news publications, technical newsletters, and discovery communities should be monitored?
 - How should Tessera identify, disambiguate, and maintain records for publishers and maintainers?
 - How should publisher-to-model relationships be established and verified over time?
+- What evidence and confidence levels should be used for publisher identity and relationship claims?
+- How should personal information about individual researchers or developers be minimized and governed?
 - What signals should indicate that a model is at risk of disappearing or becoming less available?
 - How should disappearance risk and urgency be assessed?
 - What review cadence and escalation process should apply to high-risk candidates?
