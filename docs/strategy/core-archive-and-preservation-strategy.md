@@ -1608,3 +1608,23 @@ Guiding principles:
 - **Rights, privacy, and security remain applicable:** Interoperability does not itself grant permission to copy or redistribute protected material, disclose private information, or bypass security and licensing requirements.
 
 This establishes open interoperability and ecosystem cooperation as strategic principles while preserving Tessera's independent authority over its own protocol records and preservation claims. It does not select specific standards, partner organizations, APIs, federation models, identity bridges, or integration priorities. Those details remain open for later technical and institutional design.
+
+
+## Long-Term Evolvability and Scalability
+
+Tessera should be capable of evolving with changes in AI models, data formats, infrastructure, research practices, and the scale of global participation without unnecessarily breaking compatibility, discarding historical information, or weakening its foundational principles. Scalability and evolvability should be considered across protocol design, preservation operations, discovery, distribution, and optional execution services, while keeping their responsibilities appropriately separated.
+
+Guiding principles:
+
+- **Extensible model representation:** The ecosystem should be able to represent new model types, modalities, architectures, compositions, and forms of AI artifacts as they emerge, without assuming that today's model categories are exhaustive.
+- **Scale across data and participation:** Design should anticipate growth in model sizes, versions, metadata, preservation copies, independent operators, users, and network activity. Growth should not require a single central service or operator to become a bottleneck.
+- **Modular evolution:** New capabilities should be introduced through well-scoped modules, extensions, or service layers where practical, rather than expanding or destabilizing the core protocol without necessity.
+- **Compatibility and historical continuity:** New versions and extensions should preserve the ability to interpret and verify existing identities, records, provenance evidence, and integrity references. Historical data must not be silently invalidated by routine evolution.
+- **Explicit migration paths:** When a format, protocol component, or dependency must change, the transition should be documented and provide proportionate migration or coexistence mechanisms where feasible.
+- **Avoid premature technology lock-in:** Strategic design should not assume that current model formats, storage systems, compute architectures, cryptographic choices, or infrastructure providers will remain dominant indefinitely.
+- **Preserve verifiability through change:** Evolution must retain or explicitly migrate the evidence needed to verify content integrity, provenance, and historical claims. A migration must not silently rewrite the historical record.
+- **Security and resilience at scale:** Increased scale and complexity must not justify weakening security boundaries, independent verification, privacy, decentralization, or resistance to concentrated control.
+- **Separate growth domains:** Model preservation, discovery, distribution, and optional model execution may scale differently and should not be forced into one tightly coupled architecture or economic dependency.
+- **Evidence-led complexity:** Add complexity only when demonstrated requirements justify it. Scalability mechanisms, abstractions, and extension points should solve real or reasonably anticipated problems rather than impose speculative burdens on early implementations.
+
+This establishes long-term evolvability, modular extensibility, and scalable independent operation as strategic principles. It does not prescribe a specific protocol architecture, sharding or federation design, versioning scheme, migration mechanism, storage topology, performance target, or implementation technology. Those details remain open for later technical design and should be validated against real workloads and compatibility requirements.
