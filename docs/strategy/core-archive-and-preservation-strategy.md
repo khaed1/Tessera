@@ -468,3 +468,8 @@ Tessera should protect Audit Log records against unauthorized or silent alterati
 ### Logical separation of the Audit Log
 
 The Audit Log should be logically independent from Tessera's primary operational database. Its storage and protection boundaries should be designed so that compromise, corruption, or loss of the main application database does not automatically grant control over or destroy the audit history. The exact storage architecture, infrastructure separation, replication, access boundaries, and recovery procedures remain open for architectural design.
+
+
+### Audit Log backup and disaster recovery
+
+The Audit Log should have independent backups and a recovery capability designed to allow the audit history to be restored and its integrity verified even after complete loss of Tessera's primary system. Backup and recovery arrangements should preserve the Audit Log's logical separation and tamper-resistance objectives. The backup architecture, replication topology, backup cadence, retention tiers, recovery objectives, restore authorization, and verification procedures remain open for architectural design.
