@@ -525,3 +525,18 @@ The intended preservation guarantee is a protocol- and architecture-level invari
 - The intended guarantee is resistance to network-wide or governance-driven deletion by design. It must not be represented as a literal guarantee against every conceivable physical catastrophe, simultaneous loss of all copies, cryptographic compromise, or failure of every independent storage provider.
 
 The exact replication requirements, storage commitments, smart-contract constraints, upgradeability assumptions, economic incentives, and availability/recovery mechanisms require separate technical specification and verification.
+
+
+## Decentralized, Layered Accountability and Event Records
+
+The previous concept of a single, comprehensive, centrally administered Audit Log is superseded as the default architectural direction. Tessera will use a decentralized, layered accountability and event-records model, with each layer recording events within its own authority and operational scope.
+
+- **Protocol and smart-contract records:** On-chain transactions and protocol events are the authoritative records for actions actually executed by the contracts. Off-chain systems must not be presented as authoritative records of on-chain state.
+- **Independent node records:** Each node operator is responsible for operational, storage, distribution, security, and availability records for the nodes and services they operate. One operator must not have administrative control over another operator's private operational records.
+- **Organization records:** Tessera may maintain internal security, access, operational, and governance records for systems and resources operated by the Tessera organization. These records do not confer authority over the wider network or independently operated nodes.
+- **No mandatory global administrative console:** A centralized dashboard, global monitoring service, or organization-wide administrative Audit Log is not a prerequisite for the decentralized network to function. Optional tools may aggregate publicly available or explicitly shared events, while preserving their provenance and limitations.
+- **Accountability without centralized control:** Records should be verifiable and tamper-evident where appropriate, with clear provenance, scope, and responsible operator. Decentralized accountability must not recreate a central authority capable of controlling the network.
+- **Scope sensitive controls to real authority:** Administrative roles, multi-factor authentication, dual approval, export controls, backup procedures, and incident response apply to the organization or node operator that actually controls the relevant resources. They are not universal governance requirements for every network participant.
+- **Reassess prior administrative feature decisions:** Previously discussed detailed Audit Log features (including centralized reports, export workflows, correction requests, approval chains, and organization-wide monitoring) are not automatically requirements for the decentralized protocol or network. Retain only those that serve a clearly identified operator or organizational need; defer, simplify, or discard the rest as appropriate.
+
+The design should favor protocol-native evidence, independently verifiable records, and lightweight operator-level accountability over a monolithic administrative subsystem. Detailed event schemas, retention policies, interoperability, optional aggregation, and operator tooling remain open for later design based on demonstrated needs.
