@@ -433,3 +433,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Before downloading an audit-log export, Tessera should display the date and time when the export file was generated. The exact timestamp format and timezone presentation remain open.
 
 - The final confirmation screen before downloading an audit-log export should warn the administrator that the exported file may contain sensitive information and that they are responsible for handling it securely. The exact warning text and any additional handling guidance remain open.
+
+- Tessera should generate a cryptographic hash for each audit-log export file and display that hash to the administrator before download. This is a file-integrity reference and does not constitute a digital signature or authenticate the identity of the exporter. The hash algorithm, representation, and any verification workflow remain open.
