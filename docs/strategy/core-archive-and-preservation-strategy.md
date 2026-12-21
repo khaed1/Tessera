@@ -375,3 +375,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Permission to add documented correction events to the audit log is restricted to specifically designated administrators, rather than being available to every administrator by default. The exact role definition, authorization workflow, and permission-management controls remain open.
 
 - Every correction added to the audit log must itself be auditable. The correction record must identify the designated administrator who added it and when it was added, while remaining linked to the unchanged original event. The exact additional metadata and retention rules remain open.
+
+- Adding an audit-log correction requires approval by a second designated administrator. The administrator who proposes the correction cannot approve their own correction; proposal and approval must be performed by different people. The exact approval workflow, eligible approver roles, and handling of urgent or exceptional cases remain open.
