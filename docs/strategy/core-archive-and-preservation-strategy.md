@@ -852,3 +852,19 @@ The guiding security posture is: **assume no participant is fully trusted**. Thi
 
 Specific cryptographic algorithms, Sybil-resistance mechanisms, reputation systems, permission models, monitoring arrangements, and incident-response procedures remain open for later technical and governance design.
 
+## Native Tessera Asset and Network Economy (Exploratory Direction)
+
+Tessera will seriously explore the possibility of establishing a native economic asset or token as part of its long-term decentralized ecosystem. This is an exploratory strategic direction, not a decision to issue a token or a commitment to a particular token design, launch, or timeline.
+
+Potential roles to evaluate independently include:
+
+- **Governance:** Potential participation in selected governance processes, while preserving the previously established limits on governance authority and avoiding an automatic equation between token ownership and unrestricted control.
+- **Network utility:** Potential use for payments, incentives, and coordination among independent providers of storage, distribution, compute, and other network services.
+- **Ecosystem funding:** Potential contribution to early development and ecosystem growth, subject to a credible model that does not compromise Tessera's preservation mission or create unsustainable obligations.
+
+A native asset may become more useful as the network develops real preservation, distribution, and potentially decentralized model-execution activity. However, token issuance does not itself create durable value, demand, or financial sustainability. The project should establish genuine utility and a viable network before relying on token-based economics.
+
+The network and Core Archive must not depend on token price appreciation, speculative demand, or the success of a token launch to fulfill their core preservation mission. Economic ownership must not automatically confer unrestricted governance or protocol control. Existing principles—including protocol-level non-deletion, institutional independence, and separation between preservation and optional commercial services—remain applicable.
+
+Whether to issue a token, its legal and technical structure, governance role, utility, funding mechanisms, distribution, supply, incentives, and launch timing remain undecided and require separate economic, security, governance, and legal analysis.
+
