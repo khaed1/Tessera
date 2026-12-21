@@ -387,3 +387,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The administrator who submits an audit-log correction request may see the identity of the second designated administrator who approves or rejects that request. The exact identity display, access scope, and any related privacy safeguards remain open.
 
 - When a second designated administrator rejects a proposed audit-log correction, the requesting administrator may see a detailed explanation of the rejection, rather than only a brief summary. The exact explanation format and disclosure boundaries remain open.
+
+- Audit-log correction requests, their review outcomes, and approval or rejection decisions are visible to all Tessera administrators, not only the administrators directly involved in a request. The exact visibility of supporting details and any sensitive-information redactions remain open.
