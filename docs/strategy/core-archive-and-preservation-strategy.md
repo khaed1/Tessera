@@ -1663,3 +1663,22 @@ The strategic principles are:
 - **Preserve user autonomy:** Users should be able to choose among compatible tools, providers, and access paths without unnecessary lock-in, subject to objective security, compatibility, rights, and operational requirements.
 
 These principles establish equitable research access and broad public benefit as strategic goals. They do not create an unconditional right to download, redistribute, or execute every model, nor do they prescribe a specific subsidy program, compute-credit system, access tier, pricing model, or service implementation. Such mechanisms remain open for later consideration and must not compromise the independence, sustainability, legality, or decentralization of the Core Archive.
+
+## Education, Open Knowledge, and Capability Building
+
+Tessera should contribute to the growth of broadly accessible knowledge and practical capabilities around AI models, their preservation, evaluation, responsible use, and the open infrastructure that supports them. This is a supporting public-benefit objective, not a prerequisite for the operation of the Core Protocol or Core Archive.
+
+The strategic principles are:
+
+- **Open educational resources:** Encourage accessible documentation, learning materials, tutorials, research guides, and practical examples that help people understand models and the infrastructure around them.
+- **Build practical capability:** Support learning by doing, including opportunities to explore model metadata and provenance, verify files, reproduce evaluations, use compatible tools, and contribute to open infrastructure.
+- **Welcoming participation:** Reduce unnecessary barriers for newcomers, independent developers, students, educators, researchers, and communities with limited technical or institutional resources.
+- **Distributed knowledge:** Encourage contributions from diverse communities and independent educators rather than making Tessera the exclusive source or authority for knowledge about AI models.
+- **Pluralism and critical thinking:** Educational material should explain uncertainty, limitations, competing methods, and disagreements. It should not present Tessera's preferences or archived evaluations as unquestionable scientific or technical truth.
+- **No mandatory gatekeeping:** Participation in the network, access to its core functions, and the ability to contribute should not depend on completing Tessera-controlled courses, obtaining its certificates, or receiving institutional approval, except where objective task-specific competence or safety requirements are genuinely necessary.
+- **Open and reusable materials:** Prefer materials and formats that can be independently accessed, adapted, translated, preserved, and reused, subject to their respective licenses and rights.
+- **Community-led capacity:** Enable universities, research groups, open-source communities, educators, and other independent organizations to develop their own learning initiatives and tools without requiring centralized control by Tessera.
+- **Separation from core infrastructure:** Educational programs, events, training services, and any associated commercial activities should remain optional supporting initiatives. They must not become dependencies for protocol operation, archive access, governance participation, or basic interoperability.
+- **Accuracy and responsible communication:** Learning resources should distinguish established facts from recommendations, emerging practices, and unresolved questions, and should be maintained transparently as the field evolves.
+
+These principles establish education, open knowledge, and capability building as long-term supporting goals. They do not commit Tessera to operating an accredited educational institution, issuing professional qualifications, creating a mandatory certification system, or building a specific training platform. Organizational models, partnerships, funding, curricula, and delivery mechanisms remain open for future consideration.
