@@ -554,3 +554,17 @@ Tessera's identity and trust model should support participation without requirin
 - **Scoped permissions:** Any permissions should be limited to the resources, contracts, services, or governance processes in which the identity has a legitimate role. Possession of a recognized identity must not imply broad network control.
 
 Specific identity standards, key recovery, revocation, Sybil resistance, privacy-preserving credentials, and activity-specific verification requirements remain open for later technical design.
+
+
+## Community Funding and Sponsorship
+
+Tessera should support a diversified, community-oriented funding model for its preservation mission and ecosystem operations.
+
+- **General donations:** Individuals and organizations may contribute to the overall operation of Tessera and support of its Core Archive.
+- **Targeted preservation donations:** Contributors may direct donations toward the preservation of a particular model, dataset, or clearly defined preservation effort, subject to Tessera's eligibility, rights, safety, and preservation policies.
+- **Institutional sponsorship:** Universities, research laboratories, companies, and other institutions may sponsor preservation work or contribute resources.
+- **In-kind contributions:** Support may include storage capacity, bandwidth, infrastructure, technical work, research, or other useful resources, not only money.
+- **No purchased governance or preservation control:** A donor or sponsor does not acquire authority over the archive, the network, preservation decisions, or the ability to delete or suppress preserved content by virtue of providing funding or resources.
+- **Funding diversification:** Tessera should avoid making its long-term preservation mission dependent on a single donor, sponsor, institution, or funding channel.
+
+Donation mechanisms, allocation transparency, sponsorship terms, reporting, and any applicable restrictions remain to be designed.
