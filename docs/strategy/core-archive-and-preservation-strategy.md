@@ -835,3 +835,20 @@ Guiding principles:
 
 These principles do not imply that every function must remain fully available under every condition. Partial degradation may occur, but the architecture should prevent an isolated failure from unnecessarily becoming a network-wide outage. Consensus, failure detection, synchronization, recovery procedures, and quantitative resilience targets remain open for later technical design.
 
+## Network Security and Threat Model
+
+Tessera's protocol and network architecture should assume that some participants, nodes, operators, or external services may be malicious, compromised, unreliable, or simply mistaken. No participant or implementation should be treated as universally trusted merely because it is part of the network or officially operated.
+
+Guiding principles:
+
+- **Verifiable participant identity:** Protect against node and participant impersonation through appropriate cryptographic proofs. Names and account labels alone are not proof of identity. Support pseudonymous participation where appropriate.
+- **Resistance to malicious nodes:** Do not rely on a single node as the sole source of truth. The architecture should account for fabricated or altered data, misleading model-status claims, synchronization disruption, corrupted replicas, and attempts to exploit other participants' trust.
+- **Data and communication integrity:** Protect exchanged information against tampering and impersonation, prevent silent alteration of records, and distinguish verifiable data from unverified claims.
+- **Abuse and denial-of-service resistance:** Account for request flooding, resource exhaustion, and Sybil attacks. Open participation must not give fabricated identities or nodes unlimited influence over network functions.
+- **Least privilege and scoped trust:** Participants and nodes should receive only the permissions needed for their roles. Trust should be bounded by function and evidence; no operator should gain authority over independent replicas, and the official organization should not receive blanket security privileges merely because it founded Tessera.
+- **Proportionate incident response:** Security incidents should be documented, disclosed appropriately, and addressed with proportionate measures while preserving relevant history and evidence. Incident response must not become an unrestricted centralized power to disable the network or delete preserved content.
+
+The guiding security posture is: **assume no participant is fully trusted**. This does not mean every participant has identical permissions; trust and authority should be scoped and supported by verifiable evidence.
+
+Specific cryptographic algorithms, Sybil-resistance mechanisms, reputation systems, permission models, monitoring arrangements, and incident-response procedures remain open for later technical and governance design.
+
