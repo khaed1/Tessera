@@ -197,6 +197,14 @@ This model-level history is intended to support auditability, improve monitoring
 
 The exact record schema, retention period, access controls, and correction workflow remain open questions.
 
+### Historical snapshots of public model and publisher information (accepted direction)
+
+Tessera should retain periodic, time-stamped snapshots of relevant public information about models and publishers, in addition to recording detected changes and monitoring events. The goal is to help reconstruct what was publicly visible or reported at a particular point in time, rather than relying only on the latest state or on changes that monitoring happened to detect.
+
+Snapshots should retain source provenance and capture time, and clearly distinguish the information observed at that time from later corrections, interpretations, or verified conclusions. They should complement—not replace—model-level monitoring histories, publisher profiles, and the time-aware history of relationships between them.
+
+The scope of information captured, snapshot cadence, storage and retention policy, handling of source deletions or corrections, and legal/privacy constraints remain open questions. Snapshotting public information does not by itself authorize preserving or redistributing underlying model files or other protected content.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
