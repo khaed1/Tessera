@@ -942,3 +942,19 @@ The framework should preserve the following limits:
 - For technical interpretation disputes, published protocol specifications remain the normative reference. A dispute outcome must not silently amend those specifications; any necessary rule change should follow the established protocol-evolution and governance processes.
 
 The initial strategic direction is a pluralistic, multi-stage, transparent, independently reviewable process rather than a permanent centralized court or authority. The binding force and enforceability of outcomes remain unresolved. In particular, Tessera has not yet decided whether outcomes should be advisory, binding within narrowly defined domains, or differently treated according to dispute type. The composition and appointment of reviewers, evidentiary standards, appeal conditions, timelines, and implementation mechanisms also remain open for later design.
+
+
+## Emergency Response Without Exceptional Centralized Authority
+
+Tessera should not establish a centralized emergency authority or grant any organization, governance body, or designated group exceptional powers over the network during crises. The response to security incidents, attacks, and critical failures should rely on ordinary, predefined protocol rules, the existing authority of independent participants over their own resources, and voluntary coordination—not on emergency powers that can override the network's decentralization principles.
+
+Guiding principles:
+
+- **No exceptional centralized emergency powers:** No entity should receive special authority during an emergency to unilaterally suspend the network, rewrite protocol rules, compel independent nodes to upgrade, control participants' resources, or delete or rewrite preserved content.
+- **Local protection within ordinary authority:** Independent node operators may protect, isolate, pause, or restore their own nodes and resources within their normal operational authority. Such actions do not grant control over other participants or the network as a whole.
+- **Security development without coercive upgrade authority:** Developers may investigate incidents and publish security fixes or updated implementations through ordinary development and release processes. Independent operators retain the ability to assess and decide whether to adopt them; publication does not itself create authority to compel installation.
+- **Predefined technical resilience:** The protocol may include safeguards and failure-handling mechanisms designed in advance to contain attacks, isolate faults, preserve integrity, and support recovery. These are ordinary protocol properties, not discretionary emergency powers granted to an authority during a crisis.
+- **Voluntary coordination:** Participants may coordinate, share evidence, recommend mitigations, and cooperate during incidents, while retaining their independent decision-making authority.
+- **No emergency exception to foundational principles:** A crisis must not become a justification for bypassing protocol-level non-deletion, institutional independence, separation of governance and operations, or the autonomy of independent participants.
+
+This direction rejects centralized emergency governance powers. It does not reject rapid technical response, local protective action, security updates, or protocol-level resilience mechanisms established through ordinary processes. The specific technical safeguards, incident coordination practices, and recovery procedures remain open for later design, provided they do not create exceptional centralized authority.
