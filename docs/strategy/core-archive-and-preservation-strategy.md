@@ -582,3 +582,20 @@ Tessera should pursue a diversified funding model that can support preservation 
 - **Funding does not confer control:** No funding source or commercial customer acquires governance authority, ownership of preservation decisions, or unilateral deletion or suppression rights through its financial contribution.
 
 Specific funding allocations, reserve targets, financial instruments, operating budgets, and any token-based mechanisms remain open until realistic storage costs, archive scale, and operating requirements can be assessed.
+
+## Storage-Agnostic Architecture and External Storage Interoperability
+
+Tessera's preservation architecture should remain storage-agnostic and interoperable with multiple independent storage and distribution systems. Tessera should not make the continued preservation or retrieval of its archive dependent on a single external network, provider, protocol, or service.
+
+The architecture should:
+
+- Support multiple storage and distribution backends through a consistent integration layer, rather than binding archive identity or preservation metadata to one provider.
+- Preserve stable model identities, provenance, manifests, and cryptographic content-integrity identifiers independently of the storage backend used for any particular copy.
+- Allow archived content to be replicated across different systems and, where practical, migrated or re-replicated to alternative backends without changing its identity or historical provenance.
+- Distinguish storage, retention/persistence, integrity verification, retrieval, and distribution as related but separate capabilities. A system that can distribute content does not necessarily guarantee its long-term retention; a storage commitment does not by itself guarantee convenient or continuous retrieval.
+- Treat external networks and services as complementary integration options, not as individually sufficient guarantees of permanent preservation or availability.
+- Avoid building a proprietary Tessera storage network as an initial requirement. Any future Tessera-operated storage infrastructure should be justified by demonstrated needs and should complement, not undermine, independent participation and interoperability.
+
+IPFS, Filecoin, Arweave, BitTorrent, and other systems are examples of possible integrations, not final technology selections. Their suitability, operational characteristics, economic models, and integration priorities remain subject to separate evaluation.
+
+This direction establishes the architectural principle only. It does not yet select specific backends, define replication counts or retention periods, or prescribe implementation details.
