@@ -804,3 +804,18 @@ Guiding principles:
 
 The protocol, data formats, and software implementations are separate evolution layers. Specific versioning schemes, compatibility matrices, upgrade mechanisms, transition periods, and technical migration procedures remain open for later design.
 
+## Protocol Interoperability and Independent Implementations
+
+Tessera should be defined by an open, independently usable protocol rather than by any single software implementation. Independent developers and organizations should be able to build compatible Nodes, Clients, and other implementations without depending on software operated or controlled by the Tessera organization.
+
+Guiding principles:
+
+- **Open protocol specifications:** Publish clear, versioned specifications for protocol rules, participant behavior, data formats, and interfaces. The specifications—not the behavior of one implementation—are the normative reference.
+- **Independent implementations:** Permit independent parties to build and operate compatible implementations. The official Tessera software may be recommended for usability, but must not be a protocol-level requirement or receive exclusive privileges merely because it is official.
+- **Testable interoperability:** Provide public conformance tests, test vectors, and reference materials where practical. Document known deviations and compatibility limitations rather than assuming all implementations behave identically.
+- **Portable specifications:** Make specifications and their revision history preservable, mirrorable, and distributable independently of Tessera-controlled websites or infrastructure.
+- **Implementation neutrality:** Avoid requiring a particular programming language, operating system, hosting provider, or development environment unless a specific protocol requirement makes such a constraint unavoidable and explicitly documented.
+- **Common rules without implementation monopoly:** Independent implementations may differ in architecture and user experience, but must follow the same published protocol requirements to interoperate.
+
+The specification license, formal schema or interface-definition technologies, conformance tooling, and any optional recognition or certification process remain open for later design. No certification process should become a mechanism for granting the official implementation exclusive protocol status.
+
