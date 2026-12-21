@@ -266,6 +266,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Pseudonymous external contribution (accepted direction):** contributors should be allowed to participate and build a public contribution history under a pseudonym, without being required to disclose their real-world identity publicly. Public attribution and reputation should attach to the chosen pseudonymous profile where applicable. Tessera should minimize collection of real-world identity information and should not imply that a pseudonym has been independently identity-verified unless that verification has actually occurred. The exact account requirements, abuse-prevention controls, privacy protections, and circumstances (if any) in which additional identity checks may be required remain open questions.
 
+
+**Editing submitted contributions with version history (accepted direction):** contributors should be able to edit their submissions after sending them. Edits must not silently overwrite the prior submission: Tessera should retain a version history showing the earlier and revised content, edit timestamps, and the contributor's pseudonymous or attributed identity as applicable. Reviewers should be able to distinguish the originally submitted material from later changes, and material edits may require renewed review. The exact rules for edits after acceptance or rejection, notification of reviewers and commenters, and how version history is displayed publicly remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
