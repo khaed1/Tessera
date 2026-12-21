@@ -171,6 +171,12 @@ A candidate may warrant urgent or critical response before its files become unav
 
 The urgency assigned should reflect the credibility of the evidence, the expected time window, the model's preservation significance, and the feasibility of taking timely action. An advance warning is a trigger for expedited investigation and eligibility review, not automatic permission to archive or redistribute the model.
 
+### Evidence threshold for proactive escalation (accepted direction)
+
+Informal activity signals alone—such as reduced maintainer activity, a lack of recent updates, or apparent repository inactivity—should not independently trigger urgent or critical escalation. Proactive escalation should be based on credible, verifiable evidence, such as an official publisher announcement or a documented impending restriction or withdrawal.
+
+Informal signals may be retained as contextual research leads, but they are not sufficient on their own to establish imminent disappearance or justify urgent/critical status.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
