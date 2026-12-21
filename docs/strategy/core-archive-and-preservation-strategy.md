@@ -1121,3 +1121,21 @@ Guiding principles:
 - **No immunity from review:** Good-faith treatment does not prevent independent examination of a decision, transparent explanation of its consequences, or proportionate remedial action.
 
 The standards for reasonable care, negligence, material breach, review thresholds, and corrective authority remain open for later governance and institutional design.
+
+## Protection of Dissenting Participants and Opposition Against Retaliation
+
+Tessera should protect participants who lawfully and legitimately disagree with governance decisions, criticize institutional leadership, vote against proposals, raise concerns, or expose good-faith problems. Open disagreement and criticism are legitimate parts of decentralized governance and must not, by themselves, be treated as misconduct or grounds for adverse treatment.
+
+Guiding principles:
+
+- **Protection of participation rights:** A participant must not be excluded from governance participation, denied voting or proposal rights, or otherwise obstructed solely because they opposed a decision, criticized leadership, or voted against a proposal.
+- **No unjustified restriction of privileges:** A participant's permissions, responsibilities, or access must not be restricted as punishment for legitimate dissent. Any restriction must have an independent, substantiated, and proportionate justification under applicable rules.
+- **No intimidation or reputational retaliation:** Threats, harassment, coercive pressure, deliberate reputational attacks, or discriminatory treatment must not be used to silence or punish legitimate criticism or opposition.
+- **No procedural or administrative retaliation:** Governance, disciplinary, administrative, or review procedures must not be selectively initiated, manipulated, or used as a pretext to disadvantage dissenting participants.
+- **Distinguish dissent from misconduct:** Disagreement, criticism, opposition, and good-faith reporting are not misconduct in themselves. Actual violations remain subject to the same impartial, evidence-based, and fair procedures that apply to everyone.
+- **Protection against indirect retaliation:** Safeguards should account not only for explicit punishment but also for coordinated or indirect actions that materially disadvantage a participant because of their legitimate dissent.
+- **Fair handling of complaints:** Allegations that retaliation has occurred should be capable of impartial review, with safeguards against conflicts of interest and misuse of the complaint process.
+
+These protections do not grant immunity for independently substantiated misconduct, threats, harassment, or other genuine violations. Any action on such grounds must be based on the conduct itself and handled through fair, consistent, and proportionate procedures—not used as a proxy for punishing disagreement.
+
+The precise complaint channels, evidentiary standards, interim protections, remedies, and independent review arrangements remain open for later governance design.
