@@ -228,6 +228,8 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Persistent identifiers for historical records (accepted direction):** Tessera should assign stable, persistent identifiers to relevant entities and records—such as models, publishers, claims, evidence items, and historical events—so references remain resolvable when names, URLs, hosting platforms, or other mutable attributes change. Identifier continuity must not erase historical names or aliases, and records should preserve redirects or supersession relationships where an entity is merged, split, or re-identified. Identifier scope, syntax, resolution mechanism, governance, and interoperability with external identifier systems remain open questions.
 
+**Externally usable persistent identifiers (accepted direction):** Tessera's persistent identifiers should be publicly referenceable and usable by external projects, researchers, archives, and tools—not restricted to internal Tessera use. The design should support stable resolution and documented interoperability so third parties can cite Tessera records without depending on Tessera's user interface. Public resolvability does not mean every associated record or data field must be public; access, privacy, rights, and safety controls still apply. Identifier governance, resolution infrastructure, and the precise openness/licensing model remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
