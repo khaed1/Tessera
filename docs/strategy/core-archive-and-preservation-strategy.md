@@ -1417,3 +1417,22 @@ Guiding principles:
 - **Monitor concentration over time:** Tessera should be able to recognize emerging concentration and dependency risks as the network, its operators, and its governance arrangements evolve.
 
 These principles establish resistance to collusion, Sybil manipulation, and control concentration as strategic security and decentralization requirements. They do not select a consensus mechanism, voting formula, identity system, ownership-disclosure regime, concentration metric, or enforcement procedure. Those mechanisms require later design and must remain consistent with anonymity by default, privacy, open participation, and institutional independence.
+
+
+## Content Integrity, Provenance Authenticity, and Model Behavior Safety
+
+Tessera should treat the integrity of model content, the authenticity and reliability of its provenance, and the safety characteristics of model behavior as three distinct assessment domains. Evidence in one domain must not be treated as proof of claims in another.
+
+Guiding principles:
+
+- **File integrity:** Tessera should verify that model files and related artifacts match their recorded content identifiers and integrity references. Verification should occur at relevant stages, including ingestion, replication, transfer, migration, and periodic preservation checks. A matching digest establishes that the checked bytes match the referenced content; it does not establish who created the content or whether it is trustworthy.
+- **Provenance authenticity:** Tessera should preserve and assess evidence about a model's origin, publisher, release history, custody, and distribution path. Relevant evidence may include signed releases, publisher statements, repository history, attestations, and documented custody events. Such evidence should retain its source, scope, and verification status; a provenance claim should not be treated as authenticated merely because it accompanies a file.
+- **Model behavior safety:** Tessera should separately record available evaluations, observed behavior, known limitations, and relevant safety risks associated with a model or version. Behavior assessments are contextual and may vary with prompts, tools, deployment configuration, fine-tuning, and evaluation methodology. No single test or label should be represented as a universal guarantee of safe behavior.
+- **No cross-domain inference:** File integrity does not prove provenance authenticity; authentic provenance does not prove that a model is safe, benign, lawful, or reliable; and a favorable behavior evaluation does not prove file integrity or publisher authenticity.
+- **Version-specific evidence:** Integrity, provenance, and behavior records should be associated with the precise model version or artifact to which they apply. Evidence must not automatically transfer to modified, fine-tuned, merged, quantized, or otherwise derived models.
+- **Preserve uncertainty and disagreement:** Tessera should distinguish verified facts, publisher claims, third-party assessments, test observations, disputed assertions, and unknowns. Conflicting or incomplete evidence should remain visible rather than being collapsed into an unjustified trust label.
+- **Independent verification and reproducibility:** Where feasible, verification methods, evaluation conditions, test artifacts, and supporting evidence should be documented sufficiently for independent review and reproduction.
+- **Trust is contextual, not a single score:** Tessera should avoid collapsing integrity, provenance, and behavior into one universal trust score. Users and compatible implementations should be able to inspect the separate evidence relevant to their own decisions.
+- **No implied endorsement:** Archival inclusion, discoverability, or successful integrity verification must not be presented as Tessera endorsement of a model's origin, licensing, claims, or behavior.
+
+These principles establish three separate evidence and assessment domains for content and model trust. They do not finalize specific cryptographic formats, provenance schemas, safety taxonomies, evaluation benchmarks, review thresholds, or user-facing labels; those details remain open for later design.
