@@ -147,6 +147,13 @@ The reason for a model's removal or restriction should be recorded only when sup
 
 Tessera should not assume that every removal is censorship, nor should it promise to preserve or redistribute every removed model. Rights, privacy, safety, and applicable legal requirements remain eligibility constraints.
 
+
+### Initial qualitative triage (accepted direction)
+
+The initial candidate-triage process should use a simple qualitative classification rather than a numerical priority/risk scoring system. This is an intentional starting point: it keeps early decisions understandable and reviewable, and avoids implying numerical precision before Tessera has enough operational evidence to calibrate a scoring model.
+
+The qualitative categories and their definitions remain to be designed. Tessera may later introduce a more structured or quantitative assessment as monitoring experience, historical data, and evaluation criteria mature. Moving to numerical scoring is a future option, not a commitment or a prerequisite for the initial program.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
