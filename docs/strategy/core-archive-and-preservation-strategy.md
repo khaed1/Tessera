@@ -225,6 +225,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Source deletion does not automatically delete a previously captured snapshot (accepted direction):** when information is removed from its original public source, Tessera should retain the previously captured textual snapshot and metadata as part of the historical record rather than automatically deleting it. The disappearance or removal should itself be recorded as a subsequent event when detected, with its source and observation time. Retention of a historical snapshot does not imply that the information remains current, that its accuracy is guaranteed, or that it may be republished without restriction. Applicable privacy, rights, legal obligations, and correction requirements remain to be assessed; the detailed exception and takedown process is an open question.
 
+
+**Persistent identifiers for historical records (accepted direction):** Tessera should assign stable, persistent identifiers to relevant entities and records—such as models, publishers, claims, evidence items, and historical events—so references remain resolvable when names, URLs, hosting platforms, or other mutable attributes change. Identifier continuity must not erase historical names or aliases, and records should preserve redirects or supersession relationships where an entity is merged, split, or re-identified. Identifier scope, syntax, resolution mechanism, governance, and interoperability with external identifier systems remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
