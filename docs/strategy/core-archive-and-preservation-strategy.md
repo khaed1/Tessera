@@ -1781,3 +1781,25 @@ The strategic principles are:
 
 These principles establish durable model identity and reference integrity as strategic requirements. They do not select a particular identifier format, registry technology, cryptographic scheme, canonicalization rule, alias-resolution algorithm, or model-equivalence test. Those details remain open for technical design and should preserve compatibility, independent verification, historical continuity, and the distinction between identity, provenance, and file integrity.
 
+
+
+## Archive Discoverability and Access Continuity
+
+Tessera's archive should remain discoverable and accessible through multiple independent, compatible paths. The ability to find and reference preserved models and historical records should not depend exclusively on the continued operation of an official website, centralized index, API, or discovery service.
+
+The strategic principles are:
+
+- **Multiple independent discovery paths:** Support independent indexes, catalogs, clients, and discovery services that can reference Tessera records using published, interoperable specifications.
+- **No exclusive discovery gateway:** The official Hub or any single index should not become the mandatory or exclusive route for discovering models, versions, historical records, or preservation evidence.
+- **Portable and reproducible indexes:** Where feasible, publish or support exportable index data and documented methods that allow independent operators to build, refresh, and verify their own indexes.
+- **Stable references across interfaces:** Independent discovery services should preserve stable model and version identities and link to the relevant provenance, integrity, licensing, and historical records without substituting mutable names or URLs for identity.
+- **Distinguish discovery from availability:** A record appearing in an index does not prove that model files are currently available, that a particular copy is verified, or that downloading or redistribution is permitted. These states must remain distinct and accurately represented.
+- **Evidence and freshness:** Indexes and discovery results should communicate their source, observation time, update status, and relevant verification state where available. Stale, incomplete, conflicting, or unverified index information must not be presented as authoritative current state.
+- **Independent verification:** Users and compatible tools should be able to verify important record references and integrity evidence without trusting the index operator or relying solely on a Tessera-operated service.
+- **Resilience to service loss:** The disappearance or failure of an official interface, index operator, domain, or API should not invalidate underlying model identities, historical records, or independently maintained discovery paths.
+- **Interoperability without central control:** Discovery interfaces and index formats should enable exchange and federation where useful, without requiring all operators to use one implementation, ranking system, or centrally controlled directory.
+- **Neutral and transparent discovery:** Discovery mechanisms should avoid hidden preferential treatment based solely on institutional affiliation, payment, or platform control. Any ranking, filtering, sponsorship, or editorial curation should be distinguishable from objective identity, integrity, and availability information.
+- **Privacy-conscious discovery:** Discovery should not require centralized tracking of individual users' searches or browsing activity. Independent operators remain responsible for their own data practices and applicable obligations.
+- **Respect rights and access boundaries:** Discoverability does not grant permission to access restricted files, redistribute models, or bypass licensing, privacy, security, or legal requirements.
+
+These principles establish independent discoverability and access continuity as strategic objectives. They do not select a specific indexing protocol, federation architecture, search engine, ranking algorithm, synchronization mechanism, or mandatory directory. Such details remain open for later design and should preserve decentralization, verifiability, privacy, interoperability, and resilience.
