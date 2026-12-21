@@ -165,6 +165,12 @@ The two dimensions must remain independent. For example, a newly discovered mode
 
 The examples above are an initial conceptual direction, not a finalized taxonomy. Exact labels, definitions, evidence thresholds, and escalation actions remain open for discussion. Numerical scoring may be considered later, after operational experience provides a basis for calibration.
 
+### Proactive escalation before disappearance (accepted direction)
+
+A candidate may warrant urgent or critical response before its files become unavailable. Tessera's triage should therefore account for credible advance warnings, not only confirmed disappearance. Examples include an official publisher announcement of an upcoming shutdown or withdrawal, a documented decision to discontinue a project, or a verified notice of an impending access restriction.
+
+The urgency assigned should reflect the credibility of the evidence, the expected time window, the model's preservation significance, and the feasibility of taking timely action. An advance warning is a trigger for expedited investigation and eligibility review, not automatic permission to archive or redistribute the model.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
