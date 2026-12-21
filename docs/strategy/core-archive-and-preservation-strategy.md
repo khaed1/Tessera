@@ -317,3 +317,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Contributors cannot delete or withdraw an appeal after submitting it. The appeal and its version history remain part of the review record; any exceptional handling is governed by Tessera's applicable policy.
 
 - Contributors cannot append new evidence to an already-submitted appeal. New evidence or additional grounds must be submitted through a separate new appeal, preserving the distinction and history of each request.
+
+- Contributors may view the current status of an appeal and a concise explanation of the resulting decision, but they do not have access to reviewers' internal notes or deliberations.
