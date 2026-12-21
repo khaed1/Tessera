@@ -399,3 +399,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Every export of the audit log, including audit-log correction requests and their approval or rejection decisions, must itself be recorded in the same audit log. Each export event must identify the administrator who performed it and the time it occurred. The exact event schema and any additional recorded export details remain open.
 
 - The audit log must also record failed or denied attempts to export the audit log, including attempts by administrators or other users who lack the required export permission. The exact event fields and handling of unauthenticated attempts remain open.
+
+- Authorized Tessera administrators should be able to search and filter the audit log. Initial useful filter dimensions include the responsible administrator, date or time range, operation/event type, and operation outcome (such as successful, failed, or denied). The exact search syntax, filter combinations, indexing, and interface behavior remain open.
