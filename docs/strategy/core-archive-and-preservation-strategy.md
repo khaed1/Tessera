@@ -1874,3 +1874,26 @@ The strategic principles are:
 - **Privacy and rights:** Attribution and evidence publication should respect privacy, safety, intellectual property, and applicable legal obligations. Public accountability does not justify unnecessary exposure of personal information.
 
 These principles establish knowledge governance and epistemic integrity as strategic requirements. They do not define a universal truth-ranking system, a single evidence taxonomy, a mandatory peer-review process, a central fact-checking authority, or a numerical confidence scale. Specific schemas, review workflows, dispute handling for factual records, and presentation rules remain open for later design.
+
+
+## Digital Sovereignty and User Autonomy
+
+Tessera should strengthen the ability of individuals and organizations to exercise meaningful control over their own data, tools, participation, and relationships with the network. Participation should not require surrendering unnecessary autonomy to the founding institution, an official application, a service provider, or any other intermediary. User autonomy must coexist with the integrity of shared records, the rights of other participants, and the responsibilities that arise from operating within a shared network.
+
+The strategic principles are:
+
+- **Control over user-controlled data:** Users should retain meaningful control over personal data, local configurations, private materials, and other resources that remain within their authority, subject to applicable rights and obligations.
+- **Clear boundaries for shared records:** Users should be able to distinguish their own data and contributions from shared archive records and independently replicated content. Personal control does not imply unilateral authority to alter or erase records or copies maintained by others.
+- **Freedom to choose tools and providers:** Users should be able to select, replace, or leave applications, interfaces, storage providers, compute providers, and other optional services without losing access to the protocol's essential capabilities.
+- **No coercive platform dependence:** Essential participation and access should not be conditioned on using a particular official application, account system, proprietary service, or institution-controlled gateway where independent compatible alternatives are feasible.
+- **Meaningful exit and portability:** Users should be able to leave optional services and move their user-controlled data, settings, and relevant records in documented, usable formats, subject to privacy, security, intellectual property, and the rights of others.
+- **Informed participation:** Material terms, dependencies, risks, costs, and consequences of participation should be communicated clearly. Users should not be led to believe that a service is decentralized, private, permanent, or independently verified beyond what the evidence supports.
+- **Voluntary optional services:** Commercial services, hosted conveniences, enhanced interfaces, and other optional features should remain distinguishable from the protocol's essential functions and should not become hidden prerequisites for participation.
+- **User choice with security boundaries:** Autonomy should not mean that untrusted inputs, providers, or software are automatically safe. Users should have access to understandable security information and meaningful choices without weakening core verification or integrity requirements.
+- **Respect for participant rights:** A user's autonomy does not override the privacy, safety, intellectual property, or legitimate interests of other participants, nor does it remove the responsibilities of operators and service providers within their control.
+- **No unilateral control over network history:** A participant may manage or remove their own local copy where appropriate, but cannot claim authority to erase independently maintained shared records or other participants' copies.
+- **Avoid identity and account lock-in:** Where identity or account mechanisms are used by optional services, they should not silently become universal identity requirements for the protocol or prevent users from moving between compatible implementations.
+- **Accessible and understandable participation:** Interfaces and documentation should help users understand what they control, what is shared, what is optional, and what cannot be withdrawn unilaterally. Complexity should not be used to obscure dependencies or restrict reasonable choices.
+- **Honest limits:** Complete control may be constrained by shared-record integrity, other participants' rights, technical dependencies, security requirements, and applicable law. Such constraints should be explicit, proportionate, and not used as a pretext for unnecessary institutional control.
+
+These principles establish digital sovereignty and user autonomy as strategic requirements. They do not select a particular identity system, account architecture, data ownership model, consent framework, export format, or user interface. Those details remain open for later design and must preserve the distinction between user-controlled resources and shared network records.
