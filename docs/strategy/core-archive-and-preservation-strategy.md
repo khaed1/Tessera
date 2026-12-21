@@ -618,3 +618,15 @@ The initial process should nevertheless be transparent and evidence-based:
 As Tessera matures, it may progressively broaden community participation and delegate or share defined parts of review and admission governance. Any transition should be based on demonstrated operational capacity, clear accountability, conflict-of-interest safeguards, and governance rules. The timing, composition, voting arrangements, and exact delegation model remain open; no immediate transfer to a community committee is required.
 
 Admission into the preservation network remains subject to the established protocol-level non-deletion principle: once content has been accepted and preserved under that network's rules, later changes in the organization's curation preferences must not create a unilateral network-wide deletion power. Admission authority and post-admission deletion authority are separate matters.
+
+## Separation Between Platform Uploads and Core Archive Admission
+
+Tessera must distinguish the platform's general user-upload and publishing capabilities from the curated Core Archive. These are separate functions with separate admission rules and must not be conflated.
+
+- **General platform uploads and publishing:** Users may be permitted to upload and publish models through the platform under the platform's applicable rules. Uploading or publishing a model does not, by itself, make that model part of the Core Archive or imply that Tessera has selected it for long-term preservation.
+- **Core Archive admission:** The Core Archive is a curated preservation collection. A model enters it only through the archive's separate selection and admission process. During the initial stage, that process is led and performed by the Tessera organization, as described in the phased admission framework.
+- **Public availability of accepted Core Model Collection content:** Admission of a model into the Core Model Collection includes its public availability for download as part of the archive's preservation purpose. There is no separate discretionary administrative approval step for download after admission.
+- **Distinct status and representation:** The platform must clearly distinguish ordinary user-published models from models formally admitted to the Core Model Collection. Platform publication must not be represented as Core Archive preservation, and Core Archive admission must not be inferred merely from a model's presence on the platform.
+- **Separate policy scope:** Rules governing ordinary user uploads, platform publishing, moderation, and user-managed content are outside the scope of this Core Archive admission policy and must be addressed separately.
+
+This separation prevents the Core Archive from becoming an uncurated upload repository while preserving the possibility of open user publishing elsewhere on the platform. It also ensures that the archive's selection process, rather than a general upload action, determines which models receive the Core Archive's preservation status and commitments.
