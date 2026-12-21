@@ -1682,3 +1682,21 @@ The strategic principles are:
 - **Accuracy and responsible communication:** Learning resources should distinguish established facts from recommendations, emerging practices, and unresolved questions, and should be maintained transparently as the field evolves.
 
 These principles establish education, open knowledge, and capability building as long-term supporting goals. They do not commit Tessera to operating an accredited educational institution, issuing professional qualifications, creating a mandatory certification system, or building a specific training platform. Organizational models, partnerships, funding, curricula, and delivery mechanisms remain open for future consideration.
+
+## Application and Use-Case Neutrality
+
+Tessera's protocol and core infrastructure should remain neutral toward compatible applications and legitimate use cases. The ecosystem should enable diverse applications to build on preserved models and open infrastructure without requiring the protocol to privilege a particular product, sector, business model, or category of user.
+
+The strategic principles are:
+
+- **Neutral core infrastructure:** The protocol should provide general-purpose capabilities and objective interoperability rules rather than encode assumptions that favor one application, industry, workflow, or commercial model.
+- **Open application ecosystem:** Independent developers and organizations should be able to build compatible applications and services using published specifications, without requiring institutional permission or preferential access.
+- **No application-level endorsement by default:** Compatibility with Tessera, access to its protocol, or use of preserved model information does not constitute Tessera's endorsement of an application, provider, or the outcomes it produces.
+- **Legitimate use-case plurality:** The ecosystem should accommodate diverse legitimate purposes, including research, education, development, accessibility, creative work, and commercial applications, subject to applicable rights, laws, and proportionate safeguards.
+- **Responsibility follows control:** Applications, operators, model providers, and service providers remain responsible for the activities and decisions within their respective control and applicable obligations. Tessera should not imply that the protocol can centrally supervise or assume responsibility for every downstream use.
+- **Proportionate safeguards:** Neutrality does not require ignoring demonstrable security threats, abuse, rights violations, or legal obligations. Any safeguards within Tessera's own systems should be grounded in clear scope, evidence, and proportionate rules rather than broad discretionary control over all downstream activity.
+- **Preserve protocol boundaries:** The protocol should not become a universal application policy engine or attempt to centrally govern every use of every model. Application-specific policies and controls should ordinarily remain at the relevant application or service layer.
+- **Transparent boundaries and limitations:** Tessera should clearly distinguish what the protocol verifies or provides from what an application, model, operator, or external service claims or performs.
+- **Consistency with rights and safety principles:** Application neutrality does not override intellectual-property rights, licensing conditions, privacy, security, or applicable law, and does not convert preservation or interoperability into permission for every possible use.
+
+This establishes application and legitimate use-case neutrality as a strategic principle. It does not prescribe a universal acceptable-use policy, a centralized downstream-use enforcement system, or a specific application governance mechanism. The scope of responsibilities, safeguards, and any obligations applicable to Tessera-operated services remain subject to their actual functions, control, and relevant legal requirements.
