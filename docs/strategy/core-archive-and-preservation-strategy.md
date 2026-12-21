@@ -1192,3 +1192,21 @@ Guiding principles:
 - **Preserve procedural integrity:** The process should preserve relevant records and distinguish the original allegation, the evidence submitted, the investigation's findings, and any separate finding of deliberate abuse.
 
 The specific evidentiary threshold for intent, responsible decision-makers, review and appeal routes, and proportionate remedies remain open for later governance design.
+
+## Interim Protective Measures During Investigations
+
+An investigation or accountability review may require temporary protective measures before final findings are reached, but such measures must be preventive rather than punitive and must remain strictly limited to the legitimate needs of the case.
+
+Guiding principles:
+
+- **Permitted protective purposes:** Interim measures may be considered to protect relevant evidence from tampering or destruction, prevent a credible risk of further harm, protect witnesses and reporters from intimidation, or temporarily restrict access to a specific resource or permission where necessary to safeguard the integrity of the process.
+- **Necessity and proportionality:** A measure must address an identified and credible risk, be no broader than necessary, and use the least restrictive effective option reasonably available.
+- **No presumption of guilt:** An interim measure is not a finding of misconduct and must not be presented or treated as a disciplinary penalty or proof that the allegation is true.
+- **Limited scope and duration:** Measures should be specific to the relevant person, role, resource, or risk; time-limited; and subject to reassessment as circumstances change. They should end when their justification no longer exists.
+- **Independent and prompt review:** Interim measures should receive prompt review by a person or process sufficiently independent of the investigator and the person or body concerned, particularly where the measure materially affects participation, responsibilities, or access.
+- **Notice and opportunity to respond:** The affected person should receive an explanation of the measure and its basis, and an opportunity to challenge it, unless a narrowly justified temporary delay is necessary to prevent immediate evidence destruction or harm. Any delay should itself be reviewed promptly.
+- **Investigation must remain separate from adjudication:** Investigators may recommend or apply only narrowly authorized protective steps; they should not use interim powers to determine guilt or impose final consequences.
+- **No authority over independent network participants:** These measures do not grant investigators or institutional bodies general authority over independent nodes, participants' personal infrastructure, protocol operation, or preserved content outside resources and permissions legitimately controlled by the relevant institution.
+- **Record and accountability:** The reason, scope, authorization, review, continuation, modification, and termination of each material interim measure should be documented, with appropriate protection for confidential information.
+
+The specific risk threshold, authorized decision-makers, maximum durations, review deadlines, appeal process, and available protective measures remain open for later governance and institutional design.
