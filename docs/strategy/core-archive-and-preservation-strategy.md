@@ -1964,3 +1964,25 @@ The strategic principles are:
 - **Honest limits:** Geographic distribution reduces some classes of correlated risk but cannot guarantee availability against every combination of global disruption, legal restriction, physical destruction, or resource failure.
 
 These principles establish geographic and jurisdictional resilience as strategic requirements. They do not select specific countries, regions, data-center providers, replica placement rules, legal domiciles, or jurisdictional allocation mechanisms. Those details remain open for later design and must be evaluated against actual threat models, applicable law, privacy, cost, and preservation needs.
+
+
+## Economic Neutrality and Anti-Monopolization
+
+Tessera should prevent economic scale or market power from becoming an entrenched means of controlling essential network infrastructure, access, distribution, or participation. A decentralized protocol should remain open to independent operators and competing services, and should avoid artificial dependencies that make users, contributors, or other operators captive to a dominant provider. Economic success or large scale alone should not be treated as misconduct; the relevant concern is demonstrable concentration of control and the practical ability to exclude alternatives or impose coercive dependencies.
+
+The strategic principles are:
+
+- **Plurality of independent providers:** Encourage a diverse ecosystem of storage, compute, bandwidth, indexing, hosting, tooling, and other services, with meaningful opportunities for independent operators to participate.
+- **Avoid essential single-provider dependencies:** Core protocol functions and archive continuity should not depend exclusively on one commercial provider, marketplace, infrastructure operator, or institution.
+- **Interoperability and substitutability:** Published interfaces, portable data, and open compatibility requirements should make it practical to replace providers and services without losing essential access, records, or verification capability.
+- **No artificial lock-in:** Avoid technical, contractual, or commercial restrictions designed primarily to prevent users or operators from switching to compatible alternatives.
+- **Transparent commercial terms:** Optional services should communicate pricing, limitations, dependencies, service conditions, and material changes clearly. Commercial terms must not be misrepresented as protocol requirements.
+- **No privileged control through funding:** Financial sponsorship, investment, purchasing volume, or commercial partnership should not automatically grant control over protocol rules, archive decisions, or shared network resources.
+- **Fair and open participation:** Where practical, access to protocol interfaces and opportunities to provide compatible services should be governed by transparent, relevant requirements rather than discretionary favoritism.
+- **Distinguish scale from control:** Large providers and successful services may contribute valuable capacity. Their size alone is not evidence of abuse; assessment should focus on concentration, dependency, exclusionary conduct, and the availability of credible alternatives.
+- **Resist cross-layer concentration:** Consider whether one actor or coordinated group can control several critical layers at once, such as storage, indexing, distribution, compute, identity, funding, or governance, even if each layer appears competitive in isolation.
+- **Preserve independent routes:** Users and operators should have practical alternative ways to discover, retrieve, verify, and use archive resources when a provider becomes unavailable, changes terms, or restricts access.
+- **No guaranteed commercial outcomes:** Tessera cannot guarantee that every service will have multiple providers, that alternatives will always be cheaper, or that markets will remain competitive. It should nevertheless avoid protocol choices that unnecessarily suppress competition or independent provision.
+- **Evidence-based responses:** Concerns about monopolization or exclusion should be assessed using observable dependencies and conduct, with proportionate responses and transparent reasoning rather than assumptions based solely on market share, wealth, or reputation.
+
+These principles establish economic neutrality and anti-monopolization as strategic requirements. They do not define competition-law conclusions, market-share thresholds, price controls, antitrust enforcement powers, a mandatory marketplace, or a specific economic model. Such matters remain subject to applicable law and later institutional, economic, and technical analysis.
