@@ -2027,3 +2027,25 @@ The strategic principles are:
 - **Keep preservation scope practical and sustainable:** Completeness should be pursued according to significance, feasibility, storage and maintenance costs, rights, security, and long-term value. It must not become a requirement that every candidate include every possible artifact before any preservation or historical documentation can occur.
 
 These principles establish model completeness and reproducibility as strategic requirements. They do not define a mandatory artifact checklist, package format, dependency-manifest standard, reproducibility certification, execution environment, or completeness score. Those details remain open for later technical and operational design.
+
+
+## Knowledge and Toolchain Independence
+
+Tessera should reduce avoidable dependence on proprietary, closed, discontinued, or institution-controlled tools that could prevent future generations from inspecting, validating, reconstructing, or using preserved models and their associated materials. The archive should favor open, documented, replaceable toolchains where they adequately meet requirements, while accurately recording unavoidable external dependencies and their limitations. Toolchain independence is a long-term resilience objective, not a claim that every component can or must be recreated without external software.
+
+The strategic principles are:
+
+- **Prefer open and documented tools:** Where technically suitable, prefer tools with accessible source code, documented formats and interfaces, reproducible build or release information, and terms that permit independent inspection and continued use.
+- **Avoid unnecessary proprietary lock-in:** Do not make essential preservation, integrity verification, metadata interpretation, or basic access depend exclusively on a proprietary application, hosted service, vendor account, or closed interface when a viable independent alternative can meet the requirement.
+- **Preserve toolchain context:** Record relevant tool names, versions, source locations, licenses, dependencies, configuration, and known compatibility constraints associated with ingestion, conversion, validation, evaluation, and recovery.
+- **Support independent implementations:** Published formats and procedures should enable multiple independent tools to parse, inspect, verify, convert, or otherwise work with preserved artifacts without requiring permission from Tessera or a particular vendor.
+- **Distinguish open standards from open implementations:** A documented standard does not guarantee that a usable implementation exists, and open-source software does not automatically ensure format portability. Assess both dimensions where they matter.
+- **Maintain alternatives for critical functions:** Where practical, avoid relying on a single tool for essential operations. Encourage independent implementations or documented fallback procedures for critical preservation and verification tasks.
+- **Record unavoidable closed dependencies:** If a proprietary tool, service, runtime, hardware feature, or inaccessible component is necessary, identify it explicitly, explain which capabilities depend on it, and document known risks and alternatives.
+- **Preserve access to historical formats:** Retain sufficient format documentation, version information, test materials, and conversion context to support future interpretation even if the original software is discontinued.
+- **Avoid forced modernization:** Do not transform or discard original artifacts merely because newer tools or formats become available. Preserve originals where feasible and document any derived outputs and transformations.
+- **Evaluate security and maintenance realistically:** Openness alone does not establish security, quality, or long-term maintenance. Tool selection and replacement should consider integrity, security, provenance, compatibility, independent review, and sustainable maintenance.
+- **Keep the archive independent of Tessera's own tools:** The ability to inspect and verify preserved materials should not require the official Tessera application or a service controlled by the founding organization. Tessera's tools may provide convenience, but independent alternatives should remain possible.
+- **State practical limits honestly:** Some hardware, formats, dependencies, or proprietary components may be impossible to replace fully. Tessera should describe these constraints rather than promise complete toolchain independence.
+
+These principles establish knowledge and toolchain independence as strategic requirements. They do not select specific programming languages, libraries, operating systems, package managers, build systems, model runtimes, license families, or mandatory open-source replacements. Those choices remain open for later technical evaluation and must be based on actual preservation needs, security, compatibility, and long-term maintainability.
