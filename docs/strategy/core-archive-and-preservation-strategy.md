@@ -147,7 +147,6 @@ The reason for a model's removal or restriction should be recorded only when sup
 
 Tessera should not assume that every removal is censorship, nor should it promise to preserve or redistribute every removed model. Rights, privacy, safety, and applicable legal requirements remain eligibility constraints.
 
-
 ### Initial qualitative triage (accepted direction)
 
 The initial candidate-triage process should use a simple qualitative classification rather than a numerical priority/risk scoring system. This is an intentional starting point: it keeps early decisions understandable and reviewable, and avoids implying numerical precision before Tessera has enough operational evidence to calibrate a scoring model.
@@ -297,8 +296,7 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 
 - A contributor may delete their own submission while it remains pending or under review, before a final decision has been issued.
 - When a pending submission is deleted by its contributor, Tessera retains an internal audit record that the deletion occurred and when it occurred.
-- The deleted submission's content is not displayed publicly after deletion.
-- This decision establishes the audit event and public-visibility outcome; detailed retention periods, access controls, and any legal or safety exceptions remain open.
+- The deleted submission's content is not displayed publicly after deletion.- This decision establishes the audit event and public-visibility outcome; detailed retention periods, access controls, and any legal or safety exceptions remain open.
 
 - Deletion by the contributor is final from the contributor's perspective: once confirmed, the contributor cannot restore the deleted submission through the contribution interface. The internal audit record of the deletion remains subject to Tessera's applicable retention and access policies.
 
@@ -447,7 +445,6 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 ### Audit Log export integrity hash retention
 
 For every successful Audit Log export, Tessera retains the generated file's hash in the Audit Log entry for that export, alongside the operation metadata. This retained hash provides an integrity reference associated with the recorded export event. The hash algorithm and exact representation remain open.
-
 
 - Although the generated hash is retained in the Audit Log entry for each successful export, it is not displayed in the administrator-facing detail view when that audit event is opened. The hash remains part of the event data; its visibility in other contexts remains governed by the applicable access and export rules.
 
@@ -598,69 +595,15 @@ The architecture should:
 
 IPFS, Filecoin, Arweave, BitTorrent, and other systems are examples of possible integrations, not final technology selections. Their suitability, operational characteristics, economic models, and integration priorities remain subject to separate evaluation.
 
-This direction establishes the architectural principle only. It does not yet select specific backends, define replication counts or retention periods, or prescribe implementation details.
+## Preservation When Publishers Discontinue Support or Disappear
 
-## Phased Core Archive Admission and Curation
+The Core Archive's proactive preservation program should treat a publisher's discontinuation of support, withdrawal of a model, or disappearance as a signal that may increase preservation risk and response urgency. Such events should prompt timely investigation and, where supported by credible evidence, expedited candidate assessment before model files or reliable source information become unavailable.
 
-Tessera should use a phased approach to model admission and curation. During the initial launch and early operational stage, the Tessera organization will lead and perform the Core Archive work itself: discovering and proposing candidate models, conducting eligibility and preservation assessments, making admission decisions, and carrying out or coordinating publication and preservation.
+- **Discontinuation is not loss of significance:** A model does not lose its historical, scientific, technical, or representative value merely because its publisher stops maintaining or supporting it.
+- **Publisher disappearance increases risk, not automatic admission:** A company closing, a developer becoming inactive, or a publisher disappearing may raise the urgency of assessment, but does not by itself guarantee admission to the Core Model Collection. Selection remains portfolio-aware and subject to the established eligibility and preservation-feasibility reviews.
+- **No assumption that rights become available:** The end of a company or publisher's activity does not automatically transfer copyright, licensing rights, or redistribution permission to Tessera. Provenance, rights, licensing, privacy, and applicable safety requirements must still be assessed.
+- **Preserve according to the available lawful scope:** Where file preservation and public redistribution are supportable, an eligible model may be preserved in the Core Model Collection. Where files cannot be preserved or redistributed, Tessera may retain the available historical, technical, provenance, version, and integrity information in the Historical Registry, without implying that the files are held or downloadable.
+- **No automatic removal of previously preserved models:** A publisher's later discontinuation, disappearance, or release of a successor does not by itself remove an already admitted model or erase its preserved version history. Existing preservation commitments remain subject to the archive's established principles and applicable requirements.
+- **Evidence-led early warning:** Signals such as official end-of-support notices, announced project closures, planned repository or file withdrawal, confirmed publisher shutdowns, and documented loss of official access should be recorded with their sources and verification status. Informal inactivity may prompt investigation but should not alone establish imminent disappearance or justify urgent/critical escalation.
 
-This initial organization-led model is an intentional practical starting point. Tessera does not need to establish a fully distributed community governance body or delegate final admission authority before it has an operating archive, demonstrated review practices, and an active contributor community.
-
-The initial process should nevertheless be transparent and evidence-based:
-
-- Tessera should publish the admission principles, eligibility requirements, and broad selection criteria it applies.
-- Candidate proposals and supporting evidence may be received from community members, researchers, publishers, independent node operators, and institutions. Receiving a proposal does not guarantee admission.
-- The Tessera team is responsible for checking provenance, rights and licensing, privacy, safety, preservation feasibility, and the candidate's value to the collection as a whole.
-- Admission decisions should have a recorded outcome and rationale, with relevant evidence and provenance retained. The process should provide a way to submit corrections or additional evidence and to request reconsideration.
-- Funding or sponsorship must not purchase admission, priority that overrides the published criteria, or control over preservation decisions.
-- The organization-led authority applies to admission into Tessera's own Core Archive. It does not grant Tessera authority over independently operated community archives, which may establish and publish their own admission policies.
-
-As Tessera matures, it may progressively broaden community participation and delegate or share defined parts of review and admission governance. Any transition should be based on demonstrated operational capacity, clear accountability, conflict-of-interest safeguards, and governance rules. The timing, composition, voting arrangements, and exact delegation model remain open; no immediate transfer to a community committee is required.
-
-Admission into the preservation network remains subject to the established protocol-level non-deletion principle: once content has been accepted and preserved under that network's rules, later changes in the organization's curation preferences must not create a unilateral network-wide deletion power. Admission authority and post-admission deletion authority are separate matters.
-
-## Separation Between Platform Uploads and Core Archive Admission
-
-Tessera must distinguish the platform's general user-upload and publishing capabilities from the curated Core Archive. These are separate functions with separate admission rules and must not be conflated.
-
-- **General platform uploads and publishing:** Users may be permitted to upload and publish models through the platform under the platform's applicable rules. Uploading or publishing a model does not, by itself, make that model part of the Core Archive or imply that Tessera has selected it for long-term preservation.
-- **Core Archive admission:** The Core Archive is a curated preservation collection. A model enters it only through the archive's separate selection and admission process. During the initial stage, that process is led and performed by the Tessera organization, as described in the phased admission framework.
-- **Public availability of accepted Core Model Collection content:** Admission of a model into the Core Model Collection includes its public availability for download as part of the archive's preservation purpose. There is no separate discretionary administrative approval step for download after admission.
-- **Distinct status and representation:** The platform must clearly distinguish ordinary user-published models from models formally admitted to the Core Model Collection. Platform publication must not be represented as Core Archive preservation, and Core Archive admission must not be inferred merely from a model's presence on the platform.
-- **Separate policy scope:** Rules governing ordinary user uploads, platform publishing, moderation, and user-managed content are outside the scope of this Core Archive admission policy and must be addressed separately.
-
-This separation prevents the Core Archive from becoming an uncurated upload repository while preserving the possibility of open user publishing elsewhere on the platform. It also ensures that the archive's selection process, rather than a general upload action, determines which models receive the Core Archive's preservation status and commitments.
-
-## Public Core Archive Selection Criteria and Decision Transparency
-
-Tessera should publish the principles, eligibility requirements, and selection criteria used to decide which models enter the Core Archive. The criteria should be understandable to the community and sufficiently specific to explain why a candidate was selected, deferred, or not selected.
-
-Public criteria should cover, at a minimum:
-
-- **Historical, scientific, and technical significance:** the model's contribution, novelty, influence, or importance as evidence of AI development.
-- **Representativeness and diversity:** what the model contributes to the breadth of the collection, including architecture, modality, language, domain, scale, and geographic or institutional origin where relevant.
-- **Current relevance and community demand:** demonstrated usage, interest, or importance to active research and development, without allowing popularity alone to determine permanent preservation.
-- **Preservation risk and urgency:** credible evidence that the model or its files may become unavailable, restricted, or difficult to recover.
-- **Provenance and authenticity:** whether the model's origin, publisher or maintainer relationships, version, and available files can be adequately established.
-- **Rights, licensing, privacy, and safety eligibility:** whether preserving and publicly distributing the model files is supportable under the applicable requirements and Tessera's published policies.
-- **Preservation feasibility and sustainability:** storage requirements, integrity verification, replication, operational cost, and the ability to sustain the preservation commitment.
-
-Tessera should publish enough information about individual admission decisions to explain the outcome and its rationale, including the relevant criteria and supporting public evidence where disclosure is appropriate. Sensitive information, private reports, security details, or legally protected material need not be disclosed publicly; any resulting limits on explanation should be identified without exposing protected information.
-
-The criteria are intended to guide reasoned judgment, not to create a rigid numerical ranking or guarantee admission to every candidate that meets some individual criteria. Portfolio-aware selection remains important: a candidate's contribution to the collection as a whole may affect its priority relative to other eligible candidates. Criteria, definitions, and operational guidance may evolve, but changes should be published and should not be applied deceptively or retroactively to misrepresent earlier decisions.
-
-Publishing selection criteria and decision rationales supports accountability and community understanding. It does not transfer initial admission authority away from the Tessera organization during the initial organization-led phase, nor does it give donors, publishers, or outside parties a right to dictate admission outcomes.
-
-
-## Version-Level Preservation and Model History
-
-The Core Archive should treat each preserved model version as a distinct historical artifact. The arrival of a newer release must not silently replace, overwrite, or erase an earlier preserved version.
-
-- **Distinct version records:** Each admitted and preserved version should have its own identifiable record and associated files or manifests. Where the available evidence supports it, records should capture the publisher's version identifier, release information, observation and preservation dates, and relevant provenance.
-- **Preserve prior versions:** Preserving a newer version does not automatically make an earlier version obsolete or remove its historical value. Earlier preserved versions should remain part of the archive, subject to the archive's established eligibility and preservation commitments.
-- **No silent replacement:** Changes to the contents of a version must be detectable. A materially different file set should be represented as a distinct version or preservation event, with updated manifests and cryptographic integrity identifiers, rather than silently replacing previously preserved bytes.
-- **Represent version relationships:** Where evidence supports it, Tessera should record relationships such as successor release, correction, re-upload, derivative, fine-tune, or other known lineage. These relationships must not imply equivalence or common authorship where that is not established.
-- **Distinguish official releases from derivatives:** Community modifications, fine-tunes, conversions, repackagings, and other derivatives should have their own records and provenance. They must not be presented as official publisher releases unless supported by evidence.
-- **Retain uncertainty and provenance:** Version identifiers and lineage may be incomplete or ambiguous. Tessera should preserve source references and confidence status rather than inventing a definitive version history.
-
-This establishes the preservation principle for version history. The exact version identity schema, manifest format, treatment of corrected or re-uploaded files, and detailed relationships between releases and derivatives remain open for later design.
+This policy connects publisher-level monitoring and proactive escalation to the Core Archive's admission framework. It establishes the strategic response to discontinuation and publisher disappearance; detailed evidence thresholds, response timelines, operational procedures, and legal handling remain open for later design.
