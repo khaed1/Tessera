@@ -1398,3 +1398,22 @@ Guiding principles:
 - **No claim of absolute security:** Zero-trust design reduces reliance on assumptions and limits the impact of failures; it does not guarantee that attacks, vulnerabilities, collusion, or physical loss can never occur.
 
 Zero trust is an architectural principle, not a commitment to a particular security product, identity system, consensus mechanism, cryptographic suite, or implementation. Threat models, trust boundaries, validation protocols, abuse controls, incident handling, and specific technical mechanisms remain open for subsequent design.
+
+
+## Collusion Resistance and Control-Concentration Mitigation
+
+Tessera should treat coordinated manipulation and concentration of control as distinct threats to an open, decentralized network. A large number of visible nodes, accounts, organizations, or participants must not be assumed to represent genuine independence when they may share common ownership, funding, infrastructure, administration, or coordinated incentives.
+
+Guiding principles:
+
+- **Substantive independence over nominal plurality:** Assess decentralization by the distribution of effective control and influence, not merely by counting nodes, identities, organizations, or nominal participants.
+- **Recognize common-control relationships:** Where relevant and supported by evidence, security and governance processes should account for shared ownership, operators, administrators, funding, infrastructure, dependencies, or coordinated decision-making among apparently separate participants.
+- **Resist Sybil manipulation:** Network mechanisms should be designed to limit the ability of one actor to gain disproportionate influence or apparent support by creating or controlling multiple identities, nodes, or entities.
+- **Collusion-aware validation:** Critical decisions and security-sensitive signals should not rely naively on raw vote counts, replica counts, reports, or attestations when those inputs may be coordinated or lack independent provenance.
+- **Avoid concentrated dependencies:** Core network functions should avoid becoming dependent on a small set of commonly controlled operators, infrastructure providers, repositories, registries, or other critical services.
+- **Limit capture across roles:** Control in one domain—such as storage, service operation, funding, software development, or governance—should not automatically confer control over other domains.
+- **Evidence-based assessment:** Claims of independence or coordination should be assessed proportionately using relevant evidence. Shared infrastructure or cooperation may be legitimate and should not automatically be treated as malicious collusion.
+- **Preserve open participation:** Anti-collusion safeguards should be narrowly tailored to the relevant risk and should not create unnecessary identity disclosure, blanket permission requirements, or exclusion of small and independent participants.
+- **Monitor concentration over time:** Tessera should be able to recognize emerging concentration and dependency risks as the network, its operators, and its governance arrangements evolve.
+
+These principles establish resistance to collusion, Sybil manipulation, and control concentration as strategic security and decentralization requirements. They do not select a consensus mechanism, voting formula, identity system, ownership-disclosure regime, concentration metric, or enforcement procedure. Those mechanisms require later design and must remain consistent with anonymity by default, privacy, open participation, and institutional independence.
