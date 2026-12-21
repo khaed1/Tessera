@@ -986,3 +986,22 @@ This restriction is decision-specific. It does not automatically disqualify the 
 The conflict and the resulting recusal should be documented transparently, while limiting disclosure of personal or commercially sensitive details that are not necessary to explain the decision or demonstrate that the safeguard was applied.
 
 The criteria and process for determining when a conflict is material, how it is established, who assesses disputed cases, and how challenges or appeals are handled remain open for later governance design.
+
+
+## Confidentiality Exceptions and Protected Information
+
+Tessera should apply a presumption of transparency: information about governance, institutional decisions, the use of resources, and the exercise of authority should be publicly accessible by default. Confidentiality is an exception that requires a specific and proportionate justification, not a general discretion to withhold inconvenient information.
+
+Legitimate grounds for limited confidentiality may include:
+
+- **Personal privacy:** protecting personal data and information whose disclosure is not necessary for public accountability.
+- **Unresolved security vulnerabilities:** temporarily withholding exploit-enabling technical details while responsible remediation or coordinated disclosure is underway.
+- **Legitimate commercial confidentiality:** protecting genuinely sensitive contractual, financial, or proprietary information where disclosure would cause a substantiated harm and withholding it does not conceal misuse of authority or shared resources.
+- **Participant and infrastructure safety:** protecting operational details where publication would create a credible risk to individuals, independent operators, or network infrastructure.
+- **Legal confidentiality obligations:** complying with applicable, legitimate legal restrictions, while documenting their impact where legally permissible.
+
+Any confidentiality restriction should be limited to the information and period necessary to address its justification. Where feasible, Tessera should publish a redacted version or a public summary that preserves the substance of the decision, its rationale, the responsible process, and the fact that information was withheld.
+
+Confidentiality should not be used as a blanket justification to conceal governance decisions, material conflicts of interest, institutional misconduct, significant use of funds, or the exercise of authority. The existence and general basis of a restriction should itself be disclosed whenever doing so is lawful and safe.
+
+The specific authority to classify information, review and renew restrictions, determine disclosure periods, handle disputes, and conduct independent oversight remains open for later governance design.
