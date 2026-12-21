@@ -315,3 +315,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Contributors may edit an appeal after submitting it. Tessera retains the previous versions with their timestamps and contributor attribution, so changes are traceable rather than silently overwriting the original. Material edits may require renewed review; detailed rules for when this happens remain open.
 
 - Contributors cannot delete or withdraw an appeal after submitting it. The appeal and its version history remain part of the review record; any exceptional handling is governed by Tessera's applicable policy.
+
+- Contributors cannot append new evidence to an already-submitted appeal. New evidence or additional grounds must be submitted through a separate new appeal, preserving the distinction and history of each request.
