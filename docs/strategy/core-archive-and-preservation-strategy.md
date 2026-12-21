@@ -2270,3 +2270,24 @@ The strategic principles are:
 - **No premature mechanism selection:** The strategic direction does not mandate a particular hardware security module, secure enclave, hardware wallet, threshold-signature scheme, multi-party computation system, key hierarchy, identity credential, backup format, or recovery protocol.
 
 These principles establish key-management and cryptographic-trust independence as strategic requirements. Specific key hierarchies, custody models, rotation and revocation procedures, recovery thresholds, hardware requirements, and cryptographic mechanisms remain open for later technical, security, and usability design.
+
+## Randomness and Entropy Independence
+
+Tessera's security-sensitive operations may depend on unpredictable values for key generation, nonces, challenges, tokens, and other cryptographic purposes. Their security must not rely on weak, predictable, manipulated, or unjustifiably trusted randomness sources. Randomness quality is a property of the complete generation and consumption process, including the operating environment and cryptographic implementation, not merely a source label or the number of sources combined.
+
+The strategic principles are:
+
+- **No single external randomness authority:** Security-critical operations must not depend on one centralized randomness service, provider, node, or institution as their sole source of unpredictability.
+- **Cryptographically appropriate randomness:** Keys, nonces, challenges, and other security-sensitive values must be generated using mechanisms appropriate to their cryptographic purpose and the security properties required.
+- **Entropy quality and availability:** Account for entropy availability, initialization, depletion or failure conditions, platform limitations, and the risks of generating security-sensitive values before the system has adequate entropy.
+- **Distinguish randomness concepts:** Do not conflate physical or hardware entropy sources, operating-system entropy facilities, cryptographically secure pseudorandom number generators, and deterministic test randomness. Each has a different role and trust model.
+- **No assumption that combining sources guarantees safety:** Multiple sources do not automatically provide stronger security. Their independence, failure modes, conditioning, and combination method matter; combining sources must not introduce new vulnerabilities or create false confidence.
+- **Failure must not silently weaken security:** If a required randomness facility is unavailable, degraded, or suspected of compromise, security-critical operations should fail safely or use a separately reviewed fallback. They must not silently switch to predictable values or weaker generation.
+- **Platform and implementation diversity:** Avoid unnecessary dependence on one hardware vendor, operating system, entropy service, or cryptographic library. Use well-reviewed platform facilities and support independent implementations where feasible.
+- **Evidence and operational visibility:** Where relevant to security review, document the randomness mechanism, platform assumptions, and known limitations without exposing secret state or sensitive entropy material.
+- **Testing without production confusion:** Deterministic or seeded randomness may be used in controlled tests and reproducibility workflows, but must be clearly isolated from production security operations and must never be mistaken for secure entropy.
+- **Protect generated secret material:** Securely handle generated keys and other secrets throughout their lifecycle, including memory, storage, backup, transfer, and disposal, according to their purpose and threat model.
+- **Cryptographic evolution:** Randomness and entropy mechanisms must remain compatible with future cryptographic transitions, including post-quantum mechanisms, whose security may have distinct randomness requirements.
+- **Honest limits:** No design can guarantee perfect unpredictability in every environment. Tessera should state relevant assumptions and limitations and avoid claiming that source diversity alone proves randomness quality.
+
+These principles establish randomness and entropy independence as strategic requirements. They do not select a specific entropy source, hardware random-number generator, operating-system API, cryptographic pseudorandom number generator, conditioning function, source-combination method, or health-test standard. Those details remain open for later technical and security design.
