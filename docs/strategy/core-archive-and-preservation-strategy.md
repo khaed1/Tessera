@@ -1344,3 +1344,20 @@ Guiding principles:
 - **Avoid unnecessary protocol complexity:** The core should remain focused and stable, while optional layers can evolve more freely without forcing every compatible implementation to adopt every additional feature.
 
 This establishes a strategic boundary between the core protocol and the broader Tessera ecosystem. It does not finalize a technical specification, protocol schema, module boundaries, or a complete list of mandatory fields and operations; those details remain for later protocol design.
+
+## Institutional Independence and Protocol Continuity
+
+The Tessera protocol should be capable of continuing, being maintained, and evolving even if the institution that originally founded Tessera ceases to operate. The institution is an important contributor and may coordinate development, operate services, and support the ecosystem, but it must not become an indispensable authority or single point of failure for the protocol.
+
+Guiding principles:
+
+- **Continuity beyond the founding institution:** The protocol's specifications, essential records, and means of independent implementation should remain available and usable if the original Tessera institution is dissolved, becomes inactive, or withdraws.
+- **Open stewardship:** Protocol development and maintenance should be open to qualified independent contributors and organizations under transparent, published processes. The founding institution should not hold an exclusive right to maintain or evolve the protocol.
+- **Independent implementation and adoption:** Third parties should be able to implement, maintain, fork, or continue compatible versions of the protocol using its published specifications, without requiring the founding institution's permission.
+- **No institutional veto by default:** The institution should not possess an inherent or permanent veto over protocol development, compatible implementations, or the continued operation of independent network participants.
+- **Transferable stewardship:** Where coordination, repositories, domain names, signing infrastructure, registries, or other shared resources are important to continuity, their governance and succession should be designed to avoid permanent dependence on one institution or individual. Appropriate transfer or replacement mechanisms should be possible.
+- **Preserve historical continuity:** Changes in stewardship, institutional structure, or protocol direction should not silently erase prior specifications, decisions, compatibility information, or the historical record of the network.
+- **Separate institutional products from protocol survival:** The failure or discontinuation of official applications, hosted services, commercial products, or the founding organization must not inherently prevent independent participants from operating the protocol.
+- **No automatic transfer of authority:** A successor organization or maintainer should acquire only the responsibilities and powers legitimately transferred to it; succession must not create unrestricted control over independent nodes, preserved copies, or the wider network.
+
+These principles establish institutional independence as a continuity requirement. They do not yet select a legal steward, foundation structure, repository ownership model, trademark arrangement, succession procedure, or final protocol-governance mechanism. Those matters remain open for later design.
