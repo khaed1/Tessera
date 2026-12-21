@@ -1105,3 +1105,19 @@ Guiding principles:
 - **Transfer of institutional knowledge:** Relevant records, responsibilities, and pending matters should be handed over securely and transparently enough to preserve continuity, while protecting personal data and legitimate confidentiality.
 
 The specific handover procedures, record custodianship, retention periods, limitation periods, and treatment of legally restricted investigations remain open for later institutional and governance design.
+
+
+## Good-Faith Errors, Decision Quality, and Organizational Learning
+
+Tessera should distinguish misconduct or negligence from decisions made in good faith that later prove unsuccessful or mistaken.
+
+Guiding principles:
+
+- **No automatic punishment for adverse outcomes:** A decision-maker should not be disciplined solely because a decision produced an unexpected, unsuccessful, or harmful outcome, provided they acted in good faith, within their authority, with reasonable care, and in accordance with applicable procedures and the information reasonably available at the time.
+- **Assess conduct in context:** Reviews should consider what was known or reasonably knowable when the decision was made, the uncertainty involved, the decision-maker's role and authority, and whether the process was reasonable—not judge the decision solely with hindsight.
+- **Accountability remains for culpable conduct:** Good-faith protection does not excuse deliberate misconduct, concealment of material information, conflicts of interest, reckless disregard of responsibilities, or negligence where a relevant duty of care was materially breached.
+- **Correction without blame:** Where a decision is found to be mistaken, Tessera should seek proportionate correction or mitigation within legitimate authority, without automatically treating the mistake as misconduct.
+- **Learning and documentation:** Material errors and lessons learned should be documented in a manner that supports institutional learning, improves procedures, and avoids silently rewriting historical records.
+- **No immunity from review:** Good-faith treatment does not prevent independent examination of a decision, transparent explanation of its consequences, or proportionate remedial action.
+
+The standards for reasonable care, negligence, material breach, review thresholds, and corrective authority remain open for later governance and institutional design.
