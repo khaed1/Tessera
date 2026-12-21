@@ -429,3 +429,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Before downloading an audit-log export, Tessera should display the number of records included in the generated export. This count should reflect the records actually selected for export after any applicable search, filtering, preview, and record-exclusion choices. The exact presentation and handling of exports with zero records remain open.
 
 - Before an audit-log export download begins, Tessera should clearly display the final file format (CSV or Excel) that will be downloaded. The exact presentation remains open.
+
+- Before downloading an audit-log export, Tessera should display the date and time when the export file was generated. The exact timestamp format and timezone presentation remain open.
