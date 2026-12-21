@@ -311,3 +311,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - A contributor may submit a new appeal after an earlier appeal has been reviewed. A new appeal is not limited to a single attempt; it can present new evidence, clarification, or grounds that were not adequately addressed previously. Each appeal is reviewed and recorded as a distinct request, without erasing the history or outcome of earlier appeals.
 
 - Contributors may submit an appeal at any time after a rejection; there is no time limit for submitting an initial or subsequent appeal. Each request remains subject to Tessera's review process and is recorded in the appeal history.
+
+- Contributors may edit an appeal after submitting it. Tessera retains the previous versions with their timestamps and contributor attribution, so changes are traceable rather than silently overwriting the original. Material edits may require renewed review; detailed rules for when this happens remain open.
