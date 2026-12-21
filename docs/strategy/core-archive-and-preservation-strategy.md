@@ -347,3 +347,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Each appeal-review feedback dimension uses a five-star rating scale (1 to 5 stars), providing a simple numeric rating for each dimension. The exact meaning/description of each star level remains open.
 
 - For each appeal-review feedback dimension, contributors may choose an explicit “Unable to assess” / “Not enough information” option instead of assigning a star rating when they lack sufficient information to evaluate that dimension. This option is distinct from a low rating and must not be interpreted as dissatisfaction.
+
+- Tessera's team may view aggregate average ratings separately for each appeal-review feedback dimension. These aggregate results must not reveal contributor identities; the feedback remains anonymous within Tessera. The exact aggregation thresholds, display rules, and treatment of dimensions with insufficient responses remain open.
