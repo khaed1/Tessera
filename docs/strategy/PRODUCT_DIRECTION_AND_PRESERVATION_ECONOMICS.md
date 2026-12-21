@@ -70,6 +70,14 @@ The following are architectural proposals, not finalized implementation decision
 - Avoid counting multiple providers as independent redundancy when they share the same operator or underlying infrastructure.
 - Prioritize preservation guarantees for low-demand artifacts as well as popular artifacts; popularity-driven seeding alone is insufficient for long-tail preservation.
 
+### 2.2 Accepted decision: Tessera-funded core preservation
+
+Tessera will take ongoing financial responsibility for preserving a **curated, selected core collection of models**, including when those models have little or no download demand. The exact selection criteria, collection size, service-level promise, budget, and renewal mechanism remain open and must be defined separately.
+
+This responsibility applies to the selected core collection only. It does not mean Tessera will fund preservation of every artifact in the Hub. Other artifacts may be preserved through user or institutional sponsorship, grants, community-operated storage providers, or other mechanisms.
+
+This is an accepted strategic decision; it does not approve a token, a specific funding mechanism, or an implementation design.
+
 ## 4. Preservation economics: options under consideration
 
 No funding model or token design has been approved. The following models can be combined.
