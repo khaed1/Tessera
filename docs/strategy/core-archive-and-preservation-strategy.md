@@ -1021,3 +1021,18 @@ Guiding principles:
 - **Preserve accountability:** Review must not silently erase the original withholding decision, its rationale, or the history of subsequent changes.
 
 The exact review intervals, responsible reviewers, appeal standing and procedure, treatment of urgent security disclosures, and publication timelines remain open for later governance design.
+
+
+## Periodic Public Accountability Reporting
+
+Tessera should publish regular public accountability reports, supplemented by event-driven reports when material developments warrant disclosure. Public reporting should make the project's institutional conduct, resources, preservation commitments, and governance activity understandable and independently reviewable.
+
+Reports should cover, as applicable:
+
+- **Financial position and funding:** funding sources, material sponsorships and dependencies, significant expenditure, and the financial resources available for ongoing responsibilities.
+- **Project and protocol progress:** material development milestones, protocol changes, implementation status, significant delays, and relevant unresolved risks.
+- **Archive preservation and durability:** the state of Core Archive preservation, replication and integrity-checking activities, material availability or durability issues, and relevant sustainability concerns.
+- **Governance and accountability:** significant governance decisions, participation and procedural developments, material disputes and their outcomes where disclosure is appropriate, and relevant conflict-of-interest recusals.
+- **Security and incident response:** significant incidents, their impact, response, and remediation status, while withholding exploit-enabling details or other information whose disclosure would create a credible security risk.
+
+Reporting should be regular and predictable, with additional event-driven reports for material developments that should not wait for the next scheduled report. The reporting cadence, exact metrics, responsible publishing body, independent assurance, and treatment of confidential or legally restricted information remain open for later design.
