@@ -415,3 +415,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Audit-log viewing preferences must be stored independently for each administrator. One administrator's saved page size or sort order must not change or override another administrator's preferences.
 
 - Administrators should be able to export the currently filtered or searched audit-log results, rather than being limited to exporting the entire audit log. The export should reflect the active search and filter criteria at the time it is initiated. Exact export behavior for pagination, selected columns, and result limits remains open.
+
+- Before downloading an audit-log export, administrators should be able to preview the export contents so they can inspect which records and data will be included. The preview should reflect the active search and filter criteria. The exact preview layout, row limits, and treatment of very large exports remain open.
