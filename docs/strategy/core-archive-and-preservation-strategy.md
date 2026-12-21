@@ -607,3 +607,16 @@ The Core Archive's proactive preservation program should treat a publisher's dis
 - **Evidence-led early warning:** Signals such as official end-of-support notices, announced project closures, planned repository or file withdrawal, confirmed publisher shutdowns, and documented loss of official access should be recorded with their sources and verification status. Informal inactivity may prompt investigation but should not alone establish imminent disappearance or justify urgent/critical escalation.
 
 This policy connects publisher-level monitoring and proactive escalation to the Core Archive's admission framework. It establishes the strategic response to discontinuation and publisher disappearance; detailed evidence thresholds, response timelines, operational procedures, and legal handling remain open for later design.
+
+## Integrity Verification of Preserved Model Files
+
+Tessera's preservation process should treat cryptographic integrity verification as a continuing requirement, not merely an intake-time check. The existence of multiple copies does not by itself establish that those copies remain complete, authentic, or uncorrupted.
+
+- **Baseline integrity records:** When model files are admitted and preserved, Tessera should create cryptographic integrity identifiers for the preserved content and associate them with the relevant version record and manifest.
+- **Verification across preservation operations:** Integrity should be checked when files are ingested, replicated, transferred, retrieved for preservation operations, or migrated between storage backends, as appropriate to the operation.
+- **Periodic verification:** Preserved copies should be checked periodically so that corruption, accidental modification, truncation, or other divergence can be detected even when no retrieval or migration is taking place.
+- **Independent copy comparison:** Where multiple copies exist, their integrity evidence should be independently comparable against the trusted preservation record and, where appropriate, against other verified copies. A majority of matching copies must not automatically override the trusted original integrity record.
+- **Recovery from verified copies:** If a copy is found to be damaged or inconsistent, recovery should use a copy that independently passes verification against the trusted integrity record. The recovery event and its evidence should be recorded; the damaged copy must not silently redefine the preserved artifact.
+- **Preserve the distinction between integrity and authenticity:** A matching cryptographic hash demonstrates that content matches the bytes represented by that hash; it does not, by itself, prove who published the model, whether the publisher's claims are true, or whether the model is safe or legally redistributable.
+
+This establishes continuous, evidence-based integrity verification as a preservation principle. Specific hash algorithms, manifest formats, verification schedules, replication policies, repair procedures, and operational responsibilities remain open for later technical design.
