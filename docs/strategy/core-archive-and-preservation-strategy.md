@@ -1245,3 +1245,19 @@ Guiding principles:
 
 These principles establish a strategic direction, not a finalized succession plan, legal structure, reserve target, funding allocation, or operational continuity procedure. Those details should be developed when the institutional, technical, and financial model is sufficiently mature.
 
+## Default Anonymity and Optional Pseudonymous Participation
+
+Tessera should treat anonymity as the default for users and independent network participants. Participation should not require disclosure of a real-world identity, and the system should not require a persistent public identity merely to access ordinary network functionality.
+
+Guiding principles:
+
+- **Anonymity by default:** Users and node operators should be able to participate without providing a real-world name or other directly identifying information, except where a specific and legitimate legal or operational requirement makes limited information necessary.
+- **Optional pseudonyms:** Participants may choose to use pseudonymous identities when they want a recognizable or continuing public presence. Pseudonymous participation must remain optional and must not become a prerequisite for ordinary use or network participation.
+- **No default identity linkage:** Tessera should not, by default, link a pseudonym to a real-world identity or create a universal identifier that automatically connects a person's activity across distinct services, contexts, or network roles.
+- **Minimize linkability:** Persistent identifiers and activity correlation should be avoided unless a clearly defined function requires them. Where continuity is useful, the design should consider scoped identifiers rather than a single network-wide identity.
+- **No identity disclosure through transparency:** Public records, network statistics, and accountability reporting should disclose only what is necessary for their stated purpose and should not expose personal identities or enable unnecessary tracking.
+- **Separate operational evidence from personal identity:** Where reliability, integrity, or abuse prevention requires evidence about an operation or resource, Tessera should prefer narrowly scoped technical evidence over collecting or publishing the participant's real-world identity.
+- **Limited exceptions:** Any departure from anonymity by default must be necessary, proportionate, clearly scoped, and supported by an identified legal or operational basis. It must not create a general identity-registration or surveillance requirement.
+
+The precise identity, authentication, abuse-prevention, and privacy-preserving technical mechanisms remain open for later protocol and service design. This direction does not imply that every network action will be untraceable under all circumstances; it establishes that Tessera should not require or create unnecessary identity disclosure or linkability by default.
+
