@@ -1361,3 +1361,21 @@ Guiding principles:
 - **No automatic transfer of authority:** A successor organization or maintainer should acquire only the responsibilities and powers legitimately transferred to it; succession must not create unrestricted control over independent nodes, preserved copies, or the wider network.
 
 These principles establish institutional independence as a continuity requirement. They do not yet select a legal steward, foundation structure, repository ownership model, trademark arrangement, succession procedure, or final protocol-governance mechanism. Those matters remain open for later design.
+
+## Protocol Evolution and Compatibility Continuity
+
+Tessera's protocol should evolve incrementally, with backward compatibility and continuity as default design priorities. Protocol changes should preserve the ability of existing compatible implementations and network participants to continue operating wherever reasonably possible. Breaking changes should be exceptional, justified by a material technical, security, or architectural need, and introduced through a transparent transition process.
+
+Guiding principles:
+
+- **Compatibility by default:** New protocol versions and capabilities should preserve compatibility with earlier versions whenever reasonably feasible. New functionality should preferably be introduced through additive, optional, or explicitly negotiated extensions.
+- **Breaking changes as exceptions:** A breaking change should be considered only when compatibility would materially compromise security, correctness, interoperability, or the long-term integrity of the protocol. Convenience or implementation preference alone is not sufficient justification.
+- **Documented rationale:** Material protocol changes should have a public rationale describing the problem, expected benefits, compatibility impact, alternatives considered, and migration implications.
+- **Predictable versioning:** Protocol versions and compatibility expectations should be clearly identified. Implementations should be able to determine which protocol versions and capabilities their peers support.
+- **Defined transition periods:** Where a breaking change is unavoidable, the transition should include a published migration path and, where technically and safely feasible, a reasonable period of coexistence between old and new versions.
+- **No silent invalidation:** Existing model identities, content identifiers, provenance records, integrity evidence, and historical protocol records should not be silently reinterpreted or invalidated by a protocol upgrade.
+- **Independent implementation support:** Compatibility rules and changes should be specified in implementation-neutral terms, supported by public test vectors and conformance tests so that independent implementations can adopt them without relying on the official application.
+- **Security exceptions remain possible:** Urgent changes may be necessary to address serious vulnerabilities or threats. Even then, the change should be narrowly scoped, documented, and accompanied by clear compatibility and migration guidance to the extent that responsible disclosure and safety permit.
+- **Separate version domains:** Protocol versions should remain conceptually distinct from model versions, metadata schemas, file formats, and application releases. Changes in one domain should not automatically imply a change in the others.
+
+These principles establish compatibility and continuity as the default philosophy for protocol evolution. They do not finalize a versioning scheme, support window, deprecation period, extension mechanism, or emergency security-update procedure; those details remain open for later protocol design.
