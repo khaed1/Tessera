@@ -292,3 +292,10 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 ## Non-goals of this document
 
 This strategy does not define implementation architecture, tokenomics, fixed category quotas, final scoring weights, or a blanket policy to mirror all content that disappears from other platforms.
+
+### Contributor-initiated deletion of pending submissions
+
+- A contributor may delete their own submission while it remains pending or under review, before a final decision has been issued.
+- When a pending submission is deleted by its contributor, Tessera retains an internal audit record that the deletion occurred and when it occurred.
+- The deleted submission's content is not displayed publicly after deletion.
+- This decision establishes the audit event and public-visibility outcome; detailed retention periods, access controls, and any legal or safety exceptions remain open.
