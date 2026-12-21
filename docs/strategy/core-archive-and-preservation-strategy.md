@@ -1512,3 +1512,22 @@ Guiding principles:
 - **No single auditor as a trust substitute:** Independent audits can provide useful evidence but do not create absolute guarantees. Tessera should avoid treating any single auditor, certification, organization, or tool as an exclusive source of truth.
 
 This establishes public transparency and independent auditability as ecosystem principles. It does not prescribe a particular audit organization, audit frequency, reporting format, public dashboard, disclosure schedule, or technical attestation system. Those details remain open for later design and should be proportionate to the claim being made, the risks involved, and the available evidence.
+
+
+## Resource Efficiency and Environmental Sustainability
+
+Tessera should pursue efficient use of storage, bandwidth, compute, energy, and other physical resources throughout its preservation and network operations. Environmental sustainability is a meaningful design and operational consideration, but it must not undermine the higher-priority requirements of long-term preservation, decentralization, content integrity, security, and network resilience.
+
+Guiding principles:
+
+- **Efficiency without weakening preservation:** Reduce avoidable duplication, wasteful transfers, unnecessary computation, and inefficient storage practices, while retaining the independent replication and recovery capacity required for trustworthy preservation.
+- **Proportionate resource requirements:** Avoid imposing unnecessarily high hardware, bandwidth, energy, or operational requirements on independent participants. Where feasible, support a range of hardware capabilities and contribution scales.
+- **Reuse existing resources:** Prefer responsible reuse of available infrastructure and underutilized resources where this is secure, reliable, and operationally appropriate, rather than creating needless new infrastructure.
+- **Efficient data movement:** Minimize redundant transfers and support mechanisms that can verify content efficiently, resume interrupted transfers, and avoid repeatedly moving data that is already available and verified.
+- **Separate preservation from optional compute:** Resource-intensive model execution and other optional services must not silently consume or compromise the resources, reliability, or funding required by the Core Archive.
+- **Evidence-based environmental claims:** Measure and report energy use and environmental impact when reliable data and appropriate methods are available. Distinguish measured results from estimates and avoid unsupported claims of being carbon-neutral, sustainable, or environmentally superior.
+- **Consider lifecycle impacts:** Where practical, account for hardware utilization, equipment lifespan, replacement, storage media, cooling, and other lifecycle costs rather than evaluating efficiency solely by a narrow operational metric.
+- **No single efficiency metric:** Do not optimize solely for minimum energy, minimum storage, or maximum throughput when doing so would create unacceptable risks to preservation, independence, security, or resilience.
+- **Transparent trade-offs:** Material trade-offs between environmental impact, cost, availability, durability, and security should be documented and evaluated against the established mission priorities.
+
+This establishes resource efficiency and environmental sustainability as design and operational principles, subordinate to the essential requirements of preservation, decentralization, integrity, security, and resilience. It does not prescribe a particular energy target, carbon accounting method, hardware standard, replication factor, or storage architecture. Those details remain open for later evidence-based technical and operational design.
