@@ -1228,3 +1228,20 @@ Guiding principles:
 - **Respect procedural fairness:** Public communication should distinguish established findings from allegations, disputed claims, and unresolved questions, and should avoid implying guilt before a fair process is complete.
 
 The exact publication thresholds, timing, level of detail, redaction standards, and review procedures remain open for later governance design.
+
+## Long-Term Sustainability and Institutional Continuity
+
+Tessera's long-term preservation mission and core network should remain viable beyond the tenure of particular founders, teams, officeholders, funders, or commercial entities. Institutional continuity must be designed so that organizational change or commercial failure does not automatically cause the loss of preserved material or the interruption of independently operated protocol infrastructure.
+
+Guiding principles:
+
+- **Continuity beyond founders and teams:** The archive and its essential operational responsibilities must not depend on the continued participation of any particular founder, employee, or leadership team.
+- **Separation of institutional and network continuity:** The continued operation of the core protocol and independently operated infrastructure must not depend on the survival of Tessera's original institution or commercial products.
+- **Separation of preservation and commercial sustainability:** The Core Archive's preservation obligations must remain distinct from the economics and performance of optional commercial services, including model execution. Commercial activity may support the mission, but the archive must not become dependent on its success or revenue.
+- **Diversified support:** Tessera should avoid critical dependence on a single funder, sponsor, service provider, operator, or source of in-kind support. Funding and operational dependencies should be visible and periodically assessed.
+- **Operational continuity and recovery:** Responsibilities, essential knowledge, records, and recovery procedures should be structured so that qualified successor operators or independent organizations can maintain or resume critical functions when an existing operator becomes unavailable.
+- **Transferability without centralized control:** Operational responsibilities and institutional assets necessary for continuity should be transferable through documented, legitimate processes without granting successors control over independent nodes, their copies, or the protocol beyond the authority they legitimately hold.
+- **No single-point institutional dependency:** The failure, insolvency, withdrawal, or reorganization of the Tessera institution must not, by itself, disable independent network participants or erase independently preserved copies.
+
+These principles establish a strategic direction, not a finalized succession plan, legal structure, reserve target, funding allocation, or operational continuity procedure. Those details should be developed when the institutional, technical, and financial model is sufficiently mature.
+
