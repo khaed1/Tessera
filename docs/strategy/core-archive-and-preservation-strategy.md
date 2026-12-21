@@ -1720,3 +1720,23 @@ The strategic principles are:
 - **No forced uniformity:** Ecosystem diversity does not require every participant to use the same implementation, funding model, organizational structure, or operational approach, provided compatibility and applicable obligations are respected.
 
 These principles establish ecosystem diversity, sustainability, and community independence as long-term strategic goals. They do not prescribe a specific foundation structure, membership model, contributor compensation system, funding allocation, succession mechanism, or numerical diversity target. Such details remain open and should be developed in proportion to the ecosystem's actual scale and needs.
+
+## Long-Term Data and Knowledge Stewardship
+
+Tessera should preserve not only model files, but also the information, context, and evidence required to understand, interpret, and independently verify them over long periods. Long-term preservation is incomplete if data survives while its meaning, structure, provenance, or conditions of interpretation are lost.
+
+The strategic principles are:
+
+- **Preserve context with content:** Retain relevant metadata, documentation, provenance references, evaluation context, relationships, and explanatory information needed to interpret preserved models and records.
+- **Understandability beyond the original system:** Data and records should be documented sufficiently to remain understandable outside Tessera's own applications, services, or infrastructure.
+- **Open and documented formats:** Prefer widely documented, interoperable formats where practical, and preserve format specifications or explanatory documentation when continued interpretation may depend on them.
+- **Preserve semantics and relationships:** Long-term stewardship must protect not only raw values and files, but also field meanings, identifiers, units, relationships, version distinctions, and the context in which claims were recorded.
+- **Document dependencies:** Record relevant schemas, tools, software dependencies, reference materials, and interpretation requirements where they materially affect the ability to understand or verify preserved information.
+- **Migration without silent loss:** When formats, schemas, or technologies become obsolete, migration should preserve original evidence where feasible, document transformations, identify known losses or ambiguities, and avoid silently rewriting historical records.
+- **Independent interpretation and verification:** Where feasible, researchers and independent implementations should be able to inspect, parse, interpret, and verify preserved records without relying on a proprietary Tessera service.
+- **Preserve uncertainty and historical context:** Missing, disputed, estimated, or uncertain information should remain distinguishable from established facts. Later interpretations should not silently replace the historical state of knowledge.
+- **Durable documentation:** Important specifications, schemas, policies, and explanatory materials should themselves be preserved in accessible forms and linked to the records or versions they describe.
+- **Privacy and rights boundaries:** Long-term stewardship does not justify retaining unnecessary personal data, ignoring deletion or retention obligations applicable to particular data, or disregarding intellectual-property and licensing restrictions. Data minimization and lawful handling remain applicable.
+- **Prioritize meaningful preservation:** Preservation effort should focus on information necessary for future understanding, verification, reproducibility, and historical continuity, rather than retaining every incidental artifact indefinitely.
+
+These principles establish long-term data and knowledge stewardship as a strategic commitment. They do not prescribe a particular archival format, schema registry, migration tool, retention schedule, or technical implementation. Those details remain open for future design and should be assessed against durability, interoperability, verifiability, privacy, legal requirements, and practical preservation costs.
