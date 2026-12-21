@@ -2138,3 +2138,25 @@ The strategic principles are:
 - **Honest consistency guarantees:** Tessera should state the consistency and convergence properties actually provided by each protocol function. It must not imply immediate global agreement, universal availability, or automatic resolution of every conflict.
 
 These principles establish shared-state and consistency independence as strategic requirements. They do not select a consensus algorithm, replication model, conflict-free data structure, state machine, finality rule, conflict-resolution procedure, or consistency guarantee. Those choices remain open for later protocol, security, and operational design.
+
+
+## Computation and Verification Independence
+
+Tessera's long-term scope includes model execution and computational services, but the validity of a computational result must not depend solely on trust in the provider or node that performed the work. Execution, evidence about execution, verification of results, and reproducibility are distinct capabilities. The architecture should allow independent verification to the extent technically and economically feasible, while clearly representing cases where verification is partial, costly, probabilistic, or unavailable.
+
+The strategic principles are:
+
+- **Separate execution from verification:** The party that performs a computation should not automatically be the sole authority that determines whether its result is correct. Independent verification should be possible where the nature of the task permits it.
+- **Record execution context:** Relevant claims about a result should identify the model and version, files or components used, execution environment, material configuration, inputs, and other context needed to interpret or assess the result, subject to privacy, security, and rights constraints.
+- **Evidence, not provider assertions:** A provider's statement that a task ran successfully is a claim, not conclusive proof. Results should be accompanied by evidence appropriate to the task and by a clear account of what that evidence does and does not establish.
+- **Multiple verification paths:** Where feasible, support verification by independent operators, implementations, tools, or re-execution, without requiring one designated provider or verifier.
+- **Distinguish verification from reproducibility:** A result may be verifiable without being exactly reproducible, and a reproducible result is not automatically correct or safe. These properties must not be conflated.
+- **Represent verification limits:** Some computations may be too expensive to repeat, depend on nondeterministic hardware or software, use external services, or involve private inputs. Tessera should disclose material limitations rather than imply universal or absolute verification.
+- **Preserve methodological context:** Evaluation and research results should retain relevant methodology, settings, datasets or input descriptions, measurement conditions, and known limitations so independent parties can assess their meaning.
+- **Do not collapse distinct integrity domains:** File integrity, model identity, provenance authenticity, execution correctness, evaluation validity, and behavioral safety remain separate questions. Evidence for one does not automatically establish another.
+- **Account for nondeterminism and environmental variation:** Differences caused by hardware, numerical precision, software versions, concurrency, randomness, or external dependencies should be documented and interpreted rather than automatically treated as fraud or proof of invalidity.
+- **Protect sensitive inputs and outputs:** Independent verification must respect privacy, confidentiality, intellectual property, and applicable legal constraints. Verification should not require indiscriminate public disclosure of private data or protected material.
+- **Avoid verifier monopolies:** No execution marketplace, hardware operator, evaluation provider, institution, or verification service should become the exclusive authority for computational truth merely because it is integrated with Tessera.
+- **Keep the Core Archive independent:** The preservation mission and the integrity of archived model records must not depend on the availability, revenue, or success of optional execution services.
+
+These principles establish computation and verification independence as strategic requirements. They do not select a compute marketplace, execution runtime, trusted execution environment, proof system, verification protocol, benchmark, or economic model. Those details remain open for later research and design.
