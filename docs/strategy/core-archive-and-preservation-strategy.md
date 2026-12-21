@@ -427,3 +427,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The responsible administrator may download a successfully generated audit-log export more than once during the same export session, for as long as its download link remains valid. This does not require Tessera to retain the export file for later re-download after that session; the exact session boundary and link-validity behavior remain open.
 
 - Before downloading an audit-log export, Tessera should display the number of records included in the generated export. This count should reflect the records actually selected for export after any applicable search, filtering, preview, and record-exclusion choices. The exact presentation and handling of exports with zero records remain open.
+
+- Before an audit-log export download begins, Tessera should clearly display the final file format (CSV or Excel) that will be downloaded. The exact presentation remains open.
