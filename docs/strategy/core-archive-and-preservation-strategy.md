@@ -421,3 +421,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - During audit-log export preparation, administrators should be able to exclude specific records and/or fields from the export after reviewing the preview and before downloading the file. These exclusions affect the exported file only; they must not alter or delete the underlying audit-log records. The exact exclusion controls, permission boundaries, and safeguards against omitting required audit information remain open.
 
 - When an audit-log export completes successfully, Tessera should show the responsible administrator a clear completion notification with a link to download the generated file. The exact notification presentation and download-link lifetime remain open.
+
+- When an audit-log export completes successfully, Tessera must record the successful completion in the same audit log, identifying the administrator who initiated/performed the export and the time of completion. The exact event schema and any additional completion metadata remain open.
