@@ -476,3 +476,6 @@ The Audit Log should have independent backups and a recovery capability designed
 
 
 - At least one Audit Log backup copy should be kept in a storage location or environment independent of the primary infrastructure. This separation is intended to reduce the risk that compromise or a disaster affecting the primary environment will also destroy or expose every backup. The exact geographic separation, provider model, isolation controls, and number of copies remain open for architectural design.
+
+
+- Restoring the Audit Log from backup should require approval by two authorized administrators. The person initiating the restoration must not be able to provide both approvals alone; the process should enforce separation between the requester and the second approver. The exact eligible roles, approval evidence, emergency handling, and restoration workflow remain open for architectural and policy design.
