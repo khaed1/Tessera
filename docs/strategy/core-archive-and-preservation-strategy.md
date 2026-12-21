@@ -1826,3 +1826,27 @@ The strategic principles are:
 - **Honest limits:** Verification can establish only the claims supported by the available evidence and method. A matching digest does not by itself prove publisher identity, lawful licensing, safe behavior, or the completeness of preservation.
 
 These principles establish independent archive verification and trust minimization as strategic requirements. They do not select a particular cryptographic commitment structure, signature system, transparency log, proof format, consensus mechanism, verifier implementation, or audit framework. Those details remain open for technical design and must preserve independent verifiability, historical integrity, privacy, and the separation of distinct evidence domains.
+
+
+## Archive Migration, Recovery, and Continuity
+
+Tessera should preserve the ability to migrate, reconstruct, and recover its archive across generations of storage technologies, data formats, software, and operating environments. Long-term preservation must not depend on the indefinite operation of one storage system, implementation, organization, or technical stack. Migration and recovery should maintain the integrity and interpretability of preserved artifacts and their historical evidence.
+
+The strategic principles are:
+
+- **Technology-independent continuity:** The archive should be capable of moving between suitable storage systems, infrastructure providers, and implementations without making any one technology a permanent prerequisite.
+- **Preserve originals:** Where feasible and lawful, retain original model artifacts and original evidence alongside migrated, transformed, or normalized representations. A migrated copy must not silently replace the historical original.
+- **Document every transformation:** Migration, conversion, re-encoding, deduplication, or reconstruction should record the source, destination, method, tools or relevant versions, time, responsible process, and known limitations or losses.
+- **Verify before and after migration:** Integrity evidence should be checked before, during, and after migration where technically feasible. Any mismatch or unexplained change must be surfaced and investigated rather than silently accepted.
+- **Preserve identity and relationships:** Migration must not silently change model or version identities, provenance relationships, historical references, licensing records, or the meaning of preserved metadata.
+- **Recover from partial loss:** The archive should support recovery from damaged, unavailable, or lost copies using independently maintained replicas and evidence, while clearly recording any reconstruction and its provenance.
+- **No false reconstruction claims:** Reconstructed or recovered artifacts must be distinguishable from verified original copies. The available evidence and confidence must be stated; recovery must not imply exact restoration where that cannot be demonstrated.
+- **Independent recovery capability:** Recovery procedures, relevant metadata, specifications, and necessary evidence should be documented sufficiently for independent operators to recover or rebuild archive components without exclusive dependence on the founding institution.
+- **Multiple recovery paths:** Avoid making recovery dependent on one backup format, provider, geographic region, administrator, key custodian, or proprietary tool. Consider correlated failures and dependencies when assessing recovery resilience.
+- **Tested continuity planning:** Recovery and migration approaches should be subject to periodic testing and review proportionate to the archive's scale and criticality. A documented plan alone is not evidence that recovery will succeed.
+- **Preserve historical states:** Changes to storage locations, formats, manifests, metadata, and archive organization should be traceable. Historical records and prior evidence should not be erased merely because a newer representation becomes operational.
+- **Prioritize by preservation value and risk:** Migration and recovery effort should account for artifact significance, obsolescence risk, integrity uncertainty, resource constraints, and the feasibility of preserving meaning and evidence.
+- **Respect rights, privacy, and security:** Migration and recovery do not authorize redistribution or disclosure beyond applicable rights and restrictions. Sensitive material, credentials, and access controls require appropriate protection throughout the process.
+- **Honest limits:** No migration or recovery strategy can guarantee survival under every combination of physical destruction, correlated failure, lost keys, legal restriction, or resource exhaustion. Risks and residual gaps should be documented.
+
+These principles establish archive migration, recovery, and continuity as strategic requirements. They do not select a particular storage architecture, backup topology, migration schedule, recovery-time objective, recovery-point objective, archive packaging format, or key-recovery mechanism. Those details remain open for later design and should be proportionate to demonstrated preservation needs, security, cost, and operational capacity.
