@@ -1760,3 +1760,24 @@ The strategic principles are:
 - **Honest limits:** Network diversity and offline capability improve resilience but cannot guarantee universal reachability or operation during every outage, partition, or physical disruption.
 
 These principles establish network and infrastructure independence as a strategic objective. They do not select a specific transport protocol, mesh network, routing architecture, offline synchronization algorithm, relay design, or connectivity provider. Such choices remain open for later technical evaluation against security, interoperability, performance, decentralization, and real-world operating conditions.
+
+
+## Long-Term Model Identity and Reference Integrity
+
+Tessera should maintain stable model and version identities that do not depend on a publisher's chosen name, a hosting platform, a URL, or the continued availability of an original source. Names, links, accounts, repositories, and hosting arrangements are useful references, but none should be the sole basis for identifying a model or reconstructing its history.
+
+The strategic principles are:
+
+- **Stable, platform-independent identity:** Each model and each distinct version should have a durable identity within Tessera's interoperable identity framework, independent of mutable names, publisher accounts, hosting locations, or URLs.
+- **Identity distinct from location:** A model's identity must remain distinct from where its files or metadata are hosted. Changes of platform, repository, domain, publisher, or distribution channel should not by themselves create a new model identity or invalidate the historical identity.
+- **Preserve version distinctions:** Distinct releases and materially distinct model artifacts should remain distinguishable. A model's identity should not collapse its versions into one mutable record.
+- **Document model relationships:** Preserve evidence-backed relationships among original models, versions, fine-tunes, quantizations, merges, conversions, and other derivatives. Relationships should describe their nature and available evidence rather than imply equivalence, common authorship, inherited licensing, or inherited evaluation results.
+- **Historical reference continuity:** Retain prior names, identifiers, URLs, repository locations, publisher references, and other known aliases as time-aware historical references, including when they become obsolete or inaccessible.
+- **Verification after source disappearance:** Where evidence is available, identity and integrity records should remain independently inspectable and verifiable even if the original publisher, hosting platform, repository, or source URL disappears.
+- **Evidence-backed identity resolution:** Claims that two references identify the same model, or that one artifact is a version or derivative of another, should retain their supporting evidence and confidence or dispute status. Ambiguous or conflicting identity claims must remain explicit rather than being silently merged.
+- **Separate identity, provenance, and integrity:** A stable identifier does not by itself prove who created or published a model, establish its licensing, or prove that a particular file is authentic or unchanged. These remain separate claims requiring their own evidence.
+- **Portable references:** Identity and reference information should be documented in interoperable forms so independent tools and implementations can resolve and verify records without depending exclusively on a Tessera-operated service.
+- **No silent reassignment:** An identity should not be silently reassigned to a different model or artifact. Corrections, supersession, mistaken associations, and disputed mappings should be recorded as explicit, historically traceable changes.
+
+These principles establish durable model identity and reference integrity as strategic requirements. They do not select a particular identifier format, registry technology, cryptographic scheme, canonicalization rule, alias-resolution algorithm, or model-equivalence test. Those details remain open for technical design and should preserve compatibility, independent verification, historical continuity, and the distinction between identity, provenance, and file integrity.
+
