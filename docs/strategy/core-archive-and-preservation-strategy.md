@@ -1261,3 +1261,70 @@ Guiding principles:
 
 The precise identity, authentication, abuse-prevention, and privacy-preserving technical mechanisms remain open for later protocol and service design. This direction does not imply that every network action will be untraceable under all circumstances; it establishes that Tessera should not require or create unnecessary identity disclosure or linkability by default.
 
+
+
+## Data Minimization and Privacy-Preserving Operations
+
+Tessera should apply data minimization as a foundational design principle. It should collect and retain only information that is necessary for clearly identified preservation, network, security, governance, or service functions. The fact that information may be useful for possible future analysis is not, by itself, a sufficient reason to collect it.
+
+Guiding principles:
+
+- **Purpose-limited collection:** Each category of collected data should have a defined and legitimate purpose before collection.
+- **Preservation and model metadata:** Tessera may collect model and version metadata, provenance, licensing information, file manifests, integrity identifiers, and relevant preservation records needed to identify, verify, distribute, and preserve models.
+- **Operational and network data:** Tessera may process proportionate information about node availability, replication, transfer outcomes, integrity checks, and service performance where necessary to operate and assess the network.
+- **Security data:** Limited security-relevant information may be collected when necessary to detect or respond to attacks, manipulation, abuse, or resource exhaustion. Such collection must remain purpose-limited and proportionate.
+- **Governance and institutional records:** Material decisions, proposals, financial records, and institutional activities may be documented to support governance, transparency, and accountability, while respecting the privacy of individuals.
+- **No unnecessary personal data:** Tessera should not routinely collect real names, personal contact details, precise locations, device fingerprints, or unrelated personal information merely because those data are technically available.
+- **No behavioral profiling:** Personal data should not be collected to build marketing profiles, behavioral dossiers, or cross-service activity histories.
+- **Separation and access limitation:** Operational records should be separated from personal information where practicable, with access limited to what each legitimate function requires.
+- **Retention limits:** Operational and security logs should have purpose-based retention limits. They should not become permanent historical records by default. This is distinct from preserving model metadata and archival evidence that have a defined long-term historical or integrity purpose.
+- **Aggregated analytics:** Service improvement and network analysis should prefer aggregated, anonymized statistics rather than individual-level histories.
+- **External sharing:** Personal or usage data should not be shared with third parties for advertising, commercial profiling, or unrelated purposes.
+- **Narrow exceptions:** Any exception should identify its purpose, scope, access conditions, and retention period, and should be necessary and proportionate.
+
+These principles do not require every independent node operator to use identical local logging practices. They establish that Tessera should not mandate unnecessary centralized collection and that any data processing by Tessera-operated services should follow these limits. Specific data schemas, retention periods, and privacy-preserving technical mechanisms remain open for later design.
+
+## No Centralized Individual Usage Tracking by Default
+
+Tessera-operated services should not centrally retain individual users' search, browsing, or download histories by default. Improving recommendations, analytics, or product metrics does not by itself justify creating persistent records of individual behavior.
+
+Guiding principles:
+
+- **No centralized personal usage histories:** Tessera should not create centralized user-level histories of searches, model browsing, or downloads as a default service function.
+- **No behavioral dossiers:** Usage data should not be used to construct behavioral profiles linked to a real identity, pseudonym, or persistent cross-service identifier.
+- **Aggregated alternatives:** Where useful for service quality, capacity planning, or discovery improvements, Tessera should prefer aggregated statistics that do not identify or enable routine tracking of individual users.
+- **Limited security exceptions:** Temporary or narrowly scoped processing may be justified for a specific, credible security or operational need, subject to purpose limitation, restricted access, and retention limits.
+- **Independent-node distinction:** This principle governs centralized collection by Tessera and does not claim that every independently operated node will keep no local operational logs. Such local practices should remain subject to applicable privacy principles and the operator's legitimate responsibilities.
+
+The precise aggregation thresholds, technical mechanisms, and exception procedures remain open for later design.
+
+## Open and Permissionless Network Participation
+
+Participation in Tessera's network should be open and free in principle. Individuals, organizations, and communities should be able to operate compatible nodes and contribute resources without prior permission from the Tessera institution or a mandatory entry payment.
+
+Guiding principles:
+
+- **Open entry:** Operating a compatible node or making an ordinary network contribution should not require prior institutional approval.
+- **No mandatory entry fee:** Participation should not require an entry payment or financial contribution merely to join the network.
+- **Multiple forms of contribution:** Participants may contribute storage, compute, bandwidth, technical work, research, documentation, or community support, according to the capabilities of the relevant network functions.
+- **Optional incentives:** Tessera may explore optional rewards or incentives for useful and sustainable contributions, but participation should not depend exclusively on financial rewards.
+- **Contribution is not unrestricted authority:** Financial contribution, resource capacity, or storage volume alone should not confer unlimited governance authority or control over the protocol or archive.
+- **Task-specific capability requirements:** Some specialized responsibilities, such as holding critical archival replicas or providing high-reliability services, may require evidence of capability or defined operational standards. Such requirements should qualify a participant for a particular responsibility, not create a general permission gate for network participation.
+- **Avoid concentration:** Participation and incentive design should account for independence and concentration risk rather than rewarding raw node counts or resource volume without regard to whether contributions are genuinely independent and useful.
+
+The specific incentive mechanisms, eligibility criteria for specialized tasks, and operational standards remain open for later design.
+
+## Application Neutrality and Independent Implementations
+
+Tessera should remain neutral among applications, clients, interfaces, and independent implementations that conform to its published protocol specifications. The official Tessera application and Model Hub may provide a convenient reference experience, but they should not receive protocol-level privileges or become mandatory gateways to the network.
+
+Guiding principles:
+
+- **Protocol-level neutrality:** The protocol should not privilege the official application over an independent implementation solely because of its origin or institutional affiliation.
+- **Open implementation:** Developers and organizations should be able to build compatible clients, interfaces, tools, and node implementations using the published specifications, without requiring permission from Tessera.
+- **No mandatory official gateway:** Accessing, discovering, verifying, or interacting with the network should not inherently require the official application or a Tessera-controlled service.
+- **Conformance as the basis:** Interoperability should be assessed against published protocol specifications and applicable conformance tests, not institutional approval or branding.
+- **Equal protocol treatment:** Compatible implementations should receive equivalent protocol-level treatment, subject to the same technical requirements and security constraints.
+- **Official products as useful options:** Tessera's own products may offer usability, support, and integrated workflows, but their convenience should not become an exclusive technical dependency.
+
+The conformance process, compatibility tests, versioning policy, and treatment of implementation-specific extensions remain open for later protocol design.
