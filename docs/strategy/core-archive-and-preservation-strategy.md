@@ -568,3 +568,17 @@ Tessera should support a diversified, community-oriented funding model for its p
 - **Funding diversification:** Tessera should avoid making its long-term preservation mission dependent on a single donor, sponsor, institution, or funding channel.
 
 Donation mechanisms, allocation transparency, sponsorship terms, reporting, and any applicable restrictions remain to be designed.
+
+
+## Long-Term Financial Sustainability
+
+Tessera should pursue a diversified funding model that can support preservation and network operations over the long term, rather than relying exclusively on donations or a single funding source.
+
+- **Donations:** General and targeted community donations remain an important funding channel.
+- **Institutional funding:** Grants and support from universities, research institutions, foundations, and other aligned organizations may fund preservation and public-interest infrastructure.
+- **Optional commercial services:** Tessera may offer optional paid services to organizations, such as advanced model-management or distribution capabilities, provided these services do not make core preservation or independent network participation dependent on payment to Tessera.
+- **In-kind support:** Storage, bandwidth, infrastructure, research, and technical contributions can reduce operating costs.
+- **Long-term preservation reserve:** Tessera should aim to build a financial reserve dedicated to sustaining the Core Archive and other long-term preservation commitments, helping them withstand interruptions in donations, grants, or sponsorship.
+- **Funding does not confer control:** No funding source or commercial customer acquires governance authority, ownership of preservation decisions, or unilateral deletion or suppression rights through its financial contribution.
+
+Specific funding allocations, reserve targets, financial instruments, operating budgets, and any token-based mechanisms remain open until realistic storage costs, archive scale, and operating requirements can be assessed.
