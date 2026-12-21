@@ -337,3 +337,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Each contributor may submit appeal-review experience feedback only once per appeal, after the final decision. The submitted feedback cannot subsequently be edited or replaced by the contributor.
 
 - Tessera does not provide a response or reply mechanism for the contributor's appeal-review experience feedback. The feedback remains a one-time internal submission and is not turned into a dialogue with the contributor.
+
+- Appeal-review experience feedback is anonymous within Tessera: the team may review and use the feedback, but the feedback record is not linked to or displayed with the contributor's identity.
