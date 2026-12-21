@@ -1139,3 +1139,21 @@ Guiding principles:
 These protections do not grant immunity for independently substantiated misconduct, threats, harassment, or other genuine violations. Any action on such grounds must be based on the conduct itself and handled through fair, consistent, and proportionate procedures—not used as a proxy for punishing disagreement.
 
 The precise complaint channels, evidentiary standards, interim protections, remedies, and independent review arrangements remain open for later governance design.
+
+## Independence of Investigations and Accountability Reviews
+
+Investigations and accountability reviews concerning alleged misconduct should be sufficiently independent of the person, office, or body whose conduct is under examination. No person or institution should control the investigation or its outcome where they are the subject of the allegation, materially implicated in it, or have a conflict that could compromise impartiality.
+
+Guiding principles:
+
+- **Recusal of implicated decision-makers:** A person who is the subject of an allegation, materially implicated in the matter, or otherwise conflicted must not direct, control, or determine the investigation or review concerning that matter.
+- **Independent handling:** Where ordinary institutional processes cannot provide credible independence, the matter should be referred to an appropriately independent reviewer or review process, including qualified external reviewers where warranted.
+- **Scope-limited authority:** Investigators and reviewers should have a clearly defined mandate limited to examining the allegations, evidence, procedures, and relevant findings. Their role does not grant general authority over Tessera, its protocol, independent nodes, or preserved content.
+- **Protection against interference:** Relevant evidence and records should be protected against destruction, alteration, intimidation, or improper interference. Those under review must not be able to improperly obstruct or control the process.
+- **Procedural fairness:** Investigations should be impartial, evidence-based, proportionate, and conducted with appropriate notice and opportunity to respond, while protecting reporters, witnesses, and legitimate confidentiality.
+- **Independence and conflicts disclosure:** Reviewers' qualifications, appointment basis, relevant affiliations, funding relationships, and conflicts of interest should be disclosed to the extent necessary to assess their independence.
+- **Proportionate external review:** External reviewers may be used when the seriousness, institutional sensitivity, conflict of interest, or lack of internal independence makes this appropriate. External review should not automatically become a permanent centralized authority.
+- **Documented findings:** Findings, reasoning, procedural limitations, and any dissenting or unresolved issues should be recorded and disclosed as appropriate, subject to privacy, security, and lawful confidentiality constraints.
+- **No immunity through institutional position:** Seniority, founding status, governance membership, or control of institutional resources must not exempt anyone from independent scrutiny.
+
+The specific appointment process, reviewer qualifications, funding safeguards, evidentiary standards, access to records, investigation timelines, appeal routes, and remedies for obstruction remain open for later governance design.
