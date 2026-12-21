@@ -912,3 +912,33 @@ Guiding principles:
 - **Preserve domain separation:** Governance safeguards should reinforce the established separation between protocol governance, institutional management, independent operations, technical development, and Core Archive admission. Governance must not acquire a general power to delete preserved content or control independent participants' resources.
 
 Capture resistance is a core requirement for the future governance architecture, not a commitment to a particular voting or economic mechanism. Specific safeguards—including voting limits, influence weighting, delegation constraints, time locks, concentration monitoring, and methods for assessing common control or coordinated behavior—remain open for comparative design once the governance model and any native-asset role are better defined.
+
+
+## Governance Dispute Resolution
+
+Tessera should establish a multi-stage, decentralized approach to governance dispute resolution. The purpose is to help participants clarify disagreements, assess evidence, and reach or document outcomes without creating a centralized authority with unrestricted power over the network.
+
+The framework should recognize different dispute categories, which may require different procedures:
+
+- **Procedural disputes:** objections concerning proposal handling, voting integrity, compliance with published governance procedures, or procedural fairness.
+- **Protocol and technical interpretation disputes:** disagreements about the meaning of protocol specifications, compatibility requirements, or whether an implementation conforms to published rules.
+- **Governance legitimacy disputes:** challenges concerning participant eligibility, representation, decision legitimacy, or the authority under which a governance decision was made.
+- **Conflict-of-interest and conduct disputes:** allegations of undisclosed material interests, manipulation of participation, abuse of governance processes, or coordinated conduct intended to capture a decision.
+
+A staged resolution path should be explored:
+
+1. **Direct discussion and clarification:** provide affected participants an opportunity to state objections, responses, and supporting evidence in a transparent, documented process.
+2. **Independent mediation:** where useful, neutral participants may facilitate a voluntary settlement without imposing an outcome.
+3. **Scoped independent review:** unresolved disputes may be reviewed by an independent person or group with a defined mandate, relevant competence, and disclosed conflicts of interest.
+4. **Review or appeal:** a defined opportunity to challenge a review outcome should be considered, with safeguards against endless or abusive re-litigation.
+
+The framework should preserve the following limits:
+
+- Any dispute-resolution body must have a clearly bounded scope and must not acquire general authority over the network.
+- It must not gain power to delete preserved content, rewrite archival history, compel independent nodes to adopt software, or control resources belonging to independent participants.
+- Decisions, reasoning, evidence considered, recusals, and procedural steps should be documented to the extent compatible with privacy and legitimate confidentiality.
+- Reviewers should be selected and managed in ways that reduce conflicts of interest, institutional capture, and domination by a single group.
+- Dispute resolution must remain distinct from protocol amendment, institutional management, node operation, and Core Archive admission.
+- For technical interpretation disputes, published protocol specifications remain the normative reference. A dispute outcome must not silently amend those specifications; any necessary rule change should follow the established protocol-evolution and governance processes.
+
+The initial strategic direction is a pluralistic, multi-stage, transparent, independently reviewable process rather than a permanent centralized court or authority. The binding force and enforceability of outcomes remain unresolved. In particular, Tessera has not yet decided whether outcomes should be advisory, binding within narrowly defined domains, or differently treated according to dispute type. The composition and appointment of reviewers, evidentiary standards, appeal conditions, timelines, and implementation mechanisms also remain open for later design.
