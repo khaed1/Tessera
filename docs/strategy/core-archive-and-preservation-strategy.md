@@ -373,3 +373,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - If an audit-log event is found to contain an error, an authorized correction may be recorded as a new, documented event linked to the original. The original audit event must remain unchanged; the correction record should preserve the relationship to the original event. The exact authorization, correction fields, and review procedure remain open.
 
 - Permission to add documented correction events to the audit log is restricted to specifically designated administrators, rather than being available to every administrator by default. The exact role definition, authorization workflow, and permission-management controls remain open.
+
+- Every correction added to the audit log must itself be auditable. The correction record must identify the designated administrator who added it and when it was added, while remaining linked to the unchanged original event. The exact additional metadata and retention rules remain open.
