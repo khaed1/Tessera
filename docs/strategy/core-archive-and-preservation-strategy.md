@@ -497,3 +497,17 @@ Tessera should have defined incident-response procedures for suspected tampering
 ### Separation of administrative authority over the Audit Log
 
 No single administrator should be able to unilaterally bypass all security controls protecting the Audit Log. Sensitive powers should be separated so that critical actions require appropriate independent authorization and cannot be exercised by one administrator acting alone. This principle complements the existing dual-approval requirements for audit-log corrections and restoration. The exact role boundaries, separation-of-duties matrix, emergency access model, and approval requirements for other sensitive operations remain open for governance and security design.
+
+
+## Decentralization-First Infrastructure and Governance
+
+Tessera is intended to be decentralized at both the infrastructure and governance levels. Decentralization is a foundational architectural and governance constraint, not merely a preference for operating multiple servers.
+
+- **Infrastructure independence:** The network must not depend on infrastructure centrally owned or controlled by the Tessera founding organization. Independent parties must be able to operate compatible nodes and services, including storage and distribution capabilities, without requiring the organization's permission for their continued operation.
+- **Distributed governance:** Decision-making authority must not be monopolized by the founding organization. Tessera may operate infrastructure, contribute to the ecosystem, and participate in governance, but it must not possess unilateral authority over the entire network or all independently operated nodes.
+- **Bounded governance powers:** Governance authority must have explicit limits. In particular, governance must not provide a unilateral, network-wide power to erase models, datasets, or other preserved material from independently operated parts of the network merely through an administrative decision.
+- **Service optionality:** Services operated by the Tessera organization may improve usability, coordination, or discovery, but the core network must not require those services to remain available or under that organization's control.
+- **Security and accountability remain necessary:** Decentralization does not eliminate authentication, authorization, auditability, or safeguards for sensitive operations. These capabilities must be designed so they do not create a centralized control point.
+- **Legitimate constraints:** Copyright, privacy, safety, and binding legal obligations still require defined handling. Such constraints must not be treated as an unrestricted or hidden power to control or erase the wider network.
+
+The detailed governance model, decision mechanisms, node responsibilities, protocol design, dispute handling, and implementation choices remain open and must be developed consistently with this principle.
