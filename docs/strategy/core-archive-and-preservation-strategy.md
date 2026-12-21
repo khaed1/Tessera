@@ -2094,3 +2094,25 @@ The strategic principles are:
 - **Honest reachability limits:** Multiple paths and transports improve resilience but cannot guarantee that every participant can communicate under all network, legal, physical, or infrastructure conditions.
 
 These principles establish peer-to-peer communication independence as a strategic requirement. They do not select a specific transport protocol, peer-discovery algorithm, relay network, routing design, message format, encryption suite, or topology. Those choices remain open for later interoperability, security, privacy, and operational evaluation.
+
+
+## Time and Synchronization Independence
+
+Tessera must not assume that all independent nodes share an accurate, continuously available, or centrally synchronized clock. The validity of model identities, archive records, integrity evidence, and protocol events must not depend solely on timestamps supplied by one time authority or by an individual participant's local clock. Time information should be represented with its source, context, precision, and limitations where relevant.
+
+The strategic principles are:
+
+- **No single authoritative clock:** Essential protocol validity and archive continuity must not depend on one central time server, timestamping provider, or operator-controlled clock.
+- **Distinguish kinds of time:** Preserve the distinction between when an event is claimed to have occurred, when it was recorded, when it was observed by another participant, and when evidence about it became available.
+- **Timestamps are evidence, not proof by themselves:** A timestamp alone must not be treated as conclusive proof that an event occurred at that exact time or in a claimed order. Its source, trust assumptions, precision, and corroborating evidence matter.
+- **Clock drift and uncertainty:** Account for inaccurate clocks, drift, time-zone representation errors, delayed updates, and unavailable time sources. Avoid false precision when the available evidence supports only an approximate time or interval.
+- **Causal order versus wall-clock order:** Where event ordering matters, distinguish causal or protocol-defined relationships from the apparent order indicated by local wall-clock timestamps. Concurrent or ambiguously ordered events should not be forced into an unsupported total chronology.
+- **Preserve historical claims:** Retain original timestamps and their provenance when recording corrections, conversions, or later observations. Do not silently rewrite historical time information; make corrections and interpretations traceable.
+- **Asynchronous and delayed participation:** Nodes should be able to reconnect and submit or exchange delayed records without requiring continuous synchronization. Validation should account for the evidence and protocol rules applicable to the event, rather than assuming all participants observed it simultaneously.
+- **Independent corroboration:** Where reliable time evidence is important, allow corroboration from multiple independent sources or mechanisms without treating the number of sources alone as proof of accuracy or independence.
+- **Time-source transparency:** Record relevant time-source information and known limitations for evidence or operations whose interpretation materially depends on time.
+- **Security-sensitive time windows:** Expiration, replay protection, leases, and other time-dependent controls should not rely naively on a single local clock. Their design must account for clock uncertainty, delayed delivery, and adversarial manipulation.
+- **No time-based erasure of history:** Expiration of credentials, temporary permissions, or operational records must not silently invalidate or erase historically significant model identities, archive evidence, or prior events. Historical validity and present authorization are distinct.
+- **Honest limits:** No decentralized design can guarantee perfectly accurate global time or an indisputable chronology for every event. Tessera should represent uncertainty and conflicting evidence rather than claim certainty that the available mechanisms cannot establish.
+
+These principles establish time and synchronization independence as strategic requirements. They do not select a consensus protocol, trusted timestamping authority, clock synchronization algorithm, logical-clock scheme, event-ordering mechanism, or time format. Those details remain open for later protocol, security, and interoperability design.
