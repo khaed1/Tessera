@@ -2072,3 +2072,25 @@ The strategic principles are:
 - **Honest limits and legal scope:** Anonymity and decentralized authentication cannot guarantee protection against every form of correlation, coercion, compromise, or legal obligation. Applicable requirements may differ by operator, service, activity, and jurisdiction and should not silently become universal protocol identity rules.
 
 These principles establish identity and authentication independence as strategic requirements. They do not select a decentralized identity standard, credential format, key-management system, authentication protocol, identity registry, proof mechanism, recovery scheme, or universal Sybil-resistance design. Those details remain open for later security and privacy analysis.
+
+
+## Peer-to-Peer Communication Independence
+
+Tessera should enable independent participants and nodes to discover one another and exchange protocol data, records, and evidence without making one central coordination service, relay, gateway, or network operator a mandatory dependency. Communication paths should be replaceable and adaptable to different network conditions. Intermediaries may improve reachability and performance, but their role must not confer authority over the meaning, authenticity, or validity of the information they transport.
+
+The strategic principles are:
+
+- **No mandatory central communication path:** Essential peer communication should not depend exclusively on a gateway, relay, rendezvous service, directory, or coordination service controlled by one organization.
+- **Multiple communication paths:** Support a diversity of direct and indirect communication paths and transport mechanisms where feasible, allowing participants to use alternatives when a path or provider is unavailable or restricted.
+- **Intermediary neutrality:** Relays, gateways, proxies, and other intermediaries may forward, cache, or facilitate communication, but must not become trusted authorities merely because traffic passes through them.
+- **End-to-end evidence and integrity:** Where applicable, messages, transferred artifacts, and protocol evidence should be independently verifiable at the receiving end. Trust in the transport path must not substitute for verification of content, origin claims, or authorization.
+- **Intermittent and constrained connectivity:** Communication design should account for nodes that are offline, intermittently connected, behind restrictive networks, or operating with limited bandwidth. Queuing, delayed delivery, and resumption may be appropriate where supported.
+- **Replaceable discovery and coordination:** Participants should have alternative ways to find peers and relevant network information. Discovery or coordination services should not be able to unilaterally define valid network state or exclude otherwise compatible participants.
+- **Resilience to path blocking and provider failure:** Avoid unnecessary concentration of connectivity in a small number of providers, routes, autonomous systems, or infrastructure operators. Consider correlated failures and censorship or filtering risks without assuming that any transport can guarantee universal reachability.
+- **No requirement for permanent direct connectivity:** The protocol should not assume that every pair of nodes can maintain a direct, simultaneous connection. Intermediated, asynchronous, or store-and-forward communication may be necessary in some environments.
+- **Transport and protocol separation:** Core protocol semantics and verification should remain distinct from the underlying network transport. Replacing a transport should not silently change model identity, archive records, provenance, or integrity evidence.
+- **Privacy-aware communication:** Communication and peer-discovery mechanisms should minimize unnecessary exposure of participant identities, network locations, activity patterns, and relationship graphs. Any operational metadata collection should be proportionate and clearly scoped.
+- **Abuse and resource protection:** Open communication paths should account for spam, Sybil activity, denial of service, resource exhaustion, and malicious peers through proportionate controls that do not create a universal identity or centralized permission requirement.
+- **Honest reachability limits:** Multiple paths and transports improve resilience but cannot guarantee that every participant can communicate under all network, legal, physical, or infrastructure conditions.
+
+These principles establish peer-to-peer communication independence as a strategic requirement. They do not select a specific transport protocol, peer-discovery algorithm, relay network, routing design, message format, encryption suite, or topology. Those choices remain open for later interoperability, security, privacy, and operational evaluation.
