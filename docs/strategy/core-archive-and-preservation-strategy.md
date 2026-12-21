@@ -1803,3 +1803,26 @@ The strategic principles are:
 - **Respect rights and access boundaries:** Discoverability does not grant permission to access restricted files, redistribute models, or bypass licensing, privacy, security, or legal requirements.
 
 These principles establish independent discoverability and access continuity as strategic objectives. They do not select a specific indexing protocol, federation architecture, search engine, ranking algorithm, synchronization mechanism, or mandatory directory. Such details remain open for later design and should preserve decentralization, verifiability, privacy, interoperability, and resilience.
+
+
+## Independent Archive Verification and Trust Minimization
+
+Tessera should enable users, researchers, operators, and independent implementations to verify important archive claims without relying on the honesty or continued availability of any single institution, interface, index, storage provider, or node operator. Trust should be reduced through independently checkable evidence, open verification methods, and clearly bounded claims—not replaced by an assumption that any one verifier is authoritative.
+
+The strategic principles are:
+
+- **Independent verification:** Core verification tasks should be possible through multiple independent tools and implementations using published specifications and evidence.
+- **Verify the artifact obtained:** Users should be able to check that a downloaded or retrieved file matches the relevant recorded integrity identifiers and manifests, rather than relying solely on a provider's statement.
+- **Evidence-backed records:** Relevant claims about identity, version, provenance, publication, preservation, replication, and integrity should be accompanied by inspectable evidence and clear statements of what that evidence does and does not establish.
+- **No single trusted verifier:** No Tessera-operated service, auditor, index, node, storage provider, or institutional authority should be the exclusive source of verification or the sole determinant of truth.
+- **Independent reproduction:** Verification procedures, reference data, test vectors, and applicable specifications should be sufficiently open and documented for independent parties to reproduce results.
+- **Separate verification domains:** File integrity, model identity, provenance authenticity, licensing claims, preservation status, and model behavior evaluations must remain distinct. Passing one verification process must not be represented as proof of another.
+- **Transparent verification scope:** Tools and reports should identify the exact artifact, version, evidence set, procedure, and time or context relevant to a result. They should communicate uncertainty, missing evidence, and known limitations.
+- **Preserve conflicting evidence:** Disagreement among verifiers or sources should be recorded and investigated without silently discarding prior evidence or treating a simple majority as proof that an integrity reference should change.
+- **Verifiable history:** Where feasible, changes to records, attestations, and verification status should be historically traceable so independent reviewers can distinguish current claims from earlier states.
+- **Verification without mandatory platform dependence:** Basic verification should not require an account, paid Tessera service, official application, or continuous connection to a Tessera-controlled endpoint where the necessary evidence and tools can be obtained independently.
+- **Security of verification tools:** Verification software and procedures should themselves be open to review, testing, and independent implementation. A tool's compatibility or official status must not be confused with proof that its output is correct.
+- **Privacy and proportionality:** Verification should disclose no unnecessary personal information and should not require centralized tracking of who verifies which models or files.
+- **Honest limits:** Verification can establish only the claims supported by the available evidence and method. A matching digest does not by itself prove publisher identity, lawful licensing, safe behavior, or the completeness of preservation.
+
+These principles establish independent archive verification and trust minimization as strategic requirements. They do not select a particular cryptographic commitment structure, signature system, transparency log, proof format, consensus mechanism, verifier implementation, or audit framework. Those details remain open for technical design and must preserve independent verifiability, historical integrity, privacy, and the separation of distinct evidence domains.
