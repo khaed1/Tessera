@@ -349,3 +349,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - For each appeal-review feedback dimension, contributors may choose an explicit “Unable to assess” / “Not enough information” option instead of assigning a star rating when they lack sufficient information to evaluate that dimension. This option is distinct from a low rating and must not be interpreted as dissatisfaction.
 
 - Tessera's team may view aggregate average ratings separately for each appeal-review feedback dimension. These aggregate results must not reveal contributor identities; the feedback remains anonymous within Tessera. The exact aggregation thresholds, display rules, and treatment of dimensions with insufficient responses remain open.
+
+- Tessera's team may filter aggregate appeal-review feedback ratings by time period, in addition to viewing cumulative averages. Example periods such as the last 30 or 90 days are illustrative; the available period presets and any custom-range capability remain open.
