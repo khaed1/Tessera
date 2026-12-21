@@ -1054,3 +1054,19 @@ The reviewer should be sufficiently independent of the people or body responsibl
 Independent review should not create a new centralized authority over Tessera, its protocol, independent nodes, or preserved content. Reviewers verify and report within a defined mandate; they do not thereby acquire general operational or governance powers.
 
 The specific review institutions, appointment process, frequency, funding, technical methods, assurance standards, and consequences of identified deficiencies remain open for later design.
+
+
+## Whistleblower Protection and Safe Reporting
+
+Tessera should provide safe reporting channels for people who, in good faith, raise concerns about misconduct, financial irregularities, undisclosed conflicts of interest, abuse of authority, manipulation of records, or other material violations of its rules and responsibilities.
+
+Guiding principles:
+
+- **Safe reporting channels:** Provide accessible ways to report concerns, including confidential reporting and anonymous reporting where reasonably feasible.
+- **Protection against retaliation:** Prohibit retaliation, intimidation, discrimination, or adverse treatment against a person for making a good-faith report or participating honestly in its review.
+- **Protection of identity and evidence:** Limit access to a reporter's identity and sensitive supporting material to those who need it for a legitimate review, and preserve relevant evidence against tampering or improper destruction.
+- **Independent handling of sensitive reports:** Reports concerning senior institutional leaders, governance members, reviewers, or the body ordinarily responsible for handling reports should be referred to a sufficiently independent review path.
+- **Fair assessment:** A report is an allegation or source of information, not proof that misconduct occurred. Reports should be assessed impartially, with appropriate opportunities to respond and with conclusions grounded in evidence.
+- **Good-faith standard:** Protection should extend to good-faith reports even when the concern is not ultimately substantiated. Knowingly fabricated reports or deliberate misuse of the process may be addressed through fair procedures, without chilling legitimate reporting.
+
+The specific reporting channels, responsible independent recipients, confidentiality controls, investigation procedures, remedies for retaliation, and applicable legal arrangements remain open for later design.
