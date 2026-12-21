@@ -2291,3 +2291,25 @@ The strategic principles are:
 - **Honest limits:** No design can guarantee perfect unpredictability in every environment. Tessera should state relevant assumptions and limitations and avoid claiming that source diversity alone proves randomness quality.
 
 These principles establish randomness and entropy independence as strategic requirements. They do not select a specific entropy source, hardware random-number generator, operating-system API, cryptographic pseudorandom number generator, conditioning function, source-combination method, or health-test standard. Those details remain open for later technical and security design.
+
+## Cryptographic Implementation Independence
+
+The security of Tessera's cryptographic functions depends not only on the mathematical strength of selected algorithms, but also on the correctness, integrity, maintenance, and operational behavior of their implementations. A sound algorithm can be undermined by implementation defects, compromised dependencies, unsafe configuration, side-channel leakage, or a mismatch between reviewed source code and deployed binaries. Tessera should therefore avoid treating any library, implementation, vendor, or prior security review as an unquestionable or permanent trust anchor.
+
+The strategic principles are:
+
+- **Algorithm strength is not implementation assurance:** Selection of a standardized or well-regarded algorithm does not establish that a particular implementation is correct, secure, or appropriately configured.
+- **Independent implementation and review:** Security-critical cryptographic implementations should be open to independent inspection, testing, and review. Where practical and justified, critical functions should not depend exclusively on one implementation or maintenance team.
+- **No automatic trust in libraries or vendors:** A library's reputation, adoption, certification, or prior audit is relevant evidence but is not conclusive proof of its current security or suitability for every use.
+- **Side-channel awareness:** Design and review should consider timing, cache behavior, memory access patterns, power consumption, electromagnetic leakage, fault injection, and other side channels where relevant to the platform and threat model.
+- **Source-to-binary integrity:** Distinguish source code review from assurance about the actual binaries and dependencies deployed. Preserve relevant build provenance, version information, integrity evidence, and reproducibility information where feasible.
+- **Configuration and API safety:** Correct cryptographic primitives can still be misused through unsafe APIs, invalid parameters, insecure defaults, incorrect protocol composition, or poor key and nonce handling. These risks should be treated as part of implementation assurance.
+- **Dependency transparency:** Record cryptographic libraries, native bindings, hardware interfaces, and relevant transitive dependencies, including versions and known limitations. Changes in maintainership, ownership, or distribution should be traceable.
+- **Independent testing and assurance:** Support diverse testing methods, including conformance tests, known-answer tests, fuzzing, code review, formal methods where proportionate, and independent security assessments. No single test or audit should be represented as exhaustive proof.
+- **Compromise and vulnerability response:** Track implementation vulnerabilities and security advisories with affected versions, evidence, severity context, and remediation status. A compromised implementation should be replaceable without silently changing historical identities or evidence.
+- **Careful diversity:** Multiple implementations can reduce single-implementation dependence, but diversity alone does not guarantee security and may increase complexity or create inconsistent behavior. Use it where the security benefit justifies the operational and interoperability costs.
+- **No weakening through fallback:** If a preferred cryptographic implementation is unavailable or fails validation, the system must not silently fall back to an obsolete, weaker, or unreviewed implementation.
+- **Post-quantum implementation maturity:** PQC readiness must include implementation quality, side-channel considerations, parameter and API correctness, performance, and independent review—not merely selection of a post-quantum algorithm.
+- **Honest assurance claims:** Clearly state the scope, version, environment, and limitations of reviews, certifications, and test results. Passing tests or receiving an audit does not establish permanent security or eliminate unknown vulnerabilities.
+
+These principles establish cryptographic implementation independence as a strategic requirement. They do not select a cryptographic library, programming language, hardware module, certification scheme, testing framework, side-channel countermeasure, formal verification method, or mandatory multi-implementation architecture. Those details remain open for later technical and security design.
