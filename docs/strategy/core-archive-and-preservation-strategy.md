@@ -1089,3 +1089,19 @@ Any measure should be based on substantiated findings, not allegations alone. Th
 Consequences should address accountability and prevention of recurrence, not become a means of retaliation, factional punishment, or suppression of dissent. A remedial decision must not create powers to delete preserved content, rewrite archival history, or control independent participants' resources beyond the authority legitimately held by the responsible body.
 
 The applicable standards of proof, decision-makers, sanction levels, appeal mechanisms, enforcement boundaries, and legal procedures remain open for later governance and institutional design.
+
+
+## Continuity of Accountability Across Leadership Transitions
+
+Tessera's transparency, accountability, conflict-of-interest, confidentiality-review, and whistleblower-protection obligations should attach to institutional and governance roles and processes, not depend on the continued presence or goodwill of particular founders or officeholders.
+
+Guiding principles:
+
+- **Institutional continuity of obligations:** Successors to leadership, governance, and oversight roles inherit the applicable responsibilities and safeguards of those roles.
+- **Preservation of records:** Leadership changes must not erase, silently alter, or improperly restrict access to relevant governance decisions, financial records, disclosures, investigations, or accountability findings.
+- **Continuity of open matters:** Material investigations, appeals, remediation obligations, and unresolved accountability matters should be transferred through a documented process and should not be automatically terminated by a change of leadership.
+- **Former officeholders remain accountable:** Leaving a role does not automatically exempt a former officeholder from review or accountability for conduct during their tenure, subject to fair procedures and applicable legal limits.
+- **Protection against selective enforcement:** Successor leadership should not use inherited accountability processes to retaliate against predecessors, opponents, or dissenting participants. Reviews and consequences must remain evidence-based, impartial, and proportionate.
+- **Transfer of institutional knowledge:** Relevant records, responsibilities, and pending matters should be handed over securely and transparently enough to preserve continuity, while protecting personal data and legitimate confidentiality.
+
+The specific handover procedures, record custodianship, retention periods, limitation periods, and treatment of legally restricted investigations remain open for later institutional and governance design.
