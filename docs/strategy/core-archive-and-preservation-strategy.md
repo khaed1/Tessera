@@ -248,6 +248,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Scope of rejection explanations for contributors (accepted direction):** contributors should receive a concise, understandable explanation when a submission is rejected, identifying the main reason for the outcome without exposing detailed internal deliberations, private reviewer notes, sensitive information, or internal moderation/security procedures. The explanation should still be sufficiently specific to help the contributor understand the decision and, where appropriate, what kind of new evidence or clarification could support a reconsideration request. The exact explanation templates and disclosure boundaries remain open questions.
 
+
+**Public visibility of external submissions (accepted direction):** external submissions and their review statuses should be publicly visible by default, so researchers and communities can see proposed corrections or evidence, follow the review process, and understand whether a submission is pending, requires additional information, accepted, or rejected. Public visibility must not expose private contact details, sensitive personal information, confidential evidence, security-sensitive moderation details, or information that cannot lawfully or safely be disclosed. Contributor attribution remains subject to the contributor's consent, as established above. Tessera should distinguish publicly viewable submission records from canonical verified facts: a visible submission or pending claim must never be presented as accepted or verified merely because it is public. The exact redaction rules, exceptions to public visibility, and treatment of sensitive or abusive submissions remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
