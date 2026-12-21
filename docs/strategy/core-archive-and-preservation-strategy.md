@@ -1550,3 +1550,24 @@ Guiding principles:
 - **Honest limits:** Some services may have unavoidable costs, geographic restrictions, legal constraints, or technical dependencies. These should be disclosed clearly; provider neutrality does not require identical capabilities or prices from all providers.
 
 This establishes user choice, provider neutrality, optional commercial services, and freedom from artificial lock-in as ecosystem principles. It does not require Tessera to operate every service itself, guarantee that alternatives always exist, or prescribe a pricing model, provider-selection algorithm, or commercial marketplace design. Those details remain open for later product, technical, and economic design.
+
+
+## Intellectual Property Rights and Licensing Integrity
+
+Tessera should respect intellectual-property rights and accurately represent the licensing and redistribution status of models, datasets, software, documentation, and other materials associated with its ecosystem. Preservation, discovery, access, and redistribution are distinct activities and must not be treated as if permission for one automatically grants permission for the others.
+
+Guiding principles:
+
+- **Respect applicable rights and licenses:** Tessera and its participants should respect applicable copyright, license terms, and other relevant intellectual-property rights. The project should not imply that decentralization or preservation automatically overrides legal obligations.
+- **No assumed redistribution permission:** The fact that a model or related material is publicly accessible, discoverable, or eligible for historical documentation does not by itself establish permission to copy, host, or redistribute it.
+- **Separate preservation from distribution:** A decision to document a model in the Historical Registry, preserve a copy in the Core Model Collection, make it discoverable, or offer it for download represents a distinct status. None should be interpreted as blanket legal authorization for the others.
+- **Version-specific licensing records:** Record licensing information at the most precise practical level, including the relevant model, version, files, and associated materials. Do not assume that a license or permission automatically carries over to a derivative, quantized, merged, fine-tuned, or otherwise modified model.
+- **Record sources and uncertainty:** Preserve the source of license statements and rights information, such as publisher declarations, license files, repository metadata, or other available evidence. Distinguish verified documents from publisher claims, third-party assertions, missing information, conflicting terms, and unresolved questions.
+- **Do not infer rights from upload or authorship claims:** An uploader's submission, possession of a file, or assertion of ownership is not by itself conclusive evidence that they hold the rights or authority needed to grant redistribution permission.
+- **Accurate user-facing status:** Clearly communicate whether licensing information is known, incomplete, conflicting, or unavailable. Do not present a model as unrestricted, open-source, or freely redistributable without adequate grounds.
+- **Preserve historical facts without overstating availability:** Where redistribution is not established or permitted, Tessera may document relevant historical metadata and available provenance or integrity identifiers in the Historical Registry, without implying that model files are preserved, accessible, or legally redistributable.
+- **Rights-aware access and distribution:** Any decision to provide copies or facilitate redistribution should account for the applicable license, permissions, and relevant legal constraints. Technical ability to retrieve or replicate a file is not equivalent to legal permission to distribute it.
+- **No blanket endorsement:** Inclusion, preservation, indexing, or technical verification by Tessera does not constitute endorsement of a model, its publisher, its license claims, or the legal validity of those claims.
+- **Documented handling of uncertainty and disputes:** Material uncertainty or conflicting rights information should remain visible in the relevant records. The project should use a documented, proportionate process to assess such issues rather than silently presenting contested claims as settled facts.
+
+This establishes rights-respecting preservation, precise licensing records, and a clear separation between preservation and redistribution as core principles. It does not provide a legal determination for any particular model or jurisdiction, guarantee that every item can be lawfully preserved or distributed, or prescribe a universal licensing policy. Specific legal assessments, jurisdictional requirements, and operational procedures remain subject to qualified review and later design.
