@@ -1493,3 +1493,22 @@ Guiding principles:
 - **Honest limits:** Portability may be constrained by technical dependencies, external service terms, intellectual-property rights, privacy obligations, or data that cannot safely or lawfully be transferred. Such limitations should be documented rather than hidden behind a general promise of complete portability.
 
 This establishes portability, open formats, independent verification, and freedom from application lock-in as design principles, subject to practical and legal feasibility. It does not require every category of data to be exportable, authorize the transfer of third-party or shared data, or mandate a particular export format, migration tool, key-transfer method, or compatibility guarantee. Those details remain open for later design.
+
+
+## Public Transparency and Independent Auditability
+
+Tessera should make its material claims, protocol behavior, preservation practices, and significant institutional decisions independently examinable wherever doing so is compatible with privacy, security, and legitimate confidentiality. Participants should not be required to rely solely on statements made by the founding organization or official application when relevant claims can be supported by public evidence and independent verification.
+
+Guiding principles:
+
+- **Public specifications and change history:** Protocol specifications, compatibility requirements, material changes, and their rationale should be publicly documented and versioned so independent implementers can inspect and compare them.
+- **Verifiable preservation claims:** Claims about preserved content, file integrity, provenance evidence, and replication status should be supported by inspectable evidence and clearly distinguish verified facts from reported, estimated, or unverified information.
+- **Independent audit and tooling:** The ecosystem should permit independent researchers, implementers, and operators to examine protocol behavior, validate evidence, and build audit tools without requiring special permission from the founding organization.
+- **Transparent material decisions:** Significant decisions affecting protocol rules, preservation policy, network participation, or institutional responsibilities should have documented rationales and traceable histories, subject to the previously established governance and privacy principles.
+- **Evidence over institutional assertion:** Where a claim can be independently verified, Tessera should provide the relevant evidence or a practical verification method rather than asking participants to trust an institutional statement alone.
+- **Clear uncertainty and limitations:** Public reporting should distinguish confirmed facts, measurements, estimates, interpretations, allegations, and unresolved questions. Tessera should not imply that an audit, verification, or security review occurred when it did not.
+- **Privacy-preserving transparency:** Transparency must not become a justification for collecting or publishing personal data, linking participants' activity across contexts, exposing private communications, or weakening the default anonymity and data-minimization principles.
+- **Scoped confidentiality:** Temporary or limited withholding of information may be justified to protect users, sensitive security details, or legitimate third-party interests. Restrictions should be proportionate, documented where safe, and not used to conceal material institutional failures or unsupported claims.
+- **No single auditor as a trust substitute:** Independent audits can provide useful evidence but do not create absolute guarantees. Tessera should avoid treating any single auditor, certification, organization, or tool as an exclusive source of truth.
+
+This establishes public transparency and independent auditability as ecosystem principles. It does not prescribe a particular audit organization, audit frequency, reporting format, public dashboard, disclosure schedule, or technical attestation system. Those details remain open for later design and should be proportionate to the claim being made, the risks involved, and the available evidence.
