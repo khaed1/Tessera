@@ -419,3 +419,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Before downloading an audit-log export, administrators should be able to preview the export contents so they can inspect which records and data will be included. The preview should reflect the active search and filter criteria. The exact preview layout, row limits, and treatment of very large exports remain open.
 
 - During audit-log export preparation, administrators should be able to exclude specific records and/or fields from the export after reviewing the preview and before downloading the file. These exclusions affect the exported file only; they must not alter or delete the underlying audit-log records. The exact exclusion controls, permission boundaries, and safeguards against omitting required audit information remain open.
+
+- When an audit-log export completes successfully, Tessera should show the responsible administrator a clear completion notification with a link to download the generated file. The exact notification presentation and download-link lifetime remain open.
