@@ -1571,3 +1571,20 @@ Guiding principles:
 - **Documented handling of uncertainty and disputes:** Material uncertainty or conflicting rights information should remain visible in the relevant records. The project should use a documented, proportionate process to assess such issues rather than silently presenting contested claims as settled facts.
 
 This establishes rights-respecting preservation, precise licensing records, and a clear separation between preservation and redistribution as core principles. It does not provide a legal determination for any particular model or jurisdiction, guarantee that every item can be lawfully preserved or distributed, or prescribe a universal licensing policy. Specific legal assessments, jurisdictional requirements, and operational procedures remain subject to qualified review and later design.
+
+
+## Global Applicability and Jurisdictional Neutrality
+
+Tessera should be designed and governed with a global, internationally accessible orientation and should avoid assuming that the legal framework of any single country applies universally. This principle supports broad participation and consistent protocol design while recognizing that legal obligations may differ according to the relevant entity, activity, location, and jurisdiction.
+
+Guiding principles:
+
+- **Global by default:** Protocol specifications, participation models, and core infrastructure should be designed for international use rather than being inherently tied to one country's institutions, laws, or infrastructure.
+- **No assumption of universal legal uniformity:** Tessera must recognize that applicable legal obligations can vary across jurisdictions and may depend on the identity and location of the responsible entity, the location of users or operators, the nature of the activity, and other relevant connecting factors.
+- **Distinguish protocol neutrality from legal exemption:** A globally neutral protocol design does not exempt the founding organization, independent operators, contributors, or service providers from legal obligations that apply to them.
+- **Avoid unnecessary jurisdictional dependence:** Where feasible, avoid making essential protocol operation dependent on a single jurisdiction, national authority, or country-specific service provider. This must not be interpreted as evading applicable law.
+- **Consistent principles, context-aware compliance:** Preserve common project-wide principles for rights, privacy, security, transparency, and participation while allowing implementation and operational practices to account for applicable local requirements.
+- **Transparent limitations:** If a legal restriction materially affects access, preservation, distribution, or participation in a particular context, describe the restriction and its scope accurately where legally permissible. Do not present a local restriction as a universal protocol rule.
+- **No unsupported legal conclusions:** Tessera should not claim that an activity is lawful everywhere, or that a single legal assessment resolves obligations for all participants and jurisdictions. Material legal questions require qualified, context-specific review.
+
+This establishes global orientation and jurisdictional neutrality as strategic principles, subject to applicable legal obligations. It does not select a governing law, legal domicile, institutional structure, universal compliance procedure, or policy for resolving conflicts between jurisdictions. Those matters remain open for qualified legal review and later institutional design.
