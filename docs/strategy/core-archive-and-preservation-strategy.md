@@ -423,3 +423,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - When an audit-log export completes successfully, Tessera should show the responsible administrator a clear completion notification with a link to download the generated file. The exact notification presentation and download-link lifetime remain open.
 
 - When an audit-log export completes successfully, Tessera must record the successful completion in the same audit log, identifying the administrator who initiated/performed the export and the time of completion. The exact event schema and any additional completion metadata remain open.
+
+- The responsible administrator may download a successfully generated audit-log export more than once during the same export session, for as long as its download link remains valid. This does not require Tessera to retain the export file for later re-download after that session; the exact session boundary and link-validity behavior remain open.
