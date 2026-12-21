@@ -1436,3 +1436,23 @@ Guiding principles:
 - **No implied endorsement:** Archival inclusion, discoverability, or successful integrity verification must not be presented as Tessera endorsement of a model's origin, licensing, claims, or behavior.
 
 These principles establish three separate evidence and assessment domains for content and model trust. They do not finalize specific cryptographic formats, provenance schemas, safety taxonomies, evaluation benchmarks, review thresholds, or user-facing labels; those details remain open for later design.
+
+
+## Coordinated Security Response and Vulnerability Disclosure
+
+Tessera should establish a coordinated, evidence-based approach to receiving, assessing, addressing, and disclosing security vulnerabilities and incidents across the protocol, independent implementations, network services, and applications. Security response should protect participants and preserve network continuity without creating an unrestricted emergency authority or a permanent centralized security gatekeeper.
+
+Guiding principles:
+
+- **Accessible vulnerability reporting:** Security researchers, users, node operators, developers, and other participants should have a clear way to report suspected vulnerabilities without needing prior institutional permission. Reporting channels and expectations should be publicly documented.
+- **Good-faith research:** The project should establish a responsible process for receiving and assessing good-faith security research, including a clear scope and practical guidance for coordinated disclosure. Reporting a vulnerability should not itself be treated as evidence of wrongdoing.
+- **Risk-based triage:** Reports should be assessed according to evidence, exploitability, affected components, potential impact, and the degree to which independent nodes, preserved copies, users, or network functions are exposed. Unverified reports should be distinguished from confirmed vulnerabilities.
+- **Coordinated remediation:** Where a vulnerability affects multiple implementations or independently operated services, maintainers should coordinate with affected parties where feasible, while recognizing that no single institution can compel every independent operator to adopt a particular update.
+- **Proportionate disclosure:** Public advisories should communicate affected components, severity, practical mitigations, and remediation status. A limited delay in publishing exploit-enabling details may be justified when necessary to give affected parties a reasonable opportunity to protect themselves; such delay should be purpose-limited and not used to conceal material facts indefinitely.
+- **Transparent records:** Material vulnerability reports, decisions, remediation status, and incident outcomes should be documented to the extent compatible with user safety, privacy, and responsible disclosure. Sensitive details may be temporarily restricted, with the basis and duration of restriction subject to appropriate review.
+- **No unilateral emergency sovereignty:** Security response must not create a standing power for one institution, maintainer, operator, or committee to suspend the network broadly, rewrite protocol history, delete independent preserved copies, or override the established limits on authority.
+- **Scoped containment and recovery:** Containment should target affected components, credentials, services, or operations as narrowly as practical. Recovery should include verification that the underlying issue is addressed and that relevant integrity and provenance records remain trustworthy.
+- **Independent review and learning:** Significant incidents and response decisions should be reviewed after the fact where appropriate. Lessons, root causes, and corrective actions should inform public security guidance and future protocol or implementation improvements.
+- **Respect for independent operation:** Advisories and fixes should be expressed in implementation-neutral terms wherever possible. Independent implementations and node operators should be able to assess the issue and make informed decisions without depending exclusively on a Tessera-controlled service.
+
+This direction establishes coordinated vulnerability handling, proportionate disclosure, and transparent incident response as ecosystem-wide principles. It does not select a particular security-response team, disclosure deadline, severity scoring system, bug-bounty program, mandatory update mechanism, or emergency governance structure. Those details remain open for later design and must remain consistent with decentralization, institutional independence, privacy, and the prohibition on unrestricted centralized emergency authority.
