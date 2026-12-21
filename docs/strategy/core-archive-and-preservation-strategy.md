@@ -242,6 +242,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Reconsideration of rejected external submissions (accepted direction):** a contributor should be able to request reconsideration of a rejected submission, particularly when they can provide new evidence, clarify previously ambiguous information, or identify a material issue that may have been overlooked during review. A reconsideration request does not automatically reopen or approve the submission; Tessera retains authority to determine whether the request warrants a further review and what outcome follows. The original rejection, its rationale, the reconsideration request, any new evidence, and the subsequent review outcome should remain linked in the audit history rather than silently replacing the earlier decision. The exact eligibility criteria, limits on repeated requests, reviewer assignment, and reconsideration workflow remain open questions.
 
+
+**Independent review for reconsideration requests (accepted direction):** where operationally feasible, a reconsideration request should be reviewed by someone other than the reviewer who made the original rejection decision. This separation is intended to reduce individual bias and conflicts of interest and to provide a meaningful second look at the submission and any new evidence. If an independent reviewer is unavailable, Tessera should record that limitation and must not represent the reconsideration as independently reviewed. Reviewer assignment rules, conflict-of-interest handling, and escalation for disputed outcomes remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
