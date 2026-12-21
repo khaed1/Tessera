@@ -431,3 +431,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Before an audit-log export download begins, Tessera should clearly display the final file format (CSV or Excel) that will be downloaded. The exact presentation remains open.
 
 - Before downloading an audit-log export, Tessera should display the date and time when the export file was generated. The exact timestamp format and timezone presentation remain open.
+
+- The final confirmation screen before downloading an audit-log export should warn the administrator that the exported file may contain sensitive information and that they are responsible for handling it securely. The exact warning text and any additional handling guidance remain open.
