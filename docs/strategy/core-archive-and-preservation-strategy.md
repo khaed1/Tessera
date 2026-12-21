@@ -383,3 +383,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - A designated administrator whose proposed audit-log correction was rejected may submit a new correction request when they have additional information, evidence, or justification. Each request and its outcome must remain separately recorded; a resubmitted request is subject to the same second-administrator approval requirement, and the proposer cannot approve their own request. The exact limits, timing, and resubmission workflow remain open.
 
 - There is no fixed limit on the number of times a designated administrator may resubmit a rejected audit-log correction request. Each new request must present additional information, evidence, or justification, remain separately recorded with its outcome, and undergo approval by a second designated administrator who is not the proposer.
+
+- The administrator who submits an audit-log correction request may see the identity of the second designated administrator who approves or rejects that request. The exact identity display, access scope, and any related privacy safeguards remain open.
