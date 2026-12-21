@@ -1210,3 +1210,21 @@ Guiding principles:
 - **Record and accountability:** The reason, scope, authorization, review, continuation, modification, and termination of each material interim measure should be documented, with appropriate protection for confidential information.
 
 The specific risk threshold, authorized decision-makers, maximum durations, review deadlines, appeal process, and available protective measures remain open for later governance and institutional design.
+
+## Transparency of Investigation Outcomes and Accountability Findings
+
+Material investigations and accountability reviews should produce public-facing outcomes sufficient to demonstrate that concerns were handled fairly and that institutional accountability was exercised. Transparency should be the default for the substance and outcome of significant cases, while protecting personal privacy, reporter and witness safety, legitimate confidentiality, and security or legal interests.
+
+Guiding principles:
+
+- **Public outcome summaries:** For material cases, publish an appropriately detailed summary of the allegations or issues examined, the scope and process of the review, the findings, the reasoning, and any resulting corrective or accountability measures.
+- **Clear finding status:** Distinguish allegations that were substantiated, not substantiated, or could not be determined on the available evidence. An unsubstantiated allegation must not be represented as proof that the report was knowingly false.
+- **Proportionate disclosure:** Publish enough information to make the process and outcome meaningfully reviewable without automatically disclosing complete investigative files, personal data, confidential testimony, or sensitive evidence.
+- **Protection of reporters and witnesses:** Do not expose identities or identifying details where disclosure is unnecessary or creates a risk of retaliation, intimidation, or other harm.
+- **Limited and justified redactions:** Security-sensitive, legally restricted, personally identifying, or otherwise legitimately confidential information may be withheld where necessary. Redactions should be limited to the relevant material and supported by a stated general rationale where lawful and safe.
+- **Review of withholding:** Material decisions to withhold or redact investigation outcomes should be reviewable by a sufficiently independent process, consistent with the existing confidentiality-review safeguards.
+- **Preserve the historical record:** Published summaries and findings should not be silently replaced. Corrections, appeals, changed findings, and subsequent remedial actions should be recorded as later developments linked to the original outcome.
+- **No public disclosure as punishment:** Publication should serve accountability and institutional learning, not become an additional penalty, a means of public shaming, or a tool for suppressing dissent.
+- **Respect procedural fairness:** Public communication should distinguish established findings from allegations, disputed claims, and unresolved questions, and should avoid implying guilt before a fair process is complete.
+
+The exact publication thresholds, timing, level of detail, redaction standards, and review procedures remain open for later governance design.
