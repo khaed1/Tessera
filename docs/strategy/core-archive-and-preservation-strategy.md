@@ -405,3 +405,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Authorized Tessera administrators should be able to open an individual audit-log event and inspect its recorded details, not only a summary. This includes the event data and any evidence or related records linked to that event, subject to applicable access controls and sensitive-information protections. The exact detail fields, evidence-link behavior, and redaction rules remain open.
 
 - Authorized Tessera administrators should be able to view audit-log events in either ascending or descending chronological order. The default ordering should show the newest events first. The exact timestamp semantics and any additional sorting options remain open.
+
+- The audit-log interface should support pagination rather than requiring all events to load at once. This should allow administrators to navigate large audit histories in manageable pages. The page size, navigation controls, and pagination strategy remain open.
