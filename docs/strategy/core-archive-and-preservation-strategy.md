@@ -299,3 +299,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - When a pending submission is deleted by its contributor, Tessera retains an internal audit record that the deletion occurred and when it occurred.
 - The deleted submission's content is not displayed publicly after deletion.
 - This decision establishes the audit event and public-visibility outcome; detailed retention periods, access controls, and any legal or safety exceptions remain open.
+
+- Deletion by the contributor is final from the contributor's perspective: once confirmed, the contributor cannot restore the deleted submission through the contribution interface. The internal audit record of the deletion remains subject to Tessera's applicable retention and access policies.
