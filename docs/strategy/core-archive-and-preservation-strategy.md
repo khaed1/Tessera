@@ -395,3 +395,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Authorized Tessera administrators may export the audit log, including audit-log correction requests and their approval or rejection decisions, in CSV and Excel formats. Export access remains restricted to administrators; the exact export fields, filtering options, and safeguards against exposing sensitive information remain open.
 
 - Audit-log exports, including correction requests and their review decisions, are initiated manually by authorized administrators when needed. Automatic scheduled or recurring exports are not required.
+
+- Every export of the audit log, including audit-log correction requests and their approval or rejection decisions, must itself be recorded in the same audit log. Each export event must identify the administrator who performed it and the time it occurred. The exact event schema and any additional recorded export details remain open.
