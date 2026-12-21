@@ -1005,3 +1005,19 @@ Any confidentiality restriction should be limited to the information and period 
 Confidentiality should not be used as a blanket justification to conceal governance decisions, material conflicts of interest, institutional misconduct, significant use of funds, or the exercise of authority. The existence and general basis of a restriction should itself be disclosed whenever doing so is lawful and safe.
 
 The specific authority to classify information, review and renew restrictions, determine disclosure periods, handle disputes, and conduct independent oversight remains open for later governance design.
+
+
+## Review of Confidentiality and Withholding Decisions
+
+Confidentiality decisions should not be permanent or immune from scrutiny. Any decision to withhold information should be subject to review so that the restriction remains justified, proportionate, and no broader or longer-lasting than necessary.
+
+Guiding principles:
+
+- **Periodic reassessment:** Confidentiality restrictions should be reviewed at appropriate intervals, taking account of the reason for withholding and whether the underlying risk or obligation has changed.
+- **Challenge and appeal:** Affected participants, and where appropriate other members of the community, should have a defined way to challenge a withholding decision or its continued application.
+- **Independent review:** Challenges should be capable of review by a person or process sufficiently independent of the original decision-maker, with safeguards against conflicts of interest.
+- **Reassessment after changed circumstances:** When the reason for confidentiality expires or materially weakens, the information should be reconsidered for publication without requiring an unrelated new request.
+- **Transparency about the restriction:** Where lawful and safe, Tessera should disclose that information has been withheld, the general basis for doing so, and whether the restriction has been reviewed or challenged.
+- **Preserve accountability:** Review must not silently erase the original withholding decision, its rationale, or the history of subsequent changes.
+
+The exact review intervals, responsible reviewers, appeal standing and procedure, treatment of urgent security disclosures, and publication timelines remain open for later governance design.
