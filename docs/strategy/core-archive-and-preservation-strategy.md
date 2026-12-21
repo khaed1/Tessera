@@ -254,6 +254,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Community discussion and supporting or counter-evidence (accepted direction):** the public contribution process should allow community members to comment on visible submissions and provide relevant supporting or counter-evidence. Community input is an additional source of leads and evidence for Tessera's review; comments and votes must not directly change canonical records, determine verification status, or substitute for Tessera's own evidence assessment. Relevant contributions should retain provenance and be subject to moderation, privacy, safety, and abuse-prevention rules. Tessera remains responsible for evaluating the evidence, resolving or recording disputes, and making canonical acceptance decisions. The exact discussion features, moderation policy, evidence-quality controls, and whether comments are attached to submissions or claims remain open questions.
 
+
+**Community feedback on evidence and comments (accepted direction):** community members should be able to provide lightweight feedback on the usefulness of submissions, evidence, and discussion contributions—for example, **Helpful** or **Not Helpful**. This feedback may help reviewers discover useful material and prioritize further examination, but it is not proof of factual accuracy and must not automatically change a claim's verification status, confidence assessment, or canonical record. Tessera's reviewers remain responsible for evaluating evidence quality, provenance, independence, and relevance. The exact voting eligibility, abuse resistance, display of aggregate feedback, and safeguards against popularity bias remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
