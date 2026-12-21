@@ -177,6 +177,14 @@ Informal activity signals alone—such as reduced maintainer activity, a lack of
 
 Informal signals may be retained as contextual research leads, but they are not sufficient on their own to establish imminent disappearance or justify urgent/critical status.
 
+### Monitoring alert history (accepted direction)
+
+Tessera should retain a record of detected monitoring alerts, including alerts that are later found to be inaccurate, unsubstantiated, resolved, or otherwise non-actionable. The record should preserve the alert's original evidence and source, detection time, initial classification and urgency, subsequent verification or investigation outcome, status changes, and rationale for closure or correction where available.
+
+This history is intended to support auditability, improve monitoring quality, identify recurring false positives, and reduce repeated investigation of the same signal. An alert record is not itself proof that the reported event occurred; the system must clearly distinguish the original report or signal from verified facts and later conclusions.
+
+The exact record schema, retention period, access controls, and correction workflow remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
