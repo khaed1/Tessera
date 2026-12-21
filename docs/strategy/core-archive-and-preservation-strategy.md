@@ -377,3 +377,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Every correction added to the audit log must itself be auditable. The correction record must identify the designated administrator who added it and when it was added, while remaining linked to the unchanged original event. The exact additional metadata and retention rules remain open.
 
 - Adding an audit-log correction requires approval by a second designated administrator. The administrator who proposes the correction cannot approve their own correction; proposal and approval must be performed by different people. The exact approval workflow, eligible approver roles, and handling of urgent or exceptional cases remain open.
+
+- If a proposed audit-log correction is rejected by the second designated administrator, Tessera must retain the rejected correction request and the reason for rejection in the audit history, without applying the proposed correction to the original event. The exact rejection fields and any resubmission process remain open.
