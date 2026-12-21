@@ -1850,3 +1850,27 @@ The strategic principles are:
 - **Honest limits:** No migration or recovery strategy can guarantee survival under every combination of physical destruction, correlated failure, lost keys, legal restriction, or resource exhaustion. Risks and residual gaps should be documented.
 
 These principles establish archive migration, recovery, and continuity as strategic requirements. They do not select a particular storage architecture, backup topology, migration schedule, recovery-time objective, recovery-point objective, archive packaging format, or key-recovery mechanism. Those details remain open for later design and should be proportionate to demonstrated preservation needs, security, cost, and operational capacity.
+
+
+## Knowledge Governance and Epistemic Integrity
+
+Tessera should preserve not only model artifacts but also the integrity, context, and traceability of knowledge recorded about them. It should distinguish evidence from claims, observations from interpretations, and established findings from uncertainty or disagreement. No single institution, contributor, evaluator, or source should have exclusive authority to define scientific, technical, or historical truth across the network.
+
+The strategic principles are:
+
+- **Explicit epistemic status:** Records should distinguish, where relevant, verified facts, attributed statements, observations, estimates, interpretations, opinions, hypotheses, disputed claims, and unknown or missing information.
+- **Traceable attribution:** Claims should retain their source, author or issuing entity where known, relevant time and context, and the evidence on which they rely. Attribution should not imply endorsement by Tessera.
+- **Evidence proportionality:** The strength and wording of a claim should be proportionate to the quality, relevance, independence, and limitations of its supporting evidence.
+- **Plurality of sources and perspectives:** Relevant independent sources and interpretations should be representable without granting automatic authority to institutional reputation, popularity, funding, or majority agreement.
+- **Preserve disagreement:** Material conflicts among sources, evaluators, or interpretations should remain visible and attributable. Tessera should not silently collapse disagreement into a single authoritative narrative.
+- **Correction without historical erasure:** Errors and outdated information should be correctable through traceable amendments, superseding records, or status changes while preserving prior states and the history of correction.
+- **Time-aware knowledge:** Records should preserve when a claim was made, what period it describes, and when it was verified or reconsidered. A claim that was accurate at one time should not automatically be presented as current.
+- **Separate evidence from judgment:** Integrity checks, provenance evidence, licensing statements, scientific evaluations, safety assessments, and editorial or governance decisions should remain distinguishable. One category must not be presented as proof of another.
+- **No institutional monopoly on truth:** Tessera may publish its own assessments and curatorial decisions with their reasoning, but these should be identified as such and remain open to independent scrutiny and competing evidence.
+- **Transparent uncertainty:** Missing evidence, limited sample sizes, methodological weaknesses, unresolved questions, and confidence limitations should be communicated rather than concealed behind categorical labels or a single score.
+- **Open contribution with accountable review:** Participants should be able to submit evidence, corrections, and alternative interpretations under published procedures. Review should assess evidence and relevance, not demand institutional affiliation or agreement with an official position.
+- **Protection against manipulation:** The system should be resilient to fabricated citations, coordinated claim amplification, impersonation, selective quotation, and misleading presentation of evidence, without relying on popularity or identity disclosure as a substitute for verification.
+- **Context and interpretability:** Knowledge records should retain sufficient context, terminology, methodology, and relationships to remain understandable outside the original interface or institution.
+- **Privacy and rights:** Attribution and evidence publication should respect privacy, safety, intellectual property, and applicable legal obligations. Public accountability does not justify unnecessary exposure of personal information.
+
+These principles establish knowledge governance and epistemic integrity as strategic requirements. They do not define a universal truth-ranking system, a single evidence taxonomy, a mandatory peer-review process, a central fact-checking authority, or a numerical confidence scale. Specific schemas, review workflows, dispute handling for factual records, and presentation rules remain open for later design.
