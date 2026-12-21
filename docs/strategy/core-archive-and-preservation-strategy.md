@@ -788,3 +788,19 @@ Tessera should develop governance that enables meaningful participation by indep
 - **No premature governance mechanism commitment:** A DAO, token-based voting, a representative council, or any specific hybrid model is not adopted at this stage. These mechanisms require comparative assessment of capture risks, participation barriers, accountability, legitimacy, and practical operation before selection.
 
 This establishes an open, staged, and pluralistic direction for community participation while preserving the distinctions between protocol governance, institutional authority, node operation, and Core Archive curation. Governance composition, voting or decision procedures, eligibility, delegation, dispute resolution, and transition milestones remain open for later design.
+
+## Protocol Evolution and Backward Compatibility
+
+Tessera's protocol should evolve while preserving long-term compatibility wherever reasonably possible. Because the network is intended to be operated by independent participants who may upgrade at different times, protocol evolution must not assume synchronized updates or unilateral control by the Tessera organization.
+
+Guiding principles:
+
+- **Compatibility by default:** Prefer additive and compatible changes. Breaking changes should be exceptional and supported by a clear technical or security rationale.
+- **Distinguish change categories:** Identify additive changes, compatible changes, and breaking changes explicitly so participants can understand their impact.
+- **Separate version identities:** Keep protocol versions distinct from data-format versions and software implementation versions. Updating a Node, CLI, or other implementation must not silently imply a protocol or data-format change.
+- **Managed transitions for breaking changes:** Announce breaking changes with their rationale, provide a reasonable transition period where feasible, support parallel operation of old and new versions when practical, and document migration and retirement expectations.
+- **Preserve historical readability and verifiability:** Protocol evolution must not silently invalidate access to historical records, alter their meaning, or undermine integrity verification. Format migrations and transformations should be documented, with prior records and relevant history retained.
+- **Reduce unnecessary network fragmentation:** Design upgrades to minimize avoidable incompatibility between independent participants. A single organization must not be assumed to have unilateral authority to compel every independent operator to upgrade.
+
+The protocol, data formats, and software implementations are separate evolution layers. Specific versioning schemes, compatibility matrices, upgrade mechanisms, transition periods, and technical migration procedures remain open for later design.
+
