@@ -45,6 +45,17 @@ Tessera should establish a proactive program that monitors models and sources fo
 
 Monitoring is not automatic archival. Every preservation or distribution decision remains subject to eligibility review, including rights and licensing, provenance, privacy, and applicable safety requirements.
 
+### 6. Hybrid monitoring strategy
+
+Tessera's monitoring approach should combine two complementary modes:
+
+- **Curated monitoring:** continuously track selected, trusted sources and curated lists that are known to publish or maintain important models.
+- **Broad discovery:** allow discovery of relevant models and emerging sources beyond the curated set, so the monitoring system does not become limited to a fixed list of platforms or publishers.
+
+This hybrid direction is intended to balance signal quality and operational focus with breadth and the ability to detect models or sources outside established channels. The specific source list, discovery methods, monitoring cadence, and prioritization signals remain open questions.
+
+Discovery or a monitoring alert does not trigger automatic preservation. Candidates must still pass the applicable eligibility and selection reviews.
+
 ## Proposed operating framework
 
 ### Candidate assessment pipeline
@@ -89,7 +100,9 @@ Tessera should not assume that every removal is censorship, nor should it promis
 
 ## Open questions
 
-- What sources and signals should the proactive monitoring program track?
+- Which specific sources should be included in the initial curated monitoring set?
+- How should broad discovery identify relevant models and emerging sources outside that set?
+- What signals should indicate that a model is at risk of disappearing or becoming less available?
 - How should disappearance risk and urgency be assessed?
 - What review cadence and escalation process should apply to high-risk candidates?
 - What are the final admission criteria and funding limits for the Tessera-funded Core Model Collection?
