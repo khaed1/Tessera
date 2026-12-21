@@ -1379,3 +1379,22 @@ Guiding principles:
 - **Separate version domains:** Protocol versions should remain conceptually distinct from model versions, metadata schemas, file formats, and application releases. Changes in one domain should not automatically imply a change in the others.
 
 These principles establish compatibility and continuity as the default philosophy for protocol evolution. They do not finalize a versioning scheme, support window, deprecation period, extension mechanism, or emergency security-update procedure; those details remain open for later protocol design.
+
+## Zero-Trust Security and Adversarial Network Design
+
+Tessera should be designed on the assumption that no participant, node, service, or implementation is inherently trustworthy merely because it has joined the network or appears to be part of the ecosystem. The network's security and integrity must not depend on the goodwill, honesty, or continued reliability of any individual participant.
+
+Guiding principles:
+
+- **No implicit trust:** Participation, reputation, institutional affiliation, or prior successful behavior must not by itself grant unrestricted trust or authority. Relevant operations and claims should be independently validated according to their risk and purpose.
+- **Independent verification:** Implementations should be able to verify content identifiers, integrity evidence, provenance claims, protocol messages, and other security-relevant assertions using published rules and evidence rather than relying solely on a source's assertion.
+- **Least privilege and scoped authority:** Permissions should be limited to the minimum capabilities, resources, and duration required for a defined task. Authority in one role or service should not automatically confer authority over unrelated network functions.
+- **Evidence-based decisions:** Security-sensitive actions should rely on verifiable evidence and clearly defined validation criteria. Reputation or majority opinion alone should not replace integrity checks or cryptographic verification where those are applicable.
+- **Containment and fault isolation:** A compromised, malicious, or malfunctioning participant or service should be containable without unnecessarily compromising unrelated nodes, independent copies, or the network as a whole.
+- **No single trusted dependency:** Essential network integrity and continuity should not depend on one institution, operator, service, storage provider, or implementation being honest and continuously available.
+- **Resource and abuse resistance:** Open participation should be balanced with proportionate safeguards against spam, Sybil behavior, manipulation, denial of service, and resource exhaustion, without turning ordinary participation into a broad identity or permission requirement.
+- **Auditable security behavior:** Security-relevant protocol rules, verification outcomes, and material changes should be sufficiently documented and testable to support independent review and interoperable implementations.
+- **Privacy-preserving security:** Security controls should collect and expose only the information necessary for their purpose, consistent with Tessera's anonymity-by-default and data-minimization principles.
+- **No claim of absolute security:** Zero-trust design reduces reliance on assumptions and limits the impact of failures; it does not guarantee that attacks, vulnerabilities, collusion, or physical loss can never occur.
+
+Zero trust is an architectural principle, not a commitment to a particular security product, identity system, consensus mechanism, cryptographic suite, or implementation. Threat models, trust boundaries, validation protocols, abuse controls, incident handling, and specific technical mechanisms remain open for subsequent design.
