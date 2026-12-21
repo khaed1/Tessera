@@ -361,3 +361,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Appeal-review feedback report exports are initiated manually by authorized Tessera team members when needed. Automatic scheduled exports (such as weekly or monthly exports) are not required.
 
 - Access to appeal-review feedback reports and the ability to export them are restricted to authorized Tessera administrators. Ordinary team members do not receive these permissions by default. The exact administrator roles, permission granularity, and audit requirements for viewing or exporting reports remain open.
+
+- Tessera should maintain an audit log for every administrator action that views or exports appeal-review feedback reports, recording at minimum who performed the action and when it occurred. The exact event fields, retention period, access controls, and audit-log review process remain open.
