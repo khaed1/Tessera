@@ -1942,3 +1942,25 @@ The strategic principles are:
 - **Transparent transition:** Material changes in stewardship, responsibility, or control over shared resources should be documented and communicated, without implying that a transition grants ownership over the decentralized protocol or independently maintained records.
 
 These principles establish founder and founding-organization independence as strategic requirements. They do not define a specific succession body, legal transfer structure, key-custody scheme, maintainer election process, or organizational form. Those details remain open for later design and must be consistent with protocol independence, security, accountability, and the ability of independent parties to continue the network.
+
+
+## Geographic and Jurisdictional Resilience
+
+Tessera should reduce the risk that its archive, network operations, or essential ecosystem capabilities become dependent on a single country, jurisdiction, geographic region, or concentrated set of infrastructure locations. Geographic diversity should strengthen resilience against natural disasters, regional outages, political instability, legal or regulatory changes, and other location-specific disruptions. This principle complements jurisdictional neutrality and infrastructure independence: it addresses the practical concentration and correlated-failure risks created by where infrastructure and responsibilities are located.
+
+The strategic principles are:
+
+- **Avoid geographic concentration:** Where feasible, distribute independent archive replicas and critical infrastructure across multiple geographic regions so that one regional event cannot readily disable all copies or essential capabilities.
+- **Assess correlated risks:** Geographic diversity should be evaluated alongside common ownership, providers, power grids, network routes, data centers, legal dependencies, and other shared failure domains. Different locations do not necessarily represent independent infrastructure.
+- **Multiple jurisdictional dependencies:** Avoid making the continued operation of the protocol or preservation of the archive dependent on one jurisdiction's institutions, legal framework, or government decisions.
+- **Respect applicable law:** Geographic distribution does not exempt operators, organizations, or service providers from laws applicable to their activities and locations. Responsibilities should be assessed at the relevant operational and legal level.
+- **Separate local obligations from global protocol rules:** A jurisdiction-specific restriction should not automatically become a universal protocol rule. Where legal requirements differ, their scope and affected activities should be identified as precisely as possible.
+- **Resilient access paths:** Where feasible, maintain alternative routes for discovery, retrieval, verification, and essential network functions when a region, provider, or route becomes unavailable or restricted.
+- **Preservation under disruption:** Consider regional disasters, conflict, infrastructure shutdowns, sanctions, regulatory changes, and abrupt provider withdrawal in continuity and recovery planning, without assuming that any single mitigation can eliminate these risks.
+- **Transparent location and dependency information:** To the extent compatible with privacy and security, document material geographic and jurisdictional dependencies so that concentration risks can be assessed. Do not expose sensitive operator or replica locations unnecessarily.
+- **Avoid forced central relocation:** No single institution or authority should be able to require the entire decentralized archive to relocate to one jurisdiction or infrastructure provider.
+- **Balanced distribution:** Geographic distribution should account for preservation value, operational feasibility, cost, security, legal constraints, and the risk of correlated failure—not pursue geographic spread as a metric detached from actual resilience.
+- **No political alignment requirement:** Participation and technical compatibility should not depend on affiliation with a particular state, political bloc, or jurisdiction, subject to applicable law and legitimate security requirements.
+- **Honest limits:** Geographic distribution reduces some classes of correlated risk but cannot guarantee availability against every combination of global disruption, legal restriction, physical destruction, or resource failure.
+
+These principles establish geographic and jurisdictional resilience as strategic requirements. They do not select specific countries, regions, data-center providers, replica placement rules, legal domiciles, or jurisdictional allocation mechanisms. Those details remain open for later design and must be evaluated against actual threat models, applicable law, privacy, cost, and preservation needs.
