@@ -492,3 +492,8 @@ Tessera should automatically monitor security-relevant activity involving the Au
 ### Incident response for suspected Audit Log compromise
 
 Tessera should have defined incident-response procedures for suspected tampering with or compromise of the Audit Log. Depending on the incident, the response should include containing or restricting affected operations, preserving relevant evidence, and initiating a documented investigation. Response actions must not delete, rewrite, or silently alter original audit records to conceal the incident; any necessary corrections or annotations should be recorded as new, traceable events under the established audit policy. The exact triggers, authority, containment measures, investigation workflow, escalation, and recovery criteria remain open for security and operational design.
+
+
+### Separation of administrative authority over the Audit Log
+
+No single administrator should be able to unilaterally bypass all security controls protecting the Audit Log. Sensitive powers should be separated so that critical actions require appropriate independent authorization and cannot be exercised by one administrator acting alone. This principle complements the existing dual-approval requirements for audit-log corrections and restoration. The exact role boundaries, separation-of-duties matrix, emergency access model, and approval requirements for other sensitive operations remain open for governance and security design.
