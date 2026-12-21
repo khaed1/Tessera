@@ -1036,3 +1036,21 @@ Reports should cover, as applicable:
 - **Security and incident response:** significant incidents, their impact, response, and remediation status, while withholding exploit-enabling details or other information whose disclosure would create a credible security risk.
 
 Reporting should be regular and predictable, with additional event-driven reports for material developments that should not wait for the next scheduled report. The reporting cadence, exact metrics, responsible publishing body, independent assurance, and treatment of confidential or legally restricted information remain open for later design.
+
+
+## Independent Verification and External Review
+
+Tessera should enable independent review and verification of material public accountability claims. Publishing reports is not sufficient by itself where the underlying claims can reasonably be checked through independent evidence or examination.
+
+Independent review should be considered especially for:
+
+- **Financial accountability:** material financial reports, funding disclosures, sponsorship dependencies, and the use of institutional funds.
+- **Archive integrity:** claims about preserved files, cryptographic integrity records, and the results of integrity verification.
+- **Replication and durability:** material claims about independent replicas, preservation continuity, availability, and recovery activities.
+- **Governance compliance:** adherence to published governance procedures, disclosure requirements, conflict-of-interest rules, and relevant decision-making safeguards.
+
+The reviewer should be sufficiently independent of the people or body responsible for preparing the information under review. Relevant qualifications, scope, methodology, evidence limitations, and conflicts of interest should be disclosed. Review findings and material qualifications should be made public where lawful and safe.
+
+Independent review should not create a new centralized authority over Tessera, its protocol, independent nodes, or preserved content. Reviewers verify and report within a defined mandate; they do not thereby acquire general operational or governance powers.
+
+The specific review institutions, appointment process, frequency, funding, technical methods, assurance standards, and consequences of identified deficiencies remain open for later design.
