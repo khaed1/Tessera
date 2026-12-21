@@ -630,3 +630,23 @@ Tessera must distinguish the platform's general user-upload and publishing capab
 - **Separate policy scope:** Rules governing ordinary user uploads, platform publishing, moderation, and user-managed content are outside the scope of this Core Archive admission policy and must be addressed separately.
 
 This separation prevents the Core Archive from becoming an uncurated upload repository while preserving the possibility of open user publishing elsewhere on the platform. It also ensures that the archive's selection process, rather than a general upload action, determines which models receive the Core Archive's preservation status and commitments.
+
+## Public Core Archive Selection Criteria and Decision Transparency
+
+Tessera should publish the principles, eligibility requirements, and selection criteria used to decide which models enter the Core Archive. The criteria should be understandable to the community and sufficiently specific to explain why a candidate was selected, deferred, or not selected.
+
+Public criteria should cover, at a minimum:
+
+- **Historical, scientific, and technical significance:** the model's contribution, novelty, influence, or importance as evidence of AI development.
+- **Representativeness and diversity:** what the model contributes to the breadth of the collection, including architecture, modality, language, domain, scale, and geographic or institutional origin where relevant.
+- **Current relevance and community demand:** demonstrated usage, interest, or importance to active research and development, without allowing popularity alone to determine permanent preservation.
+- **Preservation risk and urgency:** credible evidence that the model or its files may become unavailable, restricted, or difficult to recover.
+- **Provenance and authenticity:** whether the model's origin, publisher or maintainer relationships, version, and available files can be adequately established.
+- **Rights, licensing, privacy, and safety eligibility:** whether preserving and publicly distributing the model files is supportable under the applicable requirements and Tessera's published policies.
+- **Preservation feasibility and sustainability:** storage requirements, integrity verification, replication, operational cost, and the ability to sustain the preservation commitment.
+
+Tessera should publish enough information about individual admission decisions to explain the outcome and its rationale, including the relevant criteria and supporting public evidence where disclosure is appropriate. Sensitive information, private reports, security details, or legally protected material need not be disclosed publicly; any resulting limits on explanation should be identified without exposing protected information.
+
+The criteria are intended to guide reasoned judgment, not to create a rigid numerical ranking or guarantee admission to every candidate that meets some individual criteria. Portfolio-aware selection remains important: a candidate's contribution to the collection as a whole may affect its priority relative to other eligible candidates. Criteria, definitions, and operational guidance may evolve, but changes should be published and should not be applied deceptively or retroactively to misrepresent earlier decisions.
+
+Publishing selection criteria and decision rationales supports accountability and community understanding. It does not transfer initial admission authority away from the Tessera organization during the initial organization-led phase, nor does it give donors, publishers, or outside parties a right to dictate admission outcomes.
