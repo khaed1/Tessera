@@ -203,7 +203,9 @@ Tessera should retain periodic, time-stamped snapshots of relevant public inform
 
 Snapshots should retain source provenance and capture time, and clearly distinguish the information observed at that time from later corrections, interpretations, or verified conclusions. They should complement—not replace—model-level monitoring histories, publisher profiles, and the time-aware history of relationships between them.
 
-The scope of information captured, snapshot cadence, storage and retention policy, handling of source deletions or corrections, and legal/privacy constraints remain open questions. Snapshotting public information does not by itself authorize preserving or redistributing underlying model files or other protected content.
+Snapshots are limited to textual information and metadata. Tessera should not preserve copies of source webpages, PDFs, images, or other original publication artifacts as part of this snapshot capability. The captured text and metadata should retain source references and capture timestamps so that their provenance and historical context remain clear.
+
+The exact fields to capture, snapshot cadence, storage and retention policy, handling of source deletions or corrections, and legal/privacy constraints remain open questions. Snapshotting public information does not by itself authorize preserving or redistributing underlying model files or other protected content.
 
 ## Open questions
 
