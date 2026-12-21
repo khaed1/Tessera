@@ -305,3 +305,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Before completing a contributor-initiated deletion of a pending submission, Tessera must show an additional confirmation step that clearly explains the deletion is final and cannot be undone by the contributor.
 
 - Tessera will not send contributors automatic notifications when a submission's review status changes. Contributors can check the status through the contribution interface.
+
+- Contributors cannot independently withdraw or delete an appeal once submitted, even while it is pending review. Any exceptional handling of an appeal remains subject to Tessera's review and applicable policy.
