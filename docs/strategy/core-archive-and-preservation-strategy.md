@@ -309,3 +309,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Contributors cannot independently withdraw or delete an appeal once submitted, even while it is pending review. Any exceptional handling of an appeal remains subject to Tessera's review and applicable policy.
 
 - A contributor may submit a new appeal after an earlier appeal has been reviewed. A new appeal is not limited to a single attempt; it can present new evidence, clarification, or grounds that were not adequately addressed previously. Each appeal is reviewed and recorded as a distinct request, without erasing the history or outcome of earlier appeals.
+
+- Contributors may submit an appeal at any time after a rejection; there is no time limit for submitting an initial or subsequent appeal. Each request remains subject to Tessera's review process and is recorded in the appeal history.
