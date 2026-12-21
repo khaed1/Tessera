@@ -1175,3 +1175,20 @@ Guiding principles:
 - **Appropriate support and remedies:** The process should provide reasonable ways to report intimidation or retaliation and seek protective measures or remedies, with independent handling where the alleged retaliator has influence over the ordinary process.
 
 The specific confidentiality rules, identity-disclosure thresholds, protective measures, support arrangements, evidentiary procedures, and remedies remain open for later governance and institutional design.
+
+## Handling Malicious Reports and Abuse of Accountability Processes
+
+Tessera should protect good-faith reporting and cooperation while maintaining safeguards against deliberate fabrication and intentional abuse of accountability procedures. The fact that a report is unsubstantiated, inaccurate, or made with incomplete information must not, by itself, be treated as evidence of bad faith.
+
+Guiding principles:
+
+- **Protect good-faith reports:** A person who raises a concern honestly and on a reasonable basis should remain protected even when the allegation cannot be substantiated or later proves mistaken.
+- **Distinguish error from deliberate abuse:** Incomplete information, reasonable misunderstandings, memory errors, and unsuccessful reports are not equivalent to knowingly fabricated allegations or falsified evidence.
+- **Address intentional fabrication:** Deliberately inventing allegations, knowingly submitting falsified evidence, or intentionally manipulating an investigation to cause unjustified harm may be addressed through fair and proportionate procedures.
+- **Require evidence of intent:** Any finding of malicious reporting or deliberate abuse must be based on evidence of intentional deception or misuse, not merely on the failure of the original allegation.
+- **Prevent retaliatory counter-allegations:** Accusations that a reporter or witness acted maliciously must not become a shortcut for silencing, intimidating, or punishing them. Such allegations should receive impartial review, with appropriate independence where the accused person has influence over the process.
+- **Apply consistent standards:** The same requirements of impartiality, notice, opportunity to respond, reasoned findings, and appropriate review should apply to alleged abuse of the accountability process.
+- **Proportionate consequences:** Any substantiated response should reflect the seriousness, intent, impact, and context of the deliberate abuse, and should not undermine legitimate reporting or witness protections.
+- **Preserve procedural integrity:** The process should preserve relevant records and distinguish the original allegation, the evidence submitted, the investigation's findings, and any separate finding of deliberate abuse.
+
+The specific evidentiary threshold for intent, responsible decision-makers, review and appeal routes, and proportionate remedies remain open for later governance design.
