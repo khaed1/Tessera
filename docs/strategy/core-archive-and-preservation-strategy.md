@@ -335,3 +335,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Feedback submitted by contributors about their appeal-review experience is internal to Tessera and is not publicly visible. It may be used internally to assess and improve the review process, but remains separate from the appeal outcome.
 
 - Each contributor may submit appeal-review experience feedback only once per appeal, after the final decision. The submitted feedback cannot subsequently be edited or replaced by the contributor.
+
+- Tessera does not provide a response or reply mechanism for the contributor's appeal-review experience feedback. The feedback remains a one-time internal submission and is not turned into a dialogue with the contributor.
