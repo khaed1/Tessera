@@ -958,3 +958,20 @@ Guiding principles:
 - **No emergency exception to foundational principles:** A crisis must not become a justification for bypassing protocol-level non-deletion, institutional independence, separation of governance and operations, or the autonomy of independent participants.
 
 This direction rejects centralized emergency governance powers. It does not reject rapid technical response, local protective action, security updates, or protocol-level resilience mechanisms established through ordinary processes. The specific technical safeguards, incident coordination practices, and recovery procedures remain open for later design, provided they do not create exceptional centralized authority.
+
+
+## Transparency and Public Accountability
+
+Tessera should make transparency the default for decisions, resources, and institutional activities that materially affect the project and its network, while protecting the privacy and legitimate confidentiality of individuals and independent participants. Transparency should make authority, decisions, funding, and institutional conduct reviewable; it should not become a system for monitoring or exposing people.
+
+Guiding principles:
+
+- **Governance transparency:** Governance proposals, decisions, rationales, relevant evidence, procedural records, and material changes should be publicly accessible, subject to narrowly justified privacy or security limits.
+- **Financial transparency:** The Tessera organization should disclose its funding sources, material sponsorships, and use of funds through appropriately detailed public reporting. Financial reporting should make significant dependencies and concentrations of funding visible.
+- **Conflict-of-interest transparency:** Material interests, affiliations, and relationships that could influence institutional or governance decisions should be disclosed, along with relevant recusals and how conflicts were handled.
+- **Protocol and development transparency:** Protocol proposals, specification changes, public technical discussions, release information, and significant changes to the project's technical direction should be documented in a way that enables independent review.
+- **Institutional accountability:** The organization should provide public explanations for significant decisions and activities within its responsibility, and preserve an accessible history of those decisions rather than silently replacing prior positions.
+- **Privacy of participants:** Independent node operators and other participants should not be required to reveal their real-world identities, private operational data, infrastructure details, or other sensitive information merely to participate in the network. Disclosure should be limited to what is necessary for a clearly defined and justified purpose.
+- **Transparency is not surveillance:** Public accountability should focus on the exercise of authority, decisions, and use of shared or institutional resources—not on collecting or publishing comprehensive personal activity records.
+
+The governing distinction is **transparency of power, decisions, and resources—not unrestricted exposure of people**. The specific reporting formats, publication schedules, disclosure thresholds, confidentiality exceptions, and independent review mechanisms remain open for later design.
