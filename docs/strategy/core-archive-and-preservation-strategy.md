@@ -1740,3 +1740,23 @@ The strategic principles are:
 - **Prioritize meaningful preservation:** Preservation effort should focus on information necessary for future understanding, verification, reproducibility, and historical continuity, rather than retaining every incidental artifact indefinitely.
 
 These principles establish long-term data and knowledge stewardship as a strategic commitment. They do not prescribe a particular archival format, schema registry, migration tool, retention schedule, or technical implementation. Those details remain open for future design and should be assessed against durability, interoperability, verifiability, privacy, legal requirements, and practical preservation costs.
+
+## Network and Infrastructure Independence
+
+Tessera should be designed to remain useful and resilient across varied network conditions and infrastructure environments. Its essential functions should not assume uninterrupted access to the public internet, a particular network operator, a specific routing path, or a small set of globally dominant platforms.
+
+The strategic principles are:
+
+- **Multiple connectivity paths:** Where technically and operationally feasible, support access and data exchange through diverse networks, providers, and independent infrastructure rather than relying on a single connectivity path.
+- **Tolerance of intermittent connectivity:** Core workflows should account for unreliable, slow, restricted, or intermittent connections, including the ability to defer, resume, retry, and reconcile operations safely.
+- **Offline and low-connectivity capability:** Design relevant tools and workflows so that useful local operations—such as inspecting already available metadata or files, verifying local content, and preparing actions for later synchronization—can continue without continuous connectivity where feasible.
+- **No mandatory gateway:** No single website, API endpoint, relay, gateway, DNS provider, or infrastructure operator should become the exclusive route to discover, access, verify, or interact with the network.
+- **Infrastructure diversity:** Encourage compatible implementations and services to operate across different hosting environments, network operators, regions, and technical stacks, reducing correlated failure and censorship risks.
+- **Resilient data exchange:** Transfers should be capable of interruption recovery and integrity verification. Incomplete or conflicting exchanges must not silently corrupt records or replace verified content.
+- **Graceful degradation:** Loss of a network path or external service should degrade only the functions that depend on it where possible, rather than causing a system-wide failure.
+- **Respect local constraints:** Network independence should account for bandwidth limits, metered connections, regional restrictions, and varied device capabilities without assuming that every participant has high-speed or unrestricted access.
+- **No single transport assumption:** The strategic design should remain open to multiple suitable communication and transport technologies as they evolve, without prematurely committing the protocol to one network overlay or connectivity provider.
+- **Security and privacy remain essential:** Alternative connectivity paths and offline workflows must preserve authentication, integrity verification, privacy, and protection against replay, tampering, and malicious peers. Reduced connectivity must not imply reduced security standards.
+- **Honest limits:** Network diversity and offline capability improve resilience but cannot guarantee universal reachability or operation during every outage, partition, or physical disruption.
+
+These principles establish network and infrastructure independence as a strategic objective. They do not select a specific transport protocol, mesh network, routing architecture, offline synchronization algorithm, relay design, or connectivity provider. Such choices remain open for later technical evaluation against security, interoperability, performance, decentralization, and real-world operating conditions.
