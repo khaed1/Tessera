@@ -1897,3 +1897,25 @@ The strategic principles are:
 - **Honest limits:** Complete control may be constrained by shared-record integrity, other participants' rights, technical dependencies, security requirements, and applicable law. Such constraints should be explicit, proportionate, and not used as a pretext for unnecessary institutional control.
 
 These principles establish digital sovereignty and user autonomy as strategic requirements. They do not select a particular identity system, account architecture, data ownership model, consent framework, export format, or user interface. Those details remain open for later design and must preserve the distinction between user-controlled resources and shared network records.
+
+
+## Access Equity and Participation Fairness
+
+Tessera should seek to make meaningful participation and access feasible across different economic circumstances, regions, infrastructure conditions, and levels of technical capability. The network should not structurally privilege wealthy institutions or participants with abundant compute, storage, bandwidth, or financial resources. Fairness means reducing unnecessary barriers and preventing disproportionate influence; it does not require identical outcomes or remove legitimate security, compatibility, and operational requirements.
+
+The strategic principles are:
+
+- **No wealth-based prerequisite for basic participation:** Essential protocol access and ordinary forms of participation should not require wealth, payment, expensive hardware, or institutional sponsorship where technically feasible.
+- **Proportionate resource requirements:** Participation paths should accommodate a range of devices, bandwidth, storage capacity, and operational capabilities. Resource-intensive specialized roles may have justified requirements, but those requirements should be explicit and limited to the relevant role.
+- **No disproportionate influence from resources:** Financial contributions, compute, storage, bandwidth, or infrastructure scale should not automatically confer governance authority, privileged access, or control over shared decisions.
+- **Accessible tools and documentation:** Provide understandable documentation and practical tools for individuals, small communities, independent developers, researchers, and institutions, rather than designing exclusively around large professional operators.
+- **Global infrastructure realities:** Account for unreliable or expensive connectivity, power constraints, geographic isolation, language differences, and uneven access to modern hardware. Avoid assuming that all participants have continuous high-speed internet or equivalent infrastructure.
+- **Multiple contribution paths:** Recognize meaningful contributions beyond capital and infrastructure, including software, research, documentation, evaluation, translation, education, curation, and community support.
+- **Transparent costs and requirements:** Make the costs, resource demands, eligibility conditions, and limitations of optional services and specialized roles understandable before participation.
+- **Fair access to public knowledge:** Avoid unnecessary paywalls or institutional gatekeeping around public metadata, historical records, published specifications, and other information intended for open access, while respecting licensing, privacy, security, and lawful restrictions.
+- **Avoid hidden preferential treatment:** Official status, institutional affiliation, reputation, funding, or commercial relationships should not create undisclosed advantages in essential protocol access or the treatment of evidence.
+- **Proportionate safeguards:** Anti-abuse, security, and quality controls should address demonstrated risks without imposing unnecessary identity disclosure, financial barriers, or technical burdens on ordinary participants.
+- **No promise of identical outcomes:** Fair participation does not guarantee equal storage availability, compute capacity, visibility, rewards, or research outcomes. Differences should be governed by transparent, relevant criteria rather than wealth or institutional privilege alone.
+- **Measure practical barriers:** Where participation data can be gathered without undermining privacy, assess whether tools, costs, requirements, or infrastructure assumptions systematically exclude particular kinds of participants, and improve them where feasible.
+
+These principles establish access equity and participation fairness as strategic requirements. They do not define a subsidy program, grant allocation, fee schedule, universal hardware baseline, reward mechanism, or governance representation model. Such mechanisms remain open for later design and must not undermine decentralization, privacy, security, sustainability, or the integrity of the archive.
