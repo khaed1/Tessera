@@ -441,3 +441,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Tessera should allow the administrator to download the generated audit-log export hash as a separate plain-text file alongside the export. The exact filename, text format, and packaging/presentation remain open.
 
 - The separate plain-text hash file should include the original audit-log export filename to identify which export file the hash belongs to. The exact text-file schema and any additional metadata remain open.
+
+- The separate plain-text hash file should also include the date and time when the corresponding audit-log export file was generated. The exact timestamp format and timezone representation remain open.
