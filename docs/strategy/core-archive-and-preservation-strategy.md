@@ -205,7 +205,9 @@ Snapshots should retain source provenance and capture time, and clearly distingu
 
 Snapshots are limited to textual information and metadata. Tessera should not preserve copies of source webpages, PDFs, images, or other original publication artifacts as part of this snapshot capability. The captured text and metadata should retain source references and capture timestamps so that their provenance and historical context remain clear.
 
-The exact fields to capture, snapshot cadence, storage and retention policy, handling of source deletions or corrections, and legal/privacy constraints remain open questions. Snapshotting public information does not by itself authorize preserving or redistributing underlying model files or other protected content.
+Snapshots should be captured using both complementary mechanisms: (1) periodic snapshots on a defined schedule, to preserve a regular historical baseline even when no change is detected; and (2) event-triggered snapshots when a relevant change is detected, to capture developments close to when they occur. Event-triggered capture should supplement, not replace, the periodic baseline.
+
+The exact fields to capture, periodic schedule, event definitions and detection thresholds, storage and retention policy, handling of source deletions or corrections, and legal/privacy constraints remain open questions. Snapshotting public information does not by itself authorize preserving or redistributing underlying model files or other protected content.
 
 ## Open questions
 
