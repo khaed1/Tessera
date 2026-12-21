@@ -437,3 +437,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Tessera should generate a cryptographic hash for each audit-log export file and display that hash to the administrator before download. This is a file-integrity reference and does not constitute a digital signature or authenticate the identity of the exporter. The hash algorithm, representation, and any verification workflow remain open.
 
 - Tessera should provide the administrator with a one-click action to copy the generated audit-log export file hash to the clipboard. The exact interface presentation remains open.
+
+- Tessera should allow the administrator to download the generated audit-log export hash as a separate plain-text file alongside the export. The exact filename, text format, and packaging/presentation remain open.
