@@ -389,3 +389,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - When a second designated administrator rejects a proposed audit-log correction, the requesting administrator may see a detailed explanation of the rejection, rather than only a brief summary. The exact explanation format and disclosure boundaries remain open.
 
 - Audit-log correction requests, their review outcomes, and approval or rejection decisions are visible to all Tessera administrators, not only the administrators directly involved in a request. The exact visibility of supporting details and any sensitive-information redactions remain open.
+
+- Audit-log correction requests and their review outcomes are restricted to administrators. Ordinary Tessera team members cannot view these requests or decisions; visibility is available to all administrators as specified above, not only those directly involved.
