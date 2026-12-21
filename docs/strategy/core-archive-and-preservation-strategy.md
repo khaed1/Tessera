@@ -450,3 +450,6 @@ For every successful Audit Log export, Tessera retains the generated file's hash
 
 
 - Although the generated hash is retained in the Audit Log entry for each successful export, it is not displayed in the administrator-facing detail view when that audit event is opened. The hash remains part of the event data; its visibility in other contexts remains governed by the applicable access and export rules.
+
+
+- Audit Log exports in CSV and Excel formats should include the retained hash in the exported data for prior successful export events, as part of each event's recorded data. This does not change the decision not to display the hash in the administrator-facing detail view for an individual audit event. Exact column names and export-field presentation remain open.
