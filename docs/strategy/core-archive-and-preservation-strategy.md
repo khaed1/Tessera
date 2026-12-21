@@ -447,3 +447,6 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 ### Audit Log export integrity hash retention
 
 For every successful Audit Log export, Tessera retains the generated file's hash in the Audit Log entry for that export, alongside the operation metadata. This retained hash provides an integrity reference associated with the recorded export event. The hash algorithm and exact representation remain open.
+
+
+- Although the generated hash is retained in the Audit Log entry for each successful export, it is not displayed in the administrator-facing detail view when that audit event is opened. The hash remains part of the event data; its visibility in other contexts remains governed by the applicable access and export rules.
