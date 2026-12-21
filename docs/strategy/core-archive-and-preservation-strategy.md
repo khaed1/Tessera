@@ -540,3 +540,17 @@ The previous concept of a single, comprehensive, centrally administered Audit Lo
 - **Reassess prior administrative feature decisions:** Previously discussed detailed Audit Log features (including centralized reports, export workflows, correction requests, approval chains, and organization-wide monitoring) are not automatically requirements for the decentralized protocol or network. Retain only those that serve a clearly identified operator or organizational need; defer, simplify, or discard the rest as appropriate.
 
 The design should favor protocol-native evidence, independently verifiable records, and lightweight operator-level accountability over a monolithic administrative subsystem. Detailed event schemas, retention policies, interoperability, optional aggregation, and operator tooling remain open for later design based on demonstrated needs.
+
+
+## Decentralized Identity and Trust Model
+
+Tessera's identity and trust model should support participation without requiring a centrally issued account or disclosure of a participant's real-world identity.
+
+- **Self-controlled identities:** Participants should be able to use independently controlled cryptographic identities, keys, and compatible wallets. Tessera-operated account services must not be a mandatory identity provider for network participation.
+- **No universal real-name requirement:** Ordinary users and contributors should not be required to disclose their legal identity merely to use or participate in the network. Pseudonymous participation should be supported where compatible with the relevant activity and applicable obligations.
+- **Verifiable publisher identity:** Model publishers should be able to establish continuity and authenticity through verifiable keys, signatures, provenance records, and other independent evidence, without necessarily exposing a personal legal identity.
+- **Separate identity, reputation, and authority:** A participant's identity, reputation, and permissions are distinct concepts. Reputation alone must not grant administrative or governance authority.
+- **Evidence-based, plural trust:** Trust assessments should be based on verifiable evidence and provenance, including signatures and independent sources where available. Tessera must not be the sole issuer or arbiter of identity and trust across the network.
+- **Scoped permissions:** Any permissions should be limited to the resources, contracts, services, or governance processes in which the identity has a legitimate role. Possession of a recognized identity must not imply broad network control.
+
+Specific identity standards, key recovery, revocation, Sybil resistance, privacy-preserving credentials, and activity-specific verification requirements remain open for later technical design.
