@@ -1588,3 +1588,23 @@ Guiding principles:
 - **No unsupported legal conclusions:** Tessera should not claim that an activity is lawful everywhere, or that a single legal assessment resolves obligations for all participants and jurisdictions. Material legal questions require qualified, context-specific review.
 
 This establishes global orientation and jurisdictional neutrality as strategic principles, subject to applicable legal obligations. It does not select a governing law, legal domicile, institutional structure, universal compliance procedure, or policy for resolving conflicts between jurisdictions. Those matters remain open for qualified legal review and later institutional design.
+
+
+## Interoperability and External Ecosystem Integration
+
+Tessera should be designed to interoperate with relevant external projects, archives, repositories, services, and protocols wherever practical. It should participate in a broader global model ecosystem rather than becoming a closed island or seeking to replace every existing system. Interoperability must preserve Tessera's independence, verifiability, and core protocol boundaries.
+
+Guiding principles:
+
+- **Open exchange of information:** Support practical exchange of model metadata, identifiers, provenance references, licensing information, integrity evidence, and other relevant records with external systems where compatible and appropriate.
+- **Preference for open standards:** Reuse established, documented formats and protocols when they meet Tessera's requirements. Avoid unnecessary proprietary interfaces or custom formats that create avoidable integration barriers.
+- **Complementary ecosystem relationships:** Enable cooperation with independent archives, model repositories, research projects, infrastructure providers, and preservation initiatives without requiring them to become part of Tessera or subordinate to its governance.
+- **External discovery sources:** Allow external catalogs and discovery services to contribute references and signals, while retaining independent verification and avoiding exclusive dependence on any single external platform.
+- **Independent identity and records:** Integration must not silently transfer authority over Tessera's model identities, version histories, preservation decisions, or integrity references to an external service. Imported claims and metadata should retain their source and verification status.
+- **No mandatory ecosystem membership:** External systems should not need to join Tessera or obtain institutional permission merely to exchange compatible public information or interoperate through published interfaces.
+- **Explicit trust boundaries:** Data received from external systems must be treated according to its evidence and provenance, not trusted solely because it comes from a recognized partner or widely used platform.
+- **Graceful handling of incompatibility:** Where external formats, identifiers, or policies differ, integrations should preserve original source information and clearly document mappings, losses, ambiguities, or unsupported fields rather than implying perfect equivalence.
+- **No exclusive dependency:** Essential Tessera functions should not depend on one external archive, repository, protocol, or service. Integrations should remain replaceable where feasible.
+- **Rights, privacy, and security remain applicable:** Interoperability does not itself grant permission to copy or redistribute protected material, disclose private information, or bypass security and licensing requirements.
+
+This establishes open interoperability and ecosystem cooperation as strategic principles while preserving Tessera's independent authority over its own protocol records and preservation claims. It does not select specific standards, partner organizations, APIs, federation models, identity bridges, or integration priorities. Those details remain open for later technical and institutional design.
