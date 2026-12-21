@@ -177,6 +177,14 @@ Informal activity signals alone—such as reduced maintainer activity, a lack of
 
 Informal signals may be retained as contextual research leads, but they are not sufficient on their own to establish imminent disappearance or justify urgent/critical status.
 
+### Linked model and publisher histories (accepted direction)
+
+Model-level monitoring histories should be linked to the relevant persistent Publisher Profiles. Users and monitoring workflows should be able to navigate in both directions: from a publisher profile to the histories of models associated with that publisher, and from a model's history to the profiles of its relevant publishers or maintainers.
+
+These links must be evidence-backed and preserve the nature and confidence of each relationship (for example, published by, maintained by, or contributed to). A link must not imply ownership, endorsement, or responsibility beyond what the evidence supports. Where attribution is uncertain, disputed, or unverified, that status should remain explicit rather than being presented as a confirmed relationship.
+
+The exact relationship taxonomy, evidence model, and handling of publisher changes over time remain open questions.
+
 ### Model-level monitoring history (accepted direction)
 
 Tessera should maintain one consolidated monitoring-history record per model, rather than treating each detected alert as a separate top-level record. Multiple alerts and monitoring events concerning the same model should be appended to that model's history as distinct, time-ordered entries.
