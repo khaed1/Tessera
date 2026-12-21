@@ -301,3 +301,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - This decision establishes the audit event and public-visibility outcome; detailed retention periods, access controls, and any legal or safety exceptions remain open.
 
 - Deletion by the contributor is final from the contributor's perspective: once confirmed, the contributor cannot restore the deleted submission through the contribution interface. The internal audit record of the deletion remains subject to Tessera's applicable retention and access policies.
+
+- Before completing a contributor-initiated deletion of a pending submission, Tessera must show an additional confirmation step that clearly explains the deletion is final and cannot be undone by the contributor.
