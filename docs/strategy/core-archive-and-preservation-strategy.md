@@ -1645,3 +1645,21 @@ The strategic principles are:
 - **Funding and conflict independence:** Financial support, sponsorship, institutional relationships, or commercial interests should not grant a party control over evaluation outcomes or the suppression of unfavorable findings. Relevant conflicts should be disclosed where appropriate and lawful.
 
 These principles establish scientific independence and reproducibility as strategic commitments. They do not select a particular benchmark, evaluation framework, scientific review process, certification scheme, scoring methodology, or technical implementation. Such details remain open for later design and should be chosen with attention to domain-specific validity, fairness, limitations, and practical reproducibility.
+
+## Research Access and Public Benefit
+
+Tessera should pursue broad and equitable public benefit from the models and knowledge preserved through its ecosystem. Preservation should enable meaningful discovery, study, research, education, and responsible development—not merely the accumulation of model files.
+
+The strategic principles are:
+
+- **Broad public benefit:** The archive and its associated information should serve a wide range of legitimate users, including independent researchers, students, educators, developers, public-interest organizations, and communities, rather than being oriented exclusively toward large institutions or commercial actors.
+- **Distinguish levels of access:** Access to descriptive metadata, historical records, provenance information, integrity evidence, evaluation results, model files, and model execution are distinct capabilities. Access to one does not automatically imply a right or ability to access all others.
+- **Respect rights and restrictions:** Downloading, copying, hosting, redistributing, or executing a model must respect applicable licenses, intellectual-property rights, privacy obligations, and other legitimate restrictions. Preservation or public discoverability alone does not create permission to redistribute or use a model.
+- **Reduce avoidable barriers:** Tessera should favor open formats, interoperable tools, accessible documentation, and interfaces that do not unnecessarily exclude individuals or organizations with limited resources or technical capacity.
+- **Avoid wealth-based exclusion where feasible:** Financial resources or access to powerful computing infrastructure should not become unnecessary prerequisites for discovering, studying, or benefiting from the archive's public information and research value.
+- **Be honest about execution costs:** Broad access to preserved information does not imply that every model can be executed freely, locally, or without substantial compute, bandwidth, storage, or other costs. Any execution services and support mechanisms should be treated separately from the preservation mission.
+- **Support diverse forms of use:** The ecosystem should accommodate different legitimate research and educational needs without assuming that one interface, workflow, institution, or commercial service is suitable for everyone.
+- **Transparent limitations:** Where access is restricted, unavailable, costly, technically impractical, or subject to legal conditions, the relevant limitation and its basis should be communicated clearly where possible. Tessera should not imply universal availability when it cannot provide it.
+- **Preserve user autonomy:** Users should be able to choose among compatible tools, providers, and access paths without unnecessary lock-in, subject to objective security, compatibility, rights, and operational requirements.
+
+These principles establish equitable research access and broad public benefit as strategic goals. They do not create an unconditional right to download, redistribute, or execute every model, nor do they prescribe a specific subsidy program, compute-credit system, access tier, pricing model, or service implementation. Such mechanisms remain open for later consideration and must not compromise the independence, sustainability, legality, or decentralization of the Core Archive.
