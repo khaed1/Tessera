@@ -409,3 +409,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The audit-log interface should support pagination rather than requiring all events to load at once. This should allow administrators to navigate large audit histories in manageable pages. The page size, navigation controls, and pagination strategy remain open.
 
 - Administrators should be able to choose how many audit-log events are displayed per page. Example page sizes include 25, 50, and 100 events; the final available options remain an implementation detail to be determined.
+
+- Administrators should be able to save their individual audit-log viewing preferences, including page size and chronological sort order, so those preferences are applied automatically on subsequent visits. The exact preference-storage mechanism and any additional preferences remain open.
