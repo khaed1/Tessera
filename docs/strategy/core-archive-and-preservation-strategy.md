@@ -1070,3 +1070,22 @@ Guiding principles:
 - **Good-faith standard:** Protection should extend to good-faith reports even when the concern is not ultimately substantiated. Knowingly fabricated reports or deliberate misuse of the process may be addressed through fair procedures, without chilling legitimate reporting.
 
 The specific reporting channels, responsible independent recipients, confidentiality controls, investigation procedures, remedies for retaliation, and applicable legal arrangements remain open for later design.
+
+
+## Accountability, Remedial Measures, and Consequences for Misconduct
+
+Where a material violation or misconduct is substantiated through a fair process, Tessera should apply proportionate remedial or disciplinary measures according to the nature, severity, impact, and context of the conduct.
+
+Potential measures may include:
+
+- **Correction of affected decisions or procedures:** Reconsider, correct, or reverse a decision or process shown to have been materially compromised, where this can be done within the applicable authority and without silently rewriting historical records.
+- **Restriction or suspension of specific privileges:** Remove or temporarily suspend permissions that were misused or are necessary to prevent further harm, while keeping the measure limited to the relevant role and scope.
+- **Removal from an institutional or governance role:** Remove a person from a position of responsibility where the substantiated misconduct warrants it, using the applicable fair governance or institutional process.
+- **Financial remediation:** Seek restitution, recovery of misused funds, or other appropriate financial remedies where feasible and legally justified.
+- **Referral to competent authorities:** Refer suspected conduct to relevant legal or regulatory authorities when warranted by the nature of the matter and applicable obligations.
+
+Any measure should be based on substantiated findings, not allegations alone. The person concerned should receive sufficient notice of the allegations and a fair opportunity to respond. Decisions should be reasoned, documented, and open to an appropriate review or appeal process, with privacy and legitimate confidentiality protected.
+
+Consequences should address accountability and prevention of recurrence, not become a means of retaliation, factional punishment, or suppression of dissent. A remedial decision must not create powers to delete preserved content, rewrite archival history, or control independent participants' resources beyond the authority legitimately held by the responsible body.
+
+The applicable standards of proof, decision-makers, sanction levels, appeal mechanisms, enforcement boundaries, and legal procedures remain open for later governance and institutional design.
