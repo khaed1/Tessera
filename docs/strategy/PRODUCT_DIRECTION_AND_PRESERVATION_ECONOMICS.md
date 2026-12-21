@@ -186,3 +186,27 @@ A dataset's metadata being public does not automatically mean its underlying fil
 ---
 
 **Decision hygiene:** Only statements explicitly marked as accepted direction above should be treated as agreed. Proposals and open questions must remain visibly unresolved until the project owner approves them.
+
+
+## 8. Accepted direction: Core Archive selection philosophy
+
+The Core Archive will follow a **Balanced Preservation** approach. It should preserve a broad and representative record of open-AI development, rather than selecting only the most popular models or only models that have already been removed from upstream platforms.
+
+When preservation candidates compete for limited Core Archive capacity, **ecosystem diversity is the preferred deciding consideration**. The collection should intentionally represent differences across, where relevant:
+
+- domains and use cases;
+- languages, including lower-resource languages;
+- modalities (text, image, audio, video, multimodal, and others);
+- model architectures and technical approaches;
+- model sizes and resource requirements;
+- research, community, and organizational origins.
+
+Balanced Preservation also considers historical and scientific significance, technical distinctiveness, research/community value, and risk of disappearance. Popularity and current demand may inform decisions, but should not dominate the collection.
+
+This is an accepted strategic philosophy. The following remain open and are not yet approved:
+- detailed eligibility and exclusion rules;
+- scoring dimensions and weights;
+- diversity targets, quotas, or minimum representation rules;
+- nomination, review, and appeal processes;
+- periodic re-evaluation and collection expansion policy;
+- how dataset preservation will fit into the same or a separate selection framework.
