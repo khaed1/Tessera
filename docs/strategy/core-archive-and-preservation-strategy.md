@@ -325,3 +325,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - A decision issued after reviewing an appeal is final for that appeal and cannot itself be appealed or challenged through another appeal, even if the contributor later obtains new evidence. The contributor may still submit a new appeal concerning the original rejection only where it presents genuinely new evidence or grounds, consistent with the policy allowing subsequent appeals; this does not reopen or overturn the already-final decision on the earlier appeal.
 
 - Each appeal is assigned to a single reviewer who is responsible for reviewing the submitted information and issuing the appeal decision. Appeal decisions are not made by a multi-reviewer committee under this policy.
+
+- The appeal reviewer does not have to be different from the reviewer who issued the original rejection. The same person may review the appeal; independent reassignment is not required by this policy.
