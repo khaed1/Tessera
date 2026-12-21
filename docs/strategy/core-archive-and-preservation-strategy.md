@@ -1328,3 +1328,19 @@ Guiding principles:
 - **Official products as useful options:** Tessera's own products may offer usability, support, and integrated workflows, but their convenience should not become an exclusive technical dependency.
 
 The conformance process, compatibility tests, versioning policy, and treatment of implementation-specific extensions remain open for later protocol design.
+
+## Core Protocol Scope and Layered Architecture
+
+Tessera should maintain a deliberately minimal core protocol that defines only the rules and capabilities necessary for interoperability, independent operation, and the integrity of its essential network functions. Additional capabilities should be developed in separate layers, applications, or optional services unless they are demonstrably necessary at the protocol level.
+
+Guiding principles:
+
+- **Minimum interoperable core:** The core protocol should define the essential identities of models and versions, content identifiers, provenance-related references, and the integrity-verification rules needed for compatible implementations to identify and verify model artifacts consistently.
+- **Essential network coordination:** The core should specify the minimum common rules required for compatible implementations to discover relevant content, locate or access it, and exchange the metadata necessary for those operations.
+- **Infrastructure independence:** Core protocol functions should not depend on a particular storage provider, hosting platform, application, institution, or centrally operated service.
+- **No mandatory official interface:** The protocol must remain usable through independent compatible implementations; Tessera's official application and Model Hub are convenient products, not required protocol components or exclusive gateways.
+- **Extensions remain separable:** Advanced analytics, recommendations, specialized user interfaces, commercial services, and other optional capabilities should normally live outside the core protocol and remain independently evolvable.
+- **A high threshold for core inclusion:** A capability should not be added to the core merely because it is useful or desirable. Its inclusion should be justified by a genuine need for interoperability, independent operation, or the integrity of essential protocol functions.
+- **Avoid unnecessary protocol complexity:** The core should remain focused and stable, while optional layers can evolve more freely without forcing every compatible implementation to adopt every additional feature.
+
+This establishes a strategic boundary between the core protocol and the broader Tessera ecosystem. It does not finalize a technical specification, protocol schema, module boundaries, or a complete list of mandatory fields and operations; those details remain for later protocol design.
