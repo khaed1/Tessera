@@ -209,6 +209,8 @@ Snapshots should be captured using both complementary mechanisms: (1) periodic s
 
 The exact fields to capture, periodic schedule, event definitions and detection thresholds, storage and retention policy, handling of source deletions or corrections, and legal/privacy constraints remain open questions. Snapshotting public information does not by itself authorize preserving or redistributing underlying model files or other protected content.
 
+**Source deletion does not automatically delete a previously captured snapshot (accepted direction):** when information is removed from its original public source, Tessera should retain the previously captured textual snapshot and metadata as part of the historical record rather than automatically deleting it. The disappearance or removal should itself be recorded as a subsequent event when detected, with its source and observation time. Retention of a historical snapshot does not imply that the information remains current, that its accuracy is guaranteed, or that it may be republished without restriction. Applicable privacy, rights, legal obligations, and correction requirements remain to be assessed; the detailed exception and takedown process is an open question.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
