@@ -401,3 +401,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The audit log must also record failed or denied attempts to export the audit log, including attempts by administrators or other users who lack the required export permission. The exact event fields and handling of unauthenticated attempts remain open.
 
 - Authorized Tessera administrators should be able to search and filter the audit log. Initial useful filter dimensions include the responsible administrator, date or time range, operation/event type, and operation outcome (such as successful, failed, or denied). The exact search syntax, filter combinations, indexing, and interface behavior remain open.
+
+- Authorized Tessera administrators should be able to open an individual audit-log event and inspect its recorded details, not only a summary. This includes the event data and any evidence or related records linked to that event, subject to applicable access controls and sensitive-information protections. The exact detail fields, evidence-link behavior, and redaction rules remain open.
