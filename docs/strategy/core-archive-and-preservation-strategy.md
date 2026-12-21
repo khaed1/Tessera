@@ -2160,3 +2160,25 @@ The strategic principles are:
 - **Keep the Core Archive independent:** The preservation mission and the integrity of archived model records must not depend on the availability, revenue, or success of optional execution services.
 
 These principles establish computation and verification independence as strategic requirements. They do not select a compute marketplace, execution runtime, trusted execution environment, proof system, verification protocol, benchmark, or economic model. Those details remain open for later research and design.
+
+
+## Quality Standards and Conformance Independence
+
+Tessera's protocol ecosystem should have clear, public, and independently usable ways to determine whether implementations conform to published protocol requirements. Conformance must be based on objective technical criteria and reproducible evidence, not institutional permission, affiliation, commercial status, or use of the official application. At the same time, protocol conformance must remain distinct from overall product quality, usability, security assurance, or endorsement.
+
+The strategic principles are:
+
+- **Public and accessible standards:** Protocol requirements, relevant specifications, and conformance criteria should be openly published and understandable enough to support independent implementation and review.
+- **Independent conformance testing:** Developers and organizations should be able to build and run conformance tests without obtaining permission from the founding organization or relying on its private infrastructure.
+- **Objective, reproducible criteria:** Conformance decisions should be grounded in documented requirements and repeatable tests or other verifiable evidence. Ambiguities and limitations in the criteria should be disclosed.
+- **No institutional certification monopoly:** The founding organization, official application, or any single certification body must not hold exclusive authority to determine whether an implementation conforms to the protocol.
+- **Conformance is not endorsement:** Passing protocol conformance tests does not imply that Tessera endorses an implementation, guarantees its security, approves its operator, or considers its user experience or overall quality satisfactory.
+- **Separate quality dimensions:** Protocol conformance, implementation quality, security posture, operational reliability, accessibility, and user experience should be assessed as distinct dimensions rather than collapsed into one status.
+- **Transparent test evolution:** Material changes to conformance requirements and test suites should be documented, versioned, and accompanied by reasons and transition guidance. Historical results should remain interpretable in the context of the criteria used at the time.
+- **Multiple independent implementations:** The ecosystem should enable different implementations and test tools to validate the same published requirements, reducing dependence on one codebase or test authority.
+- **Fair treatment of extensions and differences:** Optional extensions, experimental features, and implementation-specific behavior should be distinguished from mandatory protocol requirements so that innovation does not create misleading claims of core conformance.
+- **No artificial access barriers:** Conformance processes should not require unnecessary fees, proprietary tools, exclusive partnerships, or use of official services. Any genuinely necessary specialized testing requirements should be proportionate and transparent.
+- **Honest scope of claims:** Conformance evidence should state which protocol version, requirements, test coverage, and known limitations it addresses. Passing a finite test suite must not be represented as proof that an implementation is flawless or secure against every threat.
+- **Compatibility with independent evolution:** Conformance criteria should support protocol evolution and independent implementations without giving one institution unilateral power to block compatible alternatives.
+
+These principles establish quality standards and conformance independence as strategic requirements. They do not select a certification organization, test framework, mandatory test suite, compliance label, accreditation process, or enforcement mechanism. Those details remain open for later protocol and ecosystem design.
