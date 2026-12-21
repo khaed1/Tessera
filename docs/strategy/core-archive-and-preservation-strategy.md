@@ -329,3 +329,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - The appeal reviewer does not have to be different from the reviewer who issued the original rejection. The same person may review the appeal; independent reassignment is not required by this policy.
 
 - Contributors may see the identity of the reviewer who issued the appeal decision, alongside the appeal status and concise decision explanation. This does not grant access to the reviewer's internal notes or deliberations.
+
+- Contributors may submit feedback on their appeal-review experience, including the clarity of the explanation, perceived fairness, and adherence to the stated process. This feedback is separate from the appeal decision and cannot change, reopen, or otherwise influence the outcome of that appeal.
