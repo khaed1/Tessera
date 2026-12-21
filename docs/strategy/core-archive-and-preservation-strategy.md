@@ -1919,3 +1919,26 @@ The strategic principles are:
 - **Measure practical barriers:** Where participation data can be gathered without undermining privacy, assess whether tools, costs, requirements, or infrastructure assumptions systematically exclude particular kinds of participants, and improve them where feasible.
 
 These principles establish access equity and participation fairness as strategic requirements. They do not define a subsidy program, grant allocation, fee schedule, universal hardware baseline, reward mechanism, or governance representation model. Such mechanisms remain open for later design and must not undermine decentralization, privacy, security, sustainability, or the integrity of the archive.
+
+
+## Founder and Founding Organization Independence
+
+Tessera should be capable of continuing its essential protocol, archive, and ecosystem functions without depending on the continued availability, authority, memory, relationships, credentials, or operational involvement of its founders or founding organization. Founders may remain important contributors and stewards, but their knowledge and participation must not become irreplaceable dependencies or confer permanent exclusive control.
+
+The strategic principles are:
+
+- **No irreplaceable individual dependency:** Essential operations, maintenance, security response, and stewardship should not depend on one person's continued availability or undocumented knowledge.
+- **Transferable operational knowledge:** Critical procedures, architecture decisions, system dependencies, recovery processes, and maintenance practices should be documented and maintained in forms that qualified independent parties can use.
+- **Distributed maintenance capability:** Encourage multiple independent contributors and organizations to understand, maintain, test, and improve essential components, reducing dependence on a single team.
+- **Transferable responsibilities:** Critical responsibilities should have documented succession and handover paths. Transitions should not require the personal approval of a founder or an exclusive institutional authority where the protocol can operate independently.
+- **No permanent founder privileges:** Founders should not retain implicit or perpetual protocol-level authority, privileged access, veto power, or exclusive control merely because of their historical role.
+- **Separation of personal and institutional assets:** Essential code, specifications, records, credentials, infrastructure, and other operational resources should not be tied irreversibly to personal accounts or private relationships. Their stewardship and transfer conditions should be documented.
+- **Credential and access continuity:** Critical operational access should be managed so that loss, unavailability, or departure of an individual does not make essential resources unrecoverable. Access arrangements must remain secure, auditable, and appropriately limited.
+- **Independent institutional capacity:** The ecosystem should be able to support new organizations, maintainers, and service providers without requiring them to become subsidiaries or agents of the founding organization.
+- **Preserve historical contributions without entrenching authority:** Founders' and early contributors' work, attribution, and historical decisions should be preserved accurately, but historical recognition must not become a source of permanent governance privilege.
+- **Open and reproducible development:** Specifications, source code where applicable, build and test procedures, and relevant technical decisions should be sufficiently accessible for independent review and continuation, subject to legitimate security and rights constraints.
+- **Resilience to founder or organization failure:** Plans should account for departure, incapacity, dissolution, insolvency, loss of funding, internal disputes, or compromise affecting founders or the founding organization.
+- **No single point of human failure:** Succession and continuity arrangements should consider collusion, correlated dependencies, and concentration of knowledge or authority, not merely appoint one replacement for one founder.
+- **Transparent transition:** Material changes in stewardship, responsibility, or control over shared resources should be documented and communicated, without implying that a transition grants ownership over the decentralized protocol or independently maintained records.
+
+These principles establish founder and founding-organization independence as strategic requirements. They do not define a specific succession body, legal transfer structure, key-custody scheme, maintainer election process, or organizational form. Those details remain open for later design and must be consistent with protocol independence, security, accountability, and the ability of independent parties to continue the network.
