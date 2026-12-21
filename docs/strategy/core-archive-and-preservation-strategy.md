@@ -889,3 +889,26 @@ Guiding principles:
 - **Preserve domain separation:** Governance safeguards should reinforce the established separation between protocol governance, institutional management, independent operations, technical development, and Core Archive admission. Governance must not acquire a general power to delete preserved content or control independent participants' resources.
 
 Capture resistance is a core requirement for the future governance architecture, not a commitment to a particular voting or economic mechanism. Specific safeguards—including voting limits, influence weighting, delegation constraints, time locks, concentration monitoring, and methods for assessing common control or coordinated behavior—remain open for comparative design once the governance model and any native-asset role are better defined.
+
+
+## Governance Capture Resistance
+
+Tessera's governance should treat resistance to capture as a foundational design requirement. Decentralization must be assessed not merely by the number of visible participants, nodes, or accounts, but by whether independent parties can prevent any single actor or coordinated group from acquiring disproportionate and effectively unilateral control.
+
+The governance design should account for multiple, potentially overlapping sources of capture:
+
+- **Financial capture:** concentration of tokens, funding, or other economic resources that could translate into disproportionate influence.
+- **Operational capture:** concentration of nodes, storage, distribution, compute, or other critical infrastructure under common control.
+- **Institutional capture:** the founding organization, a successor, or an external institution becoming the de facto center of decision-making.
+- **Coalition capture:** apparently independent participants coordinating or acting under common influence to dominate governance or network functions.
+- **Technical capture:** excessive control over protocol specifications, core implementations, release processes, or essential technical knowledge by a small team or organization.
+
+Guiding principles:
+
+- **Separation of influence:** Financial resources, infrastructure operation, technical contribution, and governance participation are distinct forms of influence. None should automatically confer unrestricted authority in the others.
+- **Effective independence over nominal plurality:** Multiple wallets, nodes, organizations, or contributors must not automatically be treated as independent actors when common ownership, coordination, or control may exist.
+- **Conflict-of-interest transparency:** Material interests, affiliations, and relationships that could affect significant governance decisions should be disclosed to the extent reasonably possible, with uncertainty and limits made explicit.
+- **Protection against unilateral control:** No single actor or coordinated group should be able to unilaterally alter foundational protocol principles, take control of essential network functions, or convert temporary influence into unrestricted authority.
+- **Preserve domain separation:** Governance safeguards should reinforce the established separation between protocol governance, institutional management, independent operations, technical development, and Core Archive admission. Governance must not acquire a general power to delete preserved content or control independent participants' resources.
+
+Capture resistance is a core requirement for the future governance architecture, not a commitment to a particular voting or economic mechanism. Specific safeguards—including voting limits, influence weighting, delegation constraints, time locks, concentration monitoring, and methods for assessing common control or coordinated behavior—remain open for comparative design once the governance model and any native-asset role are better defined.
