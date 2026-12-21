@@ -263,6 +263,9 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Public contributor reputation profiles (accepted direction):** contributor reputation should be visible publicly on contributor profiles, rather than being an internal-only signal for Tessera reviewers. Public presentation should explain what the reputation reflects and its limitations, and should avoid implying that reputation guarantees the accuracy of any individual submission or gives the contributor authority over canonical records. The design should account for privacy and consent, pseudonymous participation where appropriate, contextual contribution history, good-faith corrections, and safeguards against manipulation or popularity bias. The exact metrics, display format, identity controls, and appeal/correction process remain open questions.
 
+
+**Pseudonymous external contribution (accepted direction):** contributors should be allowed to participate and build a public contribution history under a pseudonym, without being required to disclose their real-world identity publicly. Public attribution and reputation should attach to the chosen pseudonymous profile where applicable. Tessera should minimize collection of real-world identity information and should not imply that a pseudonym has been independently identity-verified unless that verification has actually occurred. The exact account requirements, abuse-prevention controls, privacy protections, and circumstances (if any) in which additional identity checks may be required remain open questions.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
