@@ -1700,3 +1700,23 @@ The strategic principles are:
 - **Consistency with rights and safety principles:** Application neutrality does not override intellectual-property rights, licensing conditions, privacy, security, or applicable law, and does not convert preservation or interoperability into permission for every possible use.
 
 This establishes application and legitimate use-case neutrality as a strategic principle. It does not prescribe a universal acceptable-use policy, a centralized downstream-use enforcement system, or a specific application governance mechanism. The scope of responsibilities, safeguards, and any obligations applicable to Tessera-operated services remain subject to their actual functions, control, and relevant legal requirements.
+
+## Ecosystem Sustainability and Community Independence
+
+Tessera's long-term resilience depends not only on decentralized protocol architecture, but also on a diverse, capable, and independently sustainable ecosystem. The project should avoid practical dependence on a small number of developers, operators, institutions, funders, infrastructure providers, or communities.
+
+The strategic principles are:
+
+- **Diverse participation:** Encourage meaningful participation by independent developers, researchers, operators, organizations, educators, and communities across different regions and institutional contexts.
+- **Avoid critical single-party dependencies:** Identify and reduce dependencies on any one individual, team, company, funder, infrastructure provider, or service where failure or withdrawal could materially impair essential ecosystem functions.
+- **Independent implementations and services:** Encourage multiple compatible implementations, tools, providers, and operational services so that users and contributors have credible alternatives.
+- **Distributed knowledge and succession:** Important technical and operational knowledge should be documented, transferable, and shared sufficiently to avoid dependence on undocumented expertise or the continued availability of particular individuals.
+- **Sustainable contribution:** Support contribution models that can endure over time, recognizing technical work, infrastructure operation, research, documentation, education, and community support—not only financial contributions.
+- **Diverse and independent funding:** Encourage a range of funding sources and in-kind support while preventing any funder or sponsor from gaining disproportionate control over protocol direction, archive decisions, or governance.
+- **Healthy contributor pathways:** Make it practical for new contributors to learn, participate, review work, and assume responsibilities over time, without creating unnecessary institutional gatekeeping.
+- **Operational continuity:** Encourage documentation, succession planning, replaceable service arrangements, and recovery capabilities for important ecosystem functions, consistent with the decentralized nature of the network.
+- **Measure real diversity:** Do not treat the number of nominal participants, nodes, organizations, or funding sources as sufficient evidence of independence where ownership, control, infrastructure, or decision-making remain concentrated.
+- **Respect autonomy:** Independent participants and organizations should retain the ability to pursue their own priorities and provide compatible alternatives without being required to subordinate themselves to the founding institution.
+- **No forced uniformity:** Ecosystem diversity does not require every participant to use the same implementation, funding model, organizational structure, or operational approach, provided compatibility and applicable obligations are respected.
+
+These principles establish ecosystem diversity, sustainability, and community independence as long-term strategic goals. They do not prescribe a specific foundation structure, membership model, contributor compensation system, funding allocation, succession mechanism, or numerical diversity target. Such details remain open and should be developed in proportion to the ecosystem's actual scale and needs.
