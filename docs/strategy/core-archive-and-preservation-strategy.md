@@ -357,3 +357,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Tessera's team should be able to export appeal-review feedback reports for analysis outside the platform, with CSV and Excel as supported target formats. Exports must preserve the separate rating dimensions, relevant time-period and aggregate context, and anonymity safeguards; they must not expose contributor identities or enable re-identification through overly granular data. Exact export fields, aggregation thresholds, and format details remain open.
 
 - Exported appeal-review feedback reports should contain data and tables only. Chart and graph generation is not required as part of the export capability; visual analysis may be handled separately outside Tessera.
+
+- Appeal-review feedback report exports are initiated manually by authorized Tessera team members when needed. Automatic scheduled exports (such as weekly or monthly exports) are not required.
