@@ -1628,3 +1628,20 @@ Guiding principles:
 - **Evidence-led complexity:** Add complexity only when demonstrated requirements justify it. Scalability mechanisms, abstractions, and extension points should solve real or reasonably anticipated problems rather than impose speculative burdens on early implementations.
 
 This establishes long-term evolvability, modular extensibility, and scalable independent operation as strategic principles. It does not prescribe a specific protocol architecture, sharding or federation design, versioning scheme, migration mechanism, storage topology, performance target, or implementation technology. Those details remain open for later technical design and should be validated against real workloads and compatibility requirements.
+
+## Scientific Independence and Reproducible Evaluation
+
+Tessera should support scientific independence, methodological transparency, and reproducible evaluation of AI models and related systems. Evaluation evidence should be open to independent scrutiny and replication wherever technically, legally, and practically feasible.
+
+The strategic principles are:
+
+- **Independent evaluation:** Researchers, institutions, developers, and other qualified parties should be able to conduct and publish evaluations independently, without requiring Tessera's approval or endorsement.
+- **Methodological transparency:** Evaluation records should preserve the methodology, model and version identity, relevant files or configuration, test conditions, datasets or references where shareable, tools, and known limitations needed to interpret and reproduce the results.
+- **Reproducibility where feasible:** Tessera should encourage sufficient documentation and artifact preservation to enable independent repetition of evaluations, while acknowledging that exact reproduction may be limited by unavailable data, hardware, nondeterminism, changing dependencies, legal restrictions, or other practical constraints.
+- **Plurality of findings:** Independent evaluations may produce different, conflicting, or evolving results. Tessera should preserve their context and provenance rather than suppressing disagreement or forcing premature consensus.
+- **Evidence over institutional authority:** The credibility of an evaluation should depend on its evidence, methods, transparency, and independent scrutiny—not solely on the identity, reputation, funding, or institutional affiliation of its author.
+- **No exclusive scientific authority:** Tessera is not a final scientific certification authority. Recording, hosting, indexing, or referencing an evaluation does not make Tessera its author, validator, or guarantor of correctness.
+- **Contextual interpretation:** Results should not be detached from the model version, evaluation setup, methodology, limitations, and date or conditions under which they were produced. They should not be collapsed into a single universal score that conceals meaningful differences.
+- **Funding and conflict independence:** Financial support, sponsorship, institutional relationships, or commercial interests should not grant a party control over evaluation outcomes or the suppression of unfavorable findings. Relevant conflicts should be disclosed where appropriate and lawful.
+
+These principles establish scientific independence and reproducibility as strategic commitments. They do not select a particular benchmark, evaluation framework, scientific review process, certification scheme, scoring methodology, or technical implementation. Such details remain open for later design and should be chosen with attention to domain-specific validity, fairness, limitations, and practical reproducibility.
