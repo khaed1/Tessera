@@ -76,6 +76,17 @@ When a secondary source raises a relevant signal, Tessera should seek confirmati
 
 The user has accepted including both news/analysis sources and technical newsletters/discovery communities. Specific publications, communities, source rankings, and monitoring methods have not yet been selected.
 
+### 8. Model-level and publisher-level monitoring
+
+Tessera's monitoring scope should cover both individual models and the entities or people that publish and maintain them. These are complementary monitoring targets:
+
+- **Model-level monitoring:** track individual models and their known identifiers, versions, releases, files or manifests, availability, licensing information, and other relevant changes or disappearance signals.
+- **Publisher-level monitoring:** track relevant AI labs, companies, universities, research groups, independent developers, and other publishers or maintainers. This can surface new model announcements, releases, project changes, publisher statements, and early signals before a model is widely indexed by hosting platforms.
+
+Publisher-level signals should be linked to the relevant model or project when evidence supports that relationship. A publisher announcement or change should not automatically be treated as proof that every model associated with that publisher has changed status.
+
+The user has accepted monitoring both models and publishers. The exact publisher identity model, source-to-publisher relationship rules, and monitoring methods remain open questions.
+
 ## Proposed operating framework
 
 ### Candidate assessment pipeline
@@ -123,6 +134,8 @@ Tessera should not assume that every removal is censorship, nor should it promis
 - Which specific sources should be included in the initial curated monitoring set?
 - How should broad discovery identify relevant models and emerging sources outside that set?
 - Which specific AI news publications, technical newsletters, and discovery communities should be monitored?
+- How should Tessera identify, disambiguate, and maintain records for publishers and maintainers?
+- How should publisher-to-model relationships be established and verified over time?
 - What signals should indicate that a model is at risk of disappearing or becoming less available?
 - How should disappearance risk and urgency be assessed?
 - What review cadence and escalation process should apply to high-risk candidates?
