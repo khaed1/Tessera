@@ -1475,3 +1475,21 @@ Guiding principles:
 - **Independent operation and recovery:** Participants should be able to operate compatible access, retrieval, and verification mechanisms without permission from or continuous coordination with the founding organization.
 
 This establishes resilience, multiple independent paths, and graceful degradation as foundational design requirements. It does not select a specific replication protocol, availability threshold, redundancy factor, routing mechanism, recovery-time objective, storage provider, or network topology. Those details remain open for later technical and operational design and must remain consistent with decentralization, verifiable preservation, privacy, and institutional independence.
+
+
+## Data Portability and User Autonomy
+
+Tessera should support meaningful data portability and user autonomy wherever technically, operationally, and legally feasible. Participants should not become dependent on the official application, Model Hub, founding organization, or a single service provider merely to access, verify, or continue using data and contributions that they are entitled to control.
+
+Guiding principles:
+
+- **Open and documented formats:** User-controlled data, relevant metadata, contribution records, and exportable configuration should use documented formats that can be interpreted by independent tools wherever practical. Proprietary formats should not be introduced where an open, suitable alternative exists without a clear justification.
+- **Independent verification:** Exports should include the information and integrity references needed to verify their contents independently, without requiring a Tessera-controlled server or application.
+- **Migration between implementations:** Participants should be able to move their workflows and supported data to compatible independent implementations without unnecessary lock-in. The protocol and data formats should not make the official application a mandatory intermediary.
+- **Access to contribution history:** Participants should be able to obtain records of their own contributions and relevant evidence associated with them, subject to privacy, security, and the rights of other participants.
+- **User control over private material:** Private keys, credentials, and other sensitive user-controlled material should not be exported or transferred implicitly. Any supported export or migration of such material must be explicit, appropriately protected, and designed to avoid weakening its security.
+- **Respect for shared and third-party data:** Portability does not grant a participant the right to alter, remove, or claim exclusive control over shared protocol records, independently preserved copies, or data and rights belonging to others. Exports should preserve the distinction between a participant's own data and shared network history.
+- **No dependence on the official service:** Essential export, verification, and migration capabilities should remain usable if the official application or organization becomes unavailable, to the extent supported by the published protocol and formats.
+- **Honest limits:** Portability may be constrained by technical dependencies, external service terms, intellectual-property rights, privacy obligations, or data that cannot safely or lawfully be transferred. Such limitations should be documented rather than hidden behind a general promise of complete portability.
+
+This establishes portability, open formats, independent verification, and freedom from application lock-in as design principles, subject to practical and legal feasibility. It does not require every category of data to be exportable, authorize the transfer of third-party or shared data, or mandate a particular export format, migration tool, key-transfer method, or compatibility guarantee. Those details remain open for later design.
