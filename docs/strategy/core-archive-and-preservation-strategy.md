@@ -819,3 +819,19 @@ Guiding principles:
 
 The specification license, formal schema or interface-definition technologies, conformance tooling, and any optional recognition or certification process remain open for later design. No certification process should become a mechanism for granting the official implementation exclusive protocol status.
 
+## Network Resilience and Fault Tolerance
+
+Tessera should be designed to continue operating across partial failures, independent of the continued availability of any single organization, server, node, operator, or optional service. Network resilience is distinct from preservation durability: preservation durability concerns the continued integrity and availability of archived model files, while network resilience concerns the ability of the wider system and its independent functions to continue operating during failures.
+
+Guiding principles:
+
+- **No single point of failure:** Failure or unavailability of one server, node, organization-operated service, or infrastructure provider must not bring down the entire network.
+- **Independent operation:** Nodes and other participants should be able to continue functions that do not depend on unavailable components, without requiring permission or intervention from the Tessera organization.
+- **Tolerance of intermittent connectivity:** The design should account for temporary disconnections, latency, asynchronous upgrades, and participants returning after extended periods offline.
+- **Recovery without historical loss:** Returning participants should be able to recover state and synchronize missed information without silently erasing records or rewriting network history.
+- **Failure isolation:** Independent functions should be separated so that an outage in one capability does not unnecessarily disable others. For example, disruption of a discovery service should not inherently prevent retrieval from a known independent source.
+- **Different failure classes:** Design and response should distinguish ordinary technical faults, operator withdrawal, network partitions, malicious behavior, and broad infrastructure outages; these conditions may require different handling.
+- **Organization-independent recovery:** Participants should be able to restore operation using published protocols, specifications, and independent resources even if Tessera-operated services or the organization itself become unavailable.
+
+These principles do not imply that every function must remain fully available under every condition. Partial degradation may occur, but the architecture should prevent an isolated failure from unnecessarily becoming a network-wide outage. Consensus, failure detection, synchronization, recovery procedures, and quantitative resilience targets remain open for later technical design.
+
