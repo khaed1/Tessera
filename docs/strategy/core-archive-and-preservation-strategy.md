@@ -397,3 +397,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Audit-log exports, including correction requests and their review decisions, are initiated manually by authorized administrators when needed. Automatic scheduled or recurring exports are not required.
 
 - Every export of the audit log, including audit-log correction requests and their approval or rejection decisions, must itself be recorded in the same audit log. Each export event must identify the administrator who performed it and the time it occurred. The exact event schema and any additional recorded export details remain open.
+
+- The audit log must also record failed or denied attempts to export the audit log, including attempts by administrators or other users who lack the required export permission. The exact event fields and handling of unauthenticated attempts remain open.
