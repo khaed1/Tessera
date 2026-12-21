@@ -463,3 +463,8 @@ The default policy is to retain Audit Log records without a predefined expiratio
 ### Audit Log tamper resistance
 
 Tessera should protect Audit Log records against unauthorized or silent alteration, deletion, or rewriting, including by users with administrative privileges. This protection should use multiple layers and include mechanisms for detecting and verifying the integrity of the audit history. The existing read-only policy for administrators remains in force: corrections are recorded as new, auditable events rather than changing original events. The specific integrity mechanisms, trust boundaries, key management, verification frequency, and response to detected tampering remain open for architectural design.
+
+
+### Logical separation of the Audit Log
+
+The Audit Log should be logically independent from Tessera's primary operational database. Its storage and protection boundaries should be designed so that compromise, corruption, or loss of the main application database does not automatically grant control over or destroy the audit history. The exact storage architecture, infrastructure separation, replication, access boundaries, and recovery procedures remain open for architectural design.
