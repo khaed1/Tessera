@@ -339,3 +339,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Tessera does not provide a response or reply mechanism for the contributor's appeal-review experience feedback. The feedback remains a one-time internal submission and is not turned into a dialogue with the contributor.
 
 - Appeal-review experience feedback is anonymous within Tessera: the team may review and use the feedback, but the feedback record is not linked to or displayed with the contributor's identity.
+
+- Appeal-review experience feedback uses separate evaluations for multiple dimensions rather than a single overall score. Initial dimensions include clarity of the decision explanation, perceived fairness of the review, and adherence to the stated review process. The exact rating scale and any additional dimensions remain open.
