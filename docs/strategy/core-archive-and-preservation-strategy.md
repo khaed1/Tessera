@@ -345,3 +345,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Appeal-review experience feedback is limited to the structured, separate dimension ratings. Contributors cannot add free-text comments alongside these ratings.
 
 - Each appeal-review feedback dimension uses a five-star rating scale (1 to 5 stars), providing a simple numeric rating for each dimension. The exact meaning/description of each star level remains open.
+
+- For each appeal-review feedback dimension, contributors may choose an explicit “Unable to assess” / “Not enough information” option instead of assigning a star rating when they lack sufficient information to evaluate that dimension. This option is distinct from a low rating and must not be interpreted as dissatisfaction.
