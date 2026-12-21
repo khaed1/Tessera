@@ -2049,3 +2049,26 @@ The strategic principles are:
 - **State practical limits honestly:** Some hardware, formats, dependencies, or proprietary components may be impossible to replace fully. Tessera should describe these constraints rather than promise complete toolchain independence.
 
 These principles establish knowledge and toolchain independence as strategic requirements. They do not select specific programming languages, libraries, operating systems, package managers, build systems, model runtimes, license families, or mandatory open-source replacements. Those choices remain open for later technical evaluation and must be based on actual preservation needs, security, compatibility, and long-term maintainability.
+
+
+## Identity and Authentication Independence
+
+Tessera's essential protocol functions and ordinary participation should not depend on an account, identity provider, authentication service, or credential system controlled by one company, institution, government, or platform. The protocol should remain neutral among compatible identity and authentication approaches, while minimizing unnecessary identity collection and preserving the ability to participate without disclosing a real-world identity by default. Identity, authentication, authorization, and model/archive identity are distinct concepts and must not be conflated.
+
+The strategic principles are:
+
+- **No mandatory centralized identity provider:** Essential protocol access and participation should not require an account with, or approval from, one designated identity provider or platform.
+- **Default privacy and anonymity:** Participation should not require public disclosure of a real-world identity. Pseudonymous participation may be supported where useful, but a persistent pseudonym should not be mandatory or silently linked across contexts.
+- **Separate identity from authentication:** Authentication establishes control of a credential or means of access; it does not by itself establish a person's legal identity, trustworthiness, authority, or entitlement to a particular role.
+- **Separate authentication from authorization:** Successfully authenticating must not automatically grant broad permissions. Authorization should be limited to the relevant action, scope, and duration, and based on independently verifiable requirements where appropriate.
+- **Separate participant identity from model identity:** Participant accounts or credentials must not become the authority for assigning, changing, or validating model and version identities, archive records, or integrity references.
+- **Multiple compatible approaches:** Where identity or authentication is needed for a particular service or role, support interoperable alternatives rather than requiring one proprietary account system, credential format, or authentication vendor.
+- **Proportionate assurance:** Specialized or sensitive operations may require stronger evidence or controls than ordinary participation. Requirements should be tied to the risk and scope of the operation, not imposed as universal identity disclosure.
+- **Privacy-preserving authorization:** Prefer approaches that reveal only the information necessary to establish a permitted action or qualification, where technically and operationally feasible.
+- **Credential portability and recovery:** Avoid unnecessary lock-in to a single provider or device. Where credentials or authorization material are portable or recoverable, document the security implications and ensure that recovery does not create an easy path to impersonation or unauthorized control.
+- **No identity-based privileged influence:** A verified real-world identity, institutional affiliation, reputation, account age, or credential provider must not automatically confer governance power, archive authority, or privileged control.
+- **Independent verification:** Claims about identity, credentials, and permissions should be verifiable without treating one provider's assertion as universally authoritative. The evidence and limitations of any verification method should remain explicit.
+- **Abuse resistance without universal identification:** Sybil resistance, spam prevention, and protection of sensitive operations should be addressed through proportionate controls rather than assuming that collecting legal identities from all participants is necessary or acceptable.
+- **Honest limits and legal scope:** Anonymity and decentralized authentication cannot guarantee protection against every form of correlation, coercion, compromise, or legal obligation. Applicable requirements may differ by operator, service, activity, and jurisdiction and should not silently become universal protocol identity rules.
+
+These principles establish identity and authentication independence as strategic requirements. They do not select a decentralized identity standard, credential format, key-management system, authentication protocol, identity registry, proof mechanism, recovery scheme, or universal Sybil-resistance design. Those details remain open for later security and privacy analysis.
