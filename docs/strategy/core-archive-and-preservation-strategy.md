@@ -313,3 +313,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Contributors may submit an appeal at any time after a rejection; there is no time limit for submitting an initial or subsequent appeal. Each request remains subject to Tessera's review process and is recorded in the appeal history.
 
 - Contributors may edit an appeal after submitting it. Tessera retains the previous versions with their timestamps and contributor attribution, so changes are traceable rather than silently overwriting the original. Material edits may require renewed review; detailed rules for when this happens remain open.
+
+- Contributors cannot delete or withdraw an appeal after submitting it. The appeal and its version history remain part of the review record; any exceptional handling is governed by Tessera's applicable policy.
