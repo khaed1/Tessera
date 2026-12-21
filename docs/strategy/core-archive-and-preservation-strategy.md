@@ -975,3 +975,14 @@ Guiding principles:
 - **Transparency is not surveillance:** Public accountability should focus on the exercise of authority, decisions, and use of shared or institutional resources—not on collecting or publishing comprehensive personal activity records.
 
 The governing distinction is **transparency of power, decisions, and resources—not unrestricted exposure of people**. The specific reporting formats, publication schedules, disclosure thresholds, confidentiality exceptions, and independent review mechanisms remain open for later design.
+
+
+## Conflict-of-Interest Recusal
+
+Tessera should require automatic recusal when a person has a confirmed material conflict of interest concerning a specific decision. A person subject to such a conflict must not participate in making, reviewing, voting on, or directly influencing the affected decision.
+
+This restriction is decision-specific. It does not automatically disqualify the person from unrelated governance activities or other responsibilities where the conflict does not materially affect impartiality.
+
+The conflict and the resulting recusal should be documented transparently, while limiting disclosure of personal or commercially sensitive details that are not necessary to explain the decision or demonstrate that the safeguard was applied.
+
+The criteria and process for determining when a conflict is material, how it is established, who assesses disputed cases, and how challenges or appeals are handled remain open for later governance design.
