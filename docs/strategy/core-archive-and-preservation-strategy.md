@@ -2006,3 +2006,24 @@ The strategic principles are:
 - **Honest financial limits:** Diversification reduces concentration risk but does not guarantee adequate funding. Tessera should communicate funding gaps, obligations, and continuity risks without presenting long-term preservation as financially guaranteed.
 
 These principles establish independence from centralized financial dependency as a strategic requirement. They do not select a legal fundraising structure, reserve amount, funding allocation formula, donor-benefit policy, token model, or specific revenue mix. Those decisions remain open for later analysis based on actual costs, scale, legal obligations, and operational experience.
+
+
+## Model Completeness and Reproducibility
+
+Tessera should preserve and document not only model weight files, but also the technical context and associated artifacts needed to understand, inspect, reproduce, and reuse a model over time, where those materials are available and may lawfully and safely be preserved or distributed. A model's practical identity and reproducibility may depend on more than its weights alone. The archive should therefore represent the completeness of the preserved model package accurately and make missing, external, unavailable, or restricted components visible.
+
+The strategic principles are:
+
+- **Preserve relevant model context:** Where available and eligible, consider preserving configurations, tokenizers, vocabulary files, model cards, architecture descriptions, inference and execution code, adapters, quantization artifacts, conversion tools, evaluation materials, and other components materially relevant to understanding or using a model.
+- **Record dependencies and compatibility:** Document known software, runtime, library, hardware, format, and version dependencies that materially affect loading, inference, conversion, or evaluation. Preserve relevant version references and compatibility information where feasible.
+- **Represent completeness honestly:** Distinguish artifacts actually preserved by Tessera from materials merely described, referenced externally, known to exist, unavailable, or restricted. Never imply that a model is fully reproducible merely because its weight files are preserved.
+- **Preserve relationships between artifacts:** Record which configurations, tokenizers, adapters, datasets, code, and evaluation results are associated with which model identity and version, including evidence and uncertainty about those relationships.
+- **Retain original artifacts and document transformations:** Where feasible, preserve original artifacts alongside derived, converted, optimized, or quantized forms. Record transformation methods, tools, versions, parameters, and known limitations so that derived artifacts are not confused with publisher originals.
+- **Separate reproducibility dimensions:** Distinguish the ability to verify file integrity, reconstruct the model package, load or execute the model, reproduce an evaluation, and reproduce training. These are different capabilities and must not be implied by one another.
+- **Preserve evaluation context:** Where evaluation data and methods may be retained, document relevant datasets, prompts, harnesses, software versions, parameters, hardware conditions, and limitations needed to interpret or repeat results, subject to rights, privacy, and safety constraints.
+- **Respect rights and restrictions at artifact level:** The availability or license of one component must not be assumed to apply to associated code, datasets, adapters, tokenizer assets, or other materials. Record known rights and restrictions with appropriate granularity and provenance.
+- **Make external dependencies visible:** When components cannot be preserved, retain durable references and available metadata, clearly identifying external dependencies and the risk that they may disappear or change.
+- **Avoid false promises of exact reproducibility:** Some results may depend on nondeterministic computation, unavailable hardware, proprietary dependencies, inaccessible training data, or undocumented publisher processes. Tessera should describe achievable reproducibility levels and limitations accurately.
+- **Keep preservation scope practical and sustainable:** Completeness should be pursued according to significance, feasibility, storage and maintenance costs, rights, security, and long-term value. It must not become a requirement that every candidate include every possible artifact before any preservation or historical documentation can occur.
+
+These principles establish model completeness and reproducibility as strategic requirements. They do not define a mandatory artifact checklist, package format, dependency-manifest standard, reproducibility certification, execution environment, or completeness score. Those details remain open for later technical and operational design.
