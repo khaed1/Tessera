@@ -1531,3 +1531,22 @@ Guiding principles:
 - **Transparent trade-offs:** Material trade-offs between environmental impact, cost, availability, durability, and security should be documented and evaluated against the established mission priorities.
 
 This establishes resource efficiency and environmental sustainability as design and operational principles, subordinate to the essential requirements of preservation, decentralization, integrity, security, and resilience. It does not prescribe a particular energy target, carbon accounting method, hardware standard, replication factor, or storage architecture. Those details remain open for later evidence-based technical and operational design.
+
+
+## User Choice, Provider Neutrality, and Freedom from Lock-In
+
+Tessera should preserve meaningful freedom of choice for users, node operators, developers, and other participants. No participant should be compelled to use a particular interface, commercial provider, hosting environment, or optional service merely to access the protocol's essential capabilities. This principle extends the existing commitments to open interoperability, independent implementations, data portability, and institutional independence.
+
+Guiding principles:
+
+- **Choice of interface and implementation:** Participants should be free to use the official application or compatible independent interfaces and implementations that meet published protocol requirements. The official application must not receive protocol-level privileges solely because it is official.
+- **Provider neutrality:** Where multiple compatible providers are available, Tessera should avoid structurally privileging a provider because of its relationship with the founding organization. Provider selection should be based on transparent, relevant criteria such as compatibility, reliability, security, cost, and user preference.
+- **Optional commercial services:** Commercial storage, compute, hosting, support, and other value-added services may be offered, but they should remain optional and should not become hidden prerequisites for essential protocol access or independent participation.
+- **No mandatory subscription for core access:** Access to the protocol's essential public capabilities should not require a paid subscription to Tessera or an affiliated provider. This does not imply that every optional service, resource-intensive operation, or third-party service must be free.
+- **Transparent costs and dependencies:** Participants should be informed of material fees, usage limits, provider dependencies, and relevant lock-in risks before relying on optional services. Costs should not be obscured or introduced as unexpected conditions for continued access to data that participants can otherwise access independently.
+- **Interoperable alternatives:** The architecture should make it practical for participants to change providers or interfaces where technically and legally feasible, without avoidable loss of data, identity, integrity evidence, or contribution history.
+- **No artificial barriers:** Tessera should not introduce technical, contractual, or governance restrictions whose primary purpose is to prevent compatible alternatives, force use of official services, or create unnecessary dependence on a particular commercial relationship.
+- **Security and compatibility remain requirements:** Freedom of choice does not mean that every provider or implementation must be trusted automatically. Participants may apply security, privacy, reliability, and compatibility requirements, and the network may enforce objectively defined protocol conformance rules.
+- **Honest limits:** Some services may have unavoidable costs, geographic restrictions, legal constraints, or technical dependencies. These should be disclosed clearly; provider neutrality does not require identical capabilities or prices from all providers.
+
+This establishes user choice, provider neutrality, optional commercial services, and freedom from artificial lock-in as ecosystem principles. It does not require Tessera to operate every service itself, guarantee that alternatives always exist, or prescribe a pricing model, provider-selection algorithm, or commercial marketplace design. Those details remain open for later product, technical, and economic design.
