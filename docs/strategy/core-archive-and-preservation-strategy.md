@@ -319,3 +319,5 @@ This strategy does not define implementation architecture, tokenomics, fixed cat
 - Contributors cannot append new evidence to an already-submitted appeal. New evidence or additional grounds must be submitted through a separate new appeal, preserving the distinction and history of each request.
 
 - Contributors may view the current status of an appeal and a concise explanation of the resulting decision, but they do not have access to reviewers' internal notes or deliberations.
+
+- Appeal review is based exclusively on the information and evidence included in the submitted appeal. Contributors cannot exchange follow-up replies with reviewers or provide clarifications within that same appeal during its review. If they need to provide additional information, they must submit a separate new appeal under the existing appeal policy.
