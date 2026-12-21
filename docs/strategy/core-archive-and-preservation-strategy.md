@@ -154,6 +154,17 @@ The initial candidate-triage process should use a simple qualitative classificat
 
 The qualitative categories and their definitions remain to be designed. Tessera may later introduce a more structured or quantitative assessment as monitoring experience, historical data, and evaluation criteria mature. Moving to numerical scoring is a future option, not a commitment or a prerequisite for the initial program.
 
+### Two-axis qualitative triage (accepted direction)
+
+The initial qualitative triage should combine two independent dimensions rather than collapsing the nature of an event and the urgency of the response into one label:
+
+1. **Event/model condition:** describe what was detected, such as a newly discovered model, an active or trending model, a model showing signs of reduced availability or possible disappearance, a model that has disappeared, or a material publisher, provenance, or licensing change.
+2. **Response urgency:** describe how quickly Tessera should investigate or act, using a simple qualitative scale such as routine, monitor, urgent, and critical.
+
+The two dimensions must remain independent. For example, a newly discovered model may require only routine review, while a historically important model showing credible signs of imminent disappearance may require urgent attention. An event category must not automatically determine its urgency; urgency should reflect the evidence, potential impact, and time sensitivity.
+
+The examples above are an initial conceptual direction, not a finalized taxonomy. Exact labels, definitions, evidence thresholds, and escalation actions remain open for discussion. Numerical scoring may be considered later, after operational experience provides a basis for calibration.
+
 ## Open questions
 
 - Which specific sources should be included in the initial curated monitoring set?
