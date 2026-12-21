@@ -453,3 +453,8 @@ For every successful Audit Log export, Tessera retains the generated file's hash
 
 
 - Audit Log exports in CSV and Excel formats should include the retained hash in the exported data for prior successful export events, as part of each event's recorded data. This does not change the decision not to display the hash in the administrator-facing detail view for an individual audit event. Exact column names and export-field presentation remain open.
+
+
+### Audit Log retention policy
+
+The default policy is to retain Audit Log records without a predefined expiration period. This is not an absolute prohibition on removal: narrowly scoped exceptions may be necessary to meet applicable legal, privacy, or other binding requirements. Any such exception must be documented and handled under an explicit, auditable policy rather than through routine age-based deletion. The exact exception criteria, authorization, process, and treatment of affected records remain open.
