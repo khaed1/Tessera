@@ -2466,3 +2466,25 @@ The strategic principles are:
 - **Preserve the distinction between retention and endorsement:** Retaining restricted, disputed, or unverified evidence for historical or audit purposes does not mean Tessera endorses its contents or authorizes its redistribution.
 
 These principles establish evidence disclosure and confidentiality independence as strategic requirements. They do not select a particular zero-knowledge proof system, selective-disclosure credential format, redaction standard, access-control architecture, confidentiality classification scheme, review body, or retention schedule. Those details remain open for later technical, legal, privacy, and governance design.
+
+
+## Metadata and Record Integrity Independence
+
+Tessera's long-term preservation value depends not only on preserving model files, but also on preserving the metadata, relationships, provenance records, licensing information, historical decisions, and other context needed to identify, interpret, discover, and verify those files. These records must be protected against silent alteration, loss, corruption, and loss of context. Their integrity must be independently assessable and must not depend exclusively on one database, service, or institution.
+
+The strategic principles are:
+
+- **Protect records against silent change:** Material metadata and historical records should not be silently overwritten, replaced, or deleted. Changes should be traceable and attributable to their available source, actor, method, and temporal context.
+- **Preserve record history:** Retain relevant prior states and change history so that later reviewers can reconstruct what was recorded, when it changed, and on what basis. A current value must not erase the historical fact that a different value was previously recorded or asserted.
+- **Stable entity references:** Link records to stable identities for the models, versions, publishers, files, components, and other entities they describe. Names, URLs, repository locations, and platform identifiers may change and must not be treated as the sole identity of an entity.
+- **Distinguish correction from subsequent change:** Represent correction of an earlier error separately from a genuine change in the underlying entity or its status. Preserve the earlier record and explain whether a new value corrects, supersedes, disputes, or merely follows the prior value.
+- **Independent integrity verification:** Support verification of metadata and record integrity using published, inspectable methods and independently operated tools. Verification should not require exclusive trust in a Tessera-operated database, API, or institution.
+- **Preserve incompleteness and conflict:** Missing fields, broken references, inconsistent values, disputed assertions, and unavailable evidence should remain visible as limitations. Do not silently fill gaps or resolve conflicts without a documented basis.
+- **Maintain relationships through migration:** Preserve links among models, versions, derivatives, files, components, provenance evidence, licensing records, and historical decisions through export, replication, format conversion, and archival migration. Any relationship that cannot be preserved must be identified rather than silently dropped.
+- **Integrity is not truth:** A valid integrity check establishes that a record matches a particular recorded state or commitment; it does not prove that the metadata was accurate, complete, authorized, or truthful when entered. Record authenticity, integrity, provenance, and factual accuracy must remain distinct.
+- **Portable and interpretable records:** Metadata and historical records should use documented, exportable representations wherever practical, so that independent tools can inspect and preserve them beyond the lifetime of a particular Tessera application or service.
+- **Bounded correction authority:** No single actor should be able to rewrite shared historical records unilaterally. Corrections and amendments should be represented with their evidence, authority or basis, scope, and history, while preserving the original state.
+- **Privacy and rights-aware preservation:** Record integrity mechanisms must respect applicable privacy, security, intellectual-property, and legal constraints. Preservation of a record does not automatically authorize public disclosure or redistribution of its contents.
+- **No false completeness claims:** Tessera should distinguish complete records from partial records, inferred metadata, externally referenced information, and records whose context or verification evidence is missing.
+
+These principles establish metadata and record integrity independence as strategic requirements. They do not select a database, append-only log, Merkle-tree design, metadata schema, serialization format, signature system, correction workflow, or specific storage architecture. Those details remain open for later protocol, archival, privacy, and security design.
