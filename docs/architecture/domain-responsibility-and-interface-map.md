@@ -642,18 +642,15 @@ No specific database, message broker, RPC framework, blockchain pattern, consens
 
 ## 10. Recommended next architecture work
 
-The next step should be a **Threat Model & Failure Analysis** grounded in these domain contracts and the system-context boundaries.
+The threat model, logical data model, and initial domain contracts now exist. The next step is to review the **consistency of domain authority and interaction boundaries**, focusing on:
 
-It should:
-1. identify assets and security/safety/privacy objectives;
-2. define attacker classes, capabilities, incentives, and trust assumptions;
-3. trace attack paths across the ten trust boundaries;
-4. analyze domain-specific abuse, failure, and confused-authority scenarios;
-5. identify preventive, detective, and recovery controls;
-6. record residual risks and unavailable guarantees;
-7. convert material risks into testable requirements and verification cases.
+1. whether every canonical record family has one clear logical owner;
+2. whether consuming domains preserve source references, scope, and freshness instead of copying authority;
+3. whether D-08 policy definition and local enforcement remain distinct, without a mandatory central authorization dependency;
+4. whether rights, disclosure, and non-deletion rules can be applied without contradictory promises;
+5. which domain interactions are genuinely required for the first Hub and CLI release.
 
-After threat analysis, refine the domain contracts into concrete logical data models and workflow state machines. Technology selection should follow those steps, not precede them.
+Do not convert logical domains into separate services by default. Deployment decomposition and technology choices remain open until workflow and operational constraints justify them.
 
 ## 11. Status and limitations
 
