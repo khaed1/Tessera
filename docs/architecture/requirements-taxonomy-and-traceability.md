@@ -315,14 +315,13 @@ This baseline is suitable for the next architecture-design stage when:
 
 ## 12. Known gaps and next refinement
 
-This is an initial requirements set, not a complete verification specification. The next refinement should:
+This remains an initial requirements baseline, not a complete verification specification. The system-context, domain, threat, lifecycle, and initial contract artifacts now exist; the following gaps remain:
 
-1. Review each requirement for atomicity and testability.
-2. Add explicit acceptance criteria and measurable thresholds only where strategy and operational evidence support them.
-3. Add requirement owners and cross-domain interface contracts.
-4. Identify conflicts, duplicates, and requirements whose scope is too broad.
-5. Separate first-release scope from long-term architecture constraints in a delivery-oriented view.
-6. Build a System Context and Trust-Boundary Model, then update the traceability matrix with threats and security controls.
-7. Reconcile this baseline with the actual implementation repositories, contracts, and deployment artifacts when those sources are made available for inspection.
+1. Review every requirement for atomicity, testability, and clear ownership; split only where a real verification boundary requires it.
+2. Define first-product scope separately from long-term network, governance, and execution capabilities.
+3. Resolve material overlaps and boundaries in rights, disclosure, retention, public download, and non-deletion behavior.
+4. Add measurable acceptance thresholds only when operational evidence and strategy justify them.
+5. Reconcile the logical requirements with implementation repositories, deployed contracts, and operational evidence when those sources are available.
+6. Select and document technical decisions only after their constraints, threat implications, and trade-offs are sufficiently clear.
 
 No implementation status is implied by the presence of a requirement in this document.
