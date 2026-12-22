@@ -989,3 +989,258 @@ The comparative observations above use the following primary specifications and 
 - OCI Image Specification describes content descriptors containing media type, digest, and byte size.
 
 These sources establish what the standards describe, not that they are automatically the right choices for Tessera. No implementation, interoperability benchmark, security audit, or production-scale test has been performed as part of this assessment.
+
+
+## 16. Integrity & Trust Decision Pack — Comparative Assessment
+
+**Status:** Comparative architecture assessment and recommended direction. Recommendations are proposed design defaults, not final cryptographic selections or implementation approval. This pack refines OTD-005 and the relevant OTD-006 dependencies.
+
+### 16.1 Decision boundary
+
+Tessera must not compress distinct trust questions into one signature or one trusted/untrusted flag.
+
+| Question | Evidence required | What it does not prove by itself |
+|---|---|---|
+| Are these bytes unchanged relative to a reference? | Recomputed digest over an explicitly defined byte scope, compared with an attributed reference | Who published them, whether they are safe, or whether they are authorized |
+| Did a particular key sign this exact statement? | Valid signature over a precisely defined immutable representation | Real-world identity, authority, truth, rights, or safety |
+| Is the signing key associated with an expected publisher identity? | An independently evaluated key-to-identity binding and its trust policy | That the publisher's claim is true or that the publisher was authorized for every action |
+| Was the key valid and controlled at the relevant time? | Key lifecycle evidence, time context, compromise/revocation/transition history, and applicable policy | Perfect knowledge of when an undisclosed compromise began |
+| Is there evidence that a statement existed by a certain time? | Trusted timestamp or independently verifiable transparency-log inclusion evidence | Truth of the statement or correctness of the log operator's clock without additional trust assumptions |
+| Is the artifact's production history supported? | Provenance attestations, source evidence, and independent verification | That every claim in the attestation is true merely because it is signed |
+
+The verifier must report these results separately. “Signature valid” must never be displayed as a general “model trusted” conclusion.
+
+### 16.2 Integrity evidence: digest and scope
+
+**Recommended direction:**
+- Use cryptographic digests as byte-integrity evidence, not as publisher identity.
+- Every digest assertion must name the algorithm, exact byte scope, value, producer/verifier, time context, and status.
+- Independently recompute digests after acquisition, transfer, repair, migration, and relevant periodic checks.
+- Preserve old digest assertions and record algorithm migration as a new linked verification event.
+- Do not let a majority of copies redefine the expected digest. A mismatch is a finding requiring investigation, not an automatic reference update.
+
+**Algorithm choice remains open.** The comparison should include widely supported standardized hash families with mature independent implementations and explicit long-term migration paths. SHA-2 (including SHA-256/SHA-512) and SHA-3 are candidates for evaluation. A newer or faster digest must not be selected solely on speed or popularity. The evaluation must consider interoperability, platform support, implementation maturity, collision/preimage security assumptions, performance on very large model files, streaming support, and future migration.
+
+A manifest may contain multiple digest assertions for the same exact byte scope. The record must distinguish which algorithm/reference is currently required by policy and which are historical or supplementary. It must not imply that two different digest algorithms produce comparable digest strings.
+
+### 16.3 Signature and attestation format options
+
+| Option | Strengths | Limitations and risks | Assessment |
+|---|---|---|---|
+| Bespoke signature JSON | Can be tailored to a narrow record | Requires custom parsing, canonicalization, algorithm agility, multi-signature, and interoperability rules; easy to create ambiguous signing scope | Reject |
+| JWS | Widely deployed JSON-oriented signature format; defined protected headers and signing input | Does not supply publisher identity policy, key lifecycle, transparency, or provenance semantics; exact payload and detached/unencoded payload profiles need care | Candidate where JSON/Web interoperability is a priority |
+| COSE | Standardized CBOR-oriented signing structures; supports signed data and multiple-signature patterns | Binary-oriented and less human-readable; must choose correct structure/profile and define application semantics and key discovery | Strong candidate for compact/binary exchange |
+| DSSE envelope | Separates payload type and payload from signature envelope; designed to avoid relying on payload canonicalization for the signature input; supports multiple signatures | Does not define a publisher trust root or lifecycle policy; payload semantics and signer identity policy remain external | Strong candidate for attestations and portable evidence |
+| in-toto Statement + predicates | Separates subject, predicate type, and predicate-specific claims; useful for supply-chain/provenance evidence | Built around software supply-chain attestations; Tessera's archive, rights, historical, and preservation records require Tessera-specific predicates or separate contracts | Strong interoperability candidate for provenance evidence, not a replacement for all canonical records |
+| Sigstore Bundle | Packages signature content and verification material, including certificates and transparency evidence | Its normal trust workflow depends on Sigstore's identity/certificate/log infrastructure; not a universal offline or network-neutral trust root | Optional evidence profile/integration, never a mandatory trust dependency |
+
+**Recommended direction:** do not invent a Tessera signature envelope. Evaluate DSSE as the leading general-purpose attestation envelope, with in-toto Statement/predicate structures for claims about artifact production and supply-chain steps. Evaluate COSE as the principal compact/binary alternative and JWS where JSON/web interoperability gives a concrete benefit.
+
+The final envelope decision must verify:
+- exact signed payload and authenticated payload type;
+- multiple signatures and independent signers;
+- detached or embedded payload behavior;
+- key identifiers as hints rather than trust assertions;
+- algorithm identification and downgrade resistance;
+- safe parsing before and after signature verification;
+- extension and unknown-field rules;
+- offline verification and portable evidence bundles;
+- cross-language test vectors and independent implementation support.
+
+A signature must bind to an immutable representation or exact payload bytes under a specified profile. If the payload is structured metadata, the profile must say whether the exact serialized bytes are signed or whether a canonical representation is used. It must not leave this implicit.
+
+### 16.4 Publisher identity and key-to-identity binding
+
+A publisher is not identical to a public key, account, email address, domain name, organization, or legal person. Tessera must model these as distinct entities and preserve the evidence connecting them.
+
+Potential binding approaches:
+
+| Approach | Strengths | Limitations | Tessera assessment |
+|---|---|---|---|
+| Self-asserted public key | Works offline; no central identity provider; simple to publish | Anyone can create a key and claim any publisher name; requires an independent trust-on-first-use or out-of-band verification policy | Accept as a claim, not as verified publisher identity |
+| Domain-controlled proof | Can bind a key or publisher claim to control of a domain through a published challenge/statement | Domain control is not legal identity or necessarily control of a model project; domain can expire or be compromised | Useful one evidence source among several |
+| Platform/account identity (e.g. source-hosting account) | Familiar and practical for users; may provide signed or authenticated release context | Platform-specific; account compromise, transfer, or policy changes; platform is not a universal identity authority | Optional attributable evidence, not sole canonical authority |
+| Certificate-based PKI | Standardized chain validation and explicit certificate validity constraints; supports organization and service identities | Requires trust anchors, issuance policy, revocation/expiry handling, and certificate ecosystem dependencies | Candidate for certain institutional or service publishers |
+| OIDC-backed short-lived identity via Sigstore | Reduces long-lived signing-key management; ties a signing event to an authenticated workload or user identity and certificate | Depends on identity provider, certificate authority, and transparency ecosystem; identity claim may represent a workflow/account rather than a durable publisher entity | Optional profile for CI/workflow and compatible publishers |
+| Threshold/multi-party authorization | Can reduce dependence on one signing key or person; supports role separation | Operationally more complex; signer independence and threshold policy must be justified; does not automatically solve identity attribution | Important candidate for high-impact institutional/archive assertions, not a universal publisher requirement |
+
+**Recommended direction:** use a plural-evidence identity model. A publisher record can be linked to multiple keys, accounts, domains, certificates, and organizational claims through time-bounded, attributable binding evidence. Each binding has a scope and verification status. No single external identity provider is mandatory for participation.
+
+A publisher may be pseudonymous or use a project identity where appropriate. Tessera must not require a permanent real-world identity for every contributor. Stronger identity assurance may be required for particular privileged actions, but the policy and authority scope must be explicit.
+
+### 16.5 Trust models: centralized, key-based, keyless, and threshold
+
+**A. Long-lived key-based signing**
+- Advantages: offline signing and verification; no mandatory identity provider or transparency service; durable publisher-controlled key.
+- Risks: private-key custody and backup; loss and compromise; difficult recovery and public-key distribution.
+- Suitable as a supported mode, provided key lifecycle and historical evidence are first-class.
+
+**B. Keyless/short-lived certificate signing (Sigstore-style)**
+- Advantages: avoids long-lived private-key custody for many workflows; identity-bound short-lived certificates; transparency evidence can help establish that signing occurred while the certificate was valid.
+- Risks: online identity provider and certificate authority dependencies at signing time; trust-root and log-operator assumptions; workflow identity is not automatically a durable publisher identity; offline verification requires the relevant bundle and trust material.
+- Suitable as an optional profile for CI and compatible publishers, not the sole network trust model.
+
+**C. Threshold/multi-signature signing**
+- Advantages: reduces single-key failure and supports organizational separation of duties.
+- Risks: key coordination and recovery complexity; thresholds can fail operationally; several keys may still share one controller or infrastructure.
+- Suitable for narrowly scoped high-impact authority, such as archive policy/root metadata, where independence can be demonstrated. Do not impose it on every publisher.
+
+**D. Trust-on-first-use / local trust decisions**
+- Advantages: decentralized and usable where no external identity service exists.
+- Risks: first contact can be intercepted; users need clear change warnings and independent corroboration.
+- Suitable as an explicit low-assurance option, never silently upgraded to verified identity.
+
+**Recommended direction:** support more than one trust path, expose the assurance basis and unresolved risks, and ensure that no optional trust service becomes a protocol requirement. A verification result must identify the trust policy/root set used and its version.
+
+### 16.6 Transparency logs and timestamp evidence
+
+Transparency logs can make signing and key-transition events independently auditable, but they are not truth oracles.
+
+Sigstore's Rekor model provides an append-only log with verifiable inclusion and signed tree-head evidence. Its own security documentation notes that long-term trust requires log monitoring and that short time windows have additional timestamp trust considerations.
+
+**Recommended direction:**
+- Preserve transparency proofs and signed checkpoints as optional evidence attached to the relevant signing or transition event.
+- Allow more than one independent log or witness ecosystem over time.
+- Define how clients verify inclusion, consistency, checkpoint signatures, and stale log views.
+- Preserve locally held evidence bundles so verification does not require the original online service to remain available.
+- Do not make one Tessera-operated or third-party transparency log the exclusive authority for publisher identity or artifact authenticity.
+- Treat a log entry as evidence that a statement was logged by a system under stated assumptions, not proof that the statement is true.
+
+A transparency log can support historical interpretation and make equivocation or backdated claims harder, but cannot guarantee that every event was submitted, that all clients see the same view, or that the log operator is honest without monitoring and independent witnesses.
+
+### 16.7 Key lifecycle and historical verification
+
+Key lifecycle must be an append-preserving evidence process, not a mutable “current public key” field.
+
+Each key record and event should support:
+- key identity and public material reference;
+- key purpose, permitted scope, and associated publisher/role;
+- creation/activation evidence and time context;
+- binding evidence and policy under which the key was trusted;
+- rotation, replacement, expiry, suspension, revocation, loss, and compromise claims;
+- source and authority of each lifecycle event;
+- effective-time assertion versus time the event became known;
+- transition signatures or other continuity evidence where available;
+- dispute status and conflicting claims;
+- affected signatures, releases, or records, where known.
+
+**Critical distinction:** the time a key was revoked or declared compromised is not necessarily the time compromise began. Tessera must retain both the asserted effective time and the observed/recorded time, with uncertainty. It must not automatically invalidate every historical signature, nor automatically trust every signature timestamped before a later compromise report.
+
+Verification should be able to return scoped outcomes such as:
+- cryptographically valid, identity binding verified under policy X;
+- cryptographically valid, signer identity unknown;
+- valid signature, key later reported compromised, compromise start uncertain;
+- signature predates a documented key transition and has supporting timestamp evidence;
+- invalid signature;
+- unverifiable due to missing key, evidence, algorithm support, or trust root;
+- conflicting lifecycle evidence.
+
+A key rotation is a new linked event, not a replacement that erases the old key. Recovery after loss or compromise requires an explicit recovery authority or independent evidence path; it must not rely solely on the compromised key to authorize its own replacement.
+
+### 16.8 Lessons from TUF and role separation
+
+The Update Framework (TUF) is a useful reference for repository/update metadata trust, even though Tessera is not simply a software updater.
+
+Relevant patterns include:
+- separate roles for root, targets, snapshot, and timestamp metadata;
+- distinct keys and thresholds for roles;
+- metadata expiry and version checks to detect stale/rollback metadata;
+- delegated authority scoped to defined targets;
+- root rotation with continuity through signatures from old and new root thresholds;
+- clients retaining trusted version state to detect rollback.
+
+**Recommended direction:** borrow the concepts of role-scoped keys, threshold policy for high-impact roots, version/expiry/rollback protections, and explicit delegation. Do not copy TUF wholesale as the Tessera publisher identity or archive protocol. Tessera's long-lived historical records and preservation evidence need different semantics from an update client's current repository view.
+
+### 16.9 Authority separation and key purpose
+
+Keys must not acquire broad authority merely because they are associated with a publisher or organization.
+
+At minimum, distinguish:
+- publisher release-signing keys;
+- CI/build/workflow identity credentials;
+- archive admission and institutional decision keys;
+- protocol/root metadata keys, if such a trust role is eventually adopted;
+- node/operator authentication credentials;
+- user authentication and authorization credentials.
+
+A key authorized to sign a model release must not automatically be able to admit it to the Core Model Collection, change protocol trust roots, assert legal rights, or delete historical evidence.
+
+Delegation must be explicit, scoped, time-bounded where applicable, and revocable through a separately governed lifecycle. Authentication proves control of a credential in a context; authorization determines what action is permitted.
+
+### 16.10 Relevance of existing Sepolia contracts
+
+The project has stated that Tessera contracts are deployed and working on Sepolia. This assessment does not inspect or verify those contracts and makes no assumption about their current schema, signature verification, key custody, upgradeability, event semantics, or authority model.
+
+Before deciding any on-chain/off-chain trust boundary, the required evidence is:
+- exact deployed contract addresses and chain/network identifiers;
+- verified source and compiler/build metadata for the deployed bytecode;
+- current ABI and relevant event definitions;
+- which identity, digest, release, admission, or governance claims the contracts actually store or verify;
+- who can call each state-changing function and under what authorization;
+- upgrade/admin roles and their constraints;
+- whether signatures are verified on-chain or merely referenced;
+- how contract events are indexed, exported, and independently checked;
+- what happens if the chain, RPC providers, indexers, or contract interfaces become unavailable.
+
+Until that review, treat blockchain records as a possible evidence/coordination source, not the assumed canonical identity or trust root. On-chain inclusion can prove that a transaction/event was recorded under the chain's consensus assumptions; it does not by itself prove the truth or legality of the submitted claim.
+
+### 16.11 Recommended direction and unresolved choices
+
+**Recommended architecture direction:**
+1. Separate byte integrity, signature validity, publisher identity, authorization, provenance, timestamp evidence, and trust policy outcomes.
+2. Use standard signature/attestation envelopes rather than a bespoke format; evaluate DSSE/in-toto and COSE first, with JWS where its deployment context is useful.
+3. Support long-lived publisher keys and optional keyless/workload identity profiles; do not require a single identity provider.
+4. Model publisher-to-key bindings as scoped, time-aware evidence, not immutable facts.
+5. Make key lifecycle append-preserving and retain both effective-time and observed-time claims.
+6. Use role separation and threshold policies only for clearly justified high-impact authority.
+7. Treat transparency logs as optional, independently verifiable evidence with explicit operator and monitoring assumptions.
+8. Preserve offline verification bundles and independent verification capability.
+9. Keep all trust results scoped and explainable; no universal “trusted model” flag.
+10. Keep chain-specific anchoring optional until the deployed Sepolia contracts and their authority boundaries are inspected.
+
+**Still open for evidence-backed selection:**
+- Initial digest algorithm set and migration thresholds.
+- Signature envelope/profile: DSSE/in-toto, COSE, or a justified combination.
+- Signature algorithm(s), key formats, and cryptographic agility policy.
+- Publisher identity assurance profiles and trust-root distribution.
+- Key generation, storage, backup, hardware protection, rotation, compromise response, and recovery policy.
+- Threshold values and independence criteria for institutional/root roles.
+- Timestamp and transparency-log profile, witnesses, and offline evidence format.
+- Exact on-chain/off-chain responsibility of existing Sepolia contracts.
+- Long-term and post-quantum migration strategy, including how historical evidence will remain interpretable.
+
+### 16.12 Required conformance and adversarial cases
+
+Before adopting any profile, require tests for at least:
+
+1. Correct digest of exact bytes succeeds; a one-byte modification fails.
+2. Digest of a package is not confused with digest of a component or a CID/DAG representation.
+3. A valid signature over one manifest revision does not validate a modified revision.
+4. A valid signature from an unknown key is reported as cryptographically valid but identity-unverified.
+5. A key bound to Publisher A cannot silently be presented as Publisher B's key.
+6. A key authorized for release signing cannot perform archive admission or root-policy changes.
+7. Multiple independent signers can be represented and verified where the selected envelope supports them.
+8. Malformed, ambiguous, duplicate, oversized, or unsupported signature structures fail safely under resource limits.
+9. Key rotation preserves historical keys and signature records.
+10. A later compromise report does not erase historical evidence or cause unsupported claims about the exact compromise start time.
+11. A compromised key cannot authorize its own recovery or replacement without the separately defined recovery path.
+12. Expired, revoked, suspended, and unknown key states remain distinguishable.
+13. Stale or rolled-back trust metadata is detected where the chosen profile claims to protect against it.
+14. Transparency inclusion and consistency proofs are checked; a log entry alone is not interpreted as proof of claim truth.
+15. Verification works offline from a complete evidence bundle and explicitly reports missing trust material.
+16. Independent implementations agree on signature input, payload type, key identification, and verification results.
+17. A publisher identity provider outage does not invalidate previously preserved, independently verifiable evidence without a stated reason.
+18. A chain/RPC/indexer outage does not make local verification of the artifact's bytes impossible.
+19. Conflicting identity-binding and key-lifecycle evidence is preserved and surfaced rather than silently resolved.
+20. Algorithm migration adds new evidence without rewriting or falsely upgrading old verification results.
+
+### 16.13 Primary standards and project references
+
+The comparative assessment draws on:
+- RFC 8032, EdDSA (Ed25519 and Ed448), as a signature-algorithm specification and test-vector source.
+- RFC 9421, HTTP Message Signatures, as a standardized profile for signing selected HTTP message components, not as a general artifact-signing trust model.
+- in-toto Attestation Framework v1.2 and its envelope specification, including the DSSE recommendation and multi-signature requirements.
+- Sigstore documentation for keyless signing, Fulcio identity certificates, Rekor transparency evidence, bundles, and security assumptions.
+- The Update Framework specification for role-scoped trust, threshold signatures, metadata expiry, rollback protection, and root-key rotation.
+
+These references establish available mechanisms and their documented assumptions. They do not establish that Tessera has implemented them, that any single profile is suitable without testing, or that the existing Sepolia contracts implement these semantics. No cryptographic implementation, contract audit, deployment verification, or security test was performed as part of this assessment.
