@@ -2334,3 +2334,23 @@ The strategic principles are:
 - **No false permanence claims:** Renewal can extend the period during which evidence is assessable, but cannot guarantee perpetual validity or eliminate the possibility of undetected compromise before renewal.
 
 These principles establish long-term cryptographic evidence preservation and renewal as strategic requirements. They do not select a timestamp authority, certificate infrastructure, archival signature format, evidence-renewal protocol, trusted-time mechanism, renewal schedule, or post-quantum algorithm. Those details remain open for later technical, security, and archival design.
+
+## Temporal Evidence and Ordering Independence
+
+Tessera must be able to preserve and assess claims about when events occurred and how records relate over time without treating any single clock, timestamp authority, node, or institution as an unquestionable source of truth. In a decentralized environment, clocks may drift, records may arrive late, participants may disagree about event times, and evidence may be created or published after the event it describes. Temporal information should therefore be represented with its source, meaning, uncertainty, and supporting evidence.
+
+The strategic principles are:
+
+- **Timestamps are evidence, not absolute proof:** A timestamp alone must not be treated as conclusive proof that an event occurred at the stated time. Its source, method, precision, trust assumptions, and limitations should be retained.
+- **Distinguish temporal meanings:** Preserve the distinction between the time an event allegedly occurred, the time it was recorded, the time it was observed or discovered, the time evidence was created, and the time it was independently validated. Do not silently substitute one for another.
+- **No single authoritative clock:** Avoid making the protocol's historical interpretation depend on one centralized clock, timestamp service, node, or institution. Support multiple time sources and independently assessable evidence where appropriate.
+- **Causal order is not wall-clock order:** Distinguish causal relationships and demonstrable ordering constraints from approximate calendar-time comparisons. If one event depends on another, preserve that relationship even when their reported timestamps conflict or are uncertain.
+- **Preserve late and out-of-order records:** Records received after other events, or whose reported times appear out of sequence, should not be discarded or silently rewritten. Retain their original claims and evidence, and represent uncertainty or correction explicitly.
+- **Preserve conflicting temporal claims:** When sources report different times or event sequences, retain the competing claims with their sources and evidence. Do not resolve conflicts merely by choosing the earliest, latest, majority, or institutionally preferred timestamp.
+- **Prevent unilateral historical rewriting:** No single participant or service should be able to silently rewrite shared temporal history. Corrections and new evidence should be appended or linked transparently while preserving prior observations and their provenance.
+- **Account for clock drift and manipulation:** Systems should recognize clock skew, incorrect configuration, compromised clocks, replay, delayed publication, and other causes of temporal error. Precision must not be claimed beyond what the evidence supports.
+- **Use temporal evidence proportionately:** The strength of temporal claims should match the quality and independence of their evidence. A local system clock, publisher statement, signed timestamp, and independently corroborated record are different kinds of evidence and must not be presented as equivalent.
+- **Preserve temporal context over the long term:** Retain relevant time-zone, clock, source, precision, and format context needed to interpret historical timestamps as technologies and time services change.
+- **No false global ordering guarantees:** Tessera should not imply that every event across all independent nodes can be assigned one perfectly accurate, universally agreed chronological order. Where exact ordering cannot be established, the record should say so.
+
+These principles establish temporal evidence and ordering independence as strategic requirements. They do not select a timestamp authority, clock synchronization protocol, logical-clock mechanism, consensus protocol, time format, precision target, or event-ordering algorithm. Those details remain open for later protocol, archival, and security design.
