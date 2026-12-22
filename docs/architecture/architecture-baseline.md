@@ -323,3 +323,154 @@ No technology or deployment choice should be made merely to fill a document sect
 ## 11. Baseline status
 
 This document is an initial logical architecture baseline. It is ready for structured requirements extraction, but it is not yet a complete system architecture, implementation specification, security assessment, or confirmation of existing implementation behavior. Its domain boundaries and conceptual flows must be validated and refined through traceability, trust-boundary analysis, and later technical evidence.
+
+
+## 12. First Product Architecture — Model Hub + CLI
+
+**Status:** Recommended first-release architecture boundary. This section translates accepted product direction and existing requirements into a practical first-product scope. It does not select implementation technologies or claim that the described capabilities already exist.
+
+### 12.1 Product objective and release boundary
+
+The first usable product is a **Model Hub + CLI** that makes model publishing, discovery, retrieval, and integrity verification straightforward. It is the first usable interface to Tessera's preservation infrastructure, not the infrastructure's sole authority or mandatory access point.
+
+The first release should focus on model artifacts and their associated release information. The artifact model should remain extensible to other artifact classes, but full dataset ingestion, preservation, preview, and distribution are deferred until model workflows are reliable and dataset-specific rights, privacy, scale, and cost requirements have been designed.
+
+The first release is not required to deliver a complete peer-to-peer network, global consensus, token economy, execution marketplace, or DAO. It must, however, preserve the architectural conditions that allow independent clients, indexes, storage operators, and archive participants to work without requiring permission from or continuous availability of a Tessera-operated service.
+
+### 12.2 Primary users and essential jobs
+
+| User role | Essential job in the first product |
+|---|---|
+| Model user / researcher | Find a model, understand its version and status, retrieve the intended artifact, and verify the received bytes. |
+| Publisher / contributor | Submit a model release with its files, metadata, source, and available rights/provenance information; inspect validation results and submission status. |
+| Archive curator / operator | Review candidates, make scoped Core or Historical Registry decisions, and monitor preservation evidence and known gaps. |
+| CLI user / developer | Automate publishing, discovery, retrieval, verification, and record export using the same semantics as the Hub. |
+| Independent operator / integrator | Consume portable records and operate a compatible client, index, or storage/retrieval service without depending on the official Hub. |
+
+### 12.3 First-release capabilities
+
+**P0 — Foundational behavior that must shape the first release**
+
+- Stable model, version, and artifact identities, with explicit derivative relationships.
+- Clear separation of Core Model Collection records from Historical Registry records.
+- Distinct and visible states for record existence, admission, rights/access, integrity, preservation, and current retrievability.
+- Portable canonical records and artifact references; the Hub is a replaceable client.
+- Local integrity verification that does not require the Hub or a Tessera-operated verification server.
+- No single storage provider, gateway, or retrieval path as an architectural dependency for Core preservation.
+- Safe intake boundaries: bounded parsing, no execution of submitted artifact code during security-sensitive inspection, and explicit treatment of incomplete or externally dependent packages.
+- Separation of authentication from authorization and of policy definition from local enforcement.
+
+**P1 — Minimum credible user-facing product**
+
+- Hub discovery and model/version detail pages with source, provenance, rights, completeness, preservation, and verification limitations presented distinctly.
+- Contributor publishing flow with upload/intake validation and a clear pending/rejected/accepted outcome; upload must not imply Core admission or public redistribution.
+- A scoped curation workflow for Core Model Collection and Historical Registry decisions, with recorded rationale and evidence.
+- Download and retrieval from supported, replaceable sources, with interruption-safe transfer where practical and local post-retrieval integrity verification.
+- CLI commands and machine-readable output for the same publish, discover, retrieve, verify, and export semantics exposed by the Hub.
+- User-visible disclosure when an operation contacts an external provider or transfers user-controlled data.
+- Accessible Hub workflows; the CLI is an additional interface, not a prerequisite for ordinary users.
+
+**P2 — Progressive network expansion**
+
+- Broader independent archive-node participation and coordination.
+- More complete peer discovery, synchronization, replication coordination, and partition reconciliation.
+- Multiple independently operated indexes and richer federated discovery.
+- More advanced provider health, redundancy-independence, and continuity reporting.
+
+P0 constraints must not be weakened merely because a complete P2 network is deferred. The first release can be operationally simple, but its records, interfaces, and failure behavior must not assume that the official Hub or one provider is permanently available.
+
+### 12.4 Essential end-to-end product workflows
+
+**A. Publish and submit**
+
+1. The contributor selects a model release and submits its files and available metadata.
+2. Intake creates or resolves model/version/artifact references without silently merging uncertain identities.
+3. The system records source, acquisition, manifest, completeness, rights assertions, and available provenance separately.
+4. Files and metadata pass bounded structural and integrity checks; submitted code is not executed as part of security-sensitive inspection.
+5. The contributor receives a result that distinguishes validation, missing components, rights uncertainty, and submission status.
+6. Submission enters the applicable review path. It does not automatically become a Core record or a public download.
+
+**B. Curate and admit**
+
+1. The curator reviews the candidate, its evidence, portfolio fit, completeness, and known risks.
+2. A scoped decision records whether the candidate belongs in the Core Model Collection, the Historical Registry, or neither.
+3. Core admission is permitted only for the exact scope eligible under the published rights, legal, privacy, and security policy.
+4. For an eligible Core scope, public-download availability follows the published policy without a second discretionary approval gate. Admission itself does not create redistribution rights.
+5. Where files cannot appropriately be redistributed, metadata and historical evidence may still be considered for the Historical Registry without implying possession of or access to the files.
+
+**C. Discover and inspect**
+
+1. The user searches through the Hub, CLI, or another compatible index.
+2. Results identify the record and exact version/artifact scope, with source and index freshness context.
+3. The client distinguishes Core admission from Historical Registry presence, and current retrievability from integrity or authenticity.
+4. The user can inspect available provenance, rights/access restrictions, completeness, and known uncertainty before retrieval.
+
+**D. Retrieve and verify**
+
+1. The client resolves one or more eligible retrieval references for the exact artifact.
+2. The user or client selects an available source; the source and any external service interaction are visible.
+3. Retrieved bytes are checked locally against the applicable integrity reference and exact scope.
+4. The result distinguishes complete, partial, failed, mismatched, and unverifiable retrieval.
+5. Integrity success is not presented as proof of publisher authenticity, license permission, behavioral safety, or runtime compatibility.
+
+**E. Preserve and monitor**
+
+1. A Core admission decision creates a scoped preservation obligation and plan.
+2. Storage operations produce attributable copy declarations and observations.
+3. Integrity checks and retrieval observations are recorded with source and freshness.
+4. The system reports declared, observed, integrity-checked, and recently retrievable states separately.
+5. Degradation, provider loss, and recovery update current preservation health without erasing historical observations or overstating continuity.
+
+### 12.5 Logical product building blocks
+
+The first release should be designed around the following logical building blocks. These are responsibility boundaries, not a mandate to deploy separate microservices.
+
+| Building block | Responsibility | Must not become |
+|---|---|---|
+| Hub client | Accessible visual workflows for discovery, submission, inspection, retrieval, and verification. | The canonical authority or exclusive route into Tessera. |
+| CLI and machine interface | Automation, scripting, direct record access, retrieval, verification, and export. | A weaker implementation with different integrity or provenance rules. |
+| Canonical record and evidence layer | Model/version/artifact identity, manifests, provenance, rights assertions, admission history, and preservation evidence. | A projection owned by the search index or a provider. |
+| Intake and validation | Submission capture, bounded parsing, completeness assessment, and initial checks. | An automatic admission or rights-approval mechanism. |
+| Admission and curation workflow | Scoped Core/Historical Registry decisions and recorded rationale. | A general authority to erase independent copies or rewrite evidence. |
+| Preservation and retrieval coordination | Copy planning, provider adapters, retrieval references, integrity observations, and recovery status. | A dependency on one storage network, gateway, or operator. |
+| Discovery index | Searchable projections, filtering, ranking context, and freshness. | The source of truth for identity, admission, rights, or preservation. |
+| Protocol and interoperability boundary | Portable references, version/capability semantics, and exchange with compatible participants. | A requirement that all participants use the official Hub or a central Tessera server. |
+| Security and policy enforcement | Scoped authorization, disclosure decisions, safe processing, and explicit local/external action boundaries. | A single central runtime gate required for every independent operation. |
+
+A small number of deployable units may host these responsibilities initially. Keep the logical boundaries explicit and the contracts testable; do not introduce microservices, distributed consensus, or a bespoke orchestration layer without a demonstrated need.
+
+### 12.6 Minimum independence and launch acceptance checks
+
+The first release should not be called decentralization-ready merely because it stores data on a decentralized network. At minimum, demonstrate:
+
+1. A user can verify a previously retrieved artifact locally while the official Hub and its backend are unavailable.
+2. The CLI can consume portable record references and use a compatible index endpoint other than the default Tessera index.
+3. A compatible independent client can inspect and verify records without using the official Hub.
+4. Index data can be exported and rebuilt without changing canonical model or artifact identities.
+5. Core artifact retrieval can use replaceable sources; the first-party gateway is not the only valid path.
+6. Loss of one provider or index does not rewrite canonical records or falsely mark an artifact as permanently unavailable or preserved.
+7. A submitted artifact cannot become publicly downloadable merely because upload or structural validation succeeded.
+8. Integrity, provenance, rights, completeness, and preservation states remain distinct in both Hub and CLI output.
+9. Malformed or oversized input is bounded before expensive processing, and inspection does not execute submitted code.
+10. User-visible and machine-readable results disclose material external transfers and verification limitations.
+
+These checks establish a credible first-product independence baseline. They do not claim that the full decentralized network, long-term redundancy, or permanent availability has been delivered.
+
+### 12.7 Explicitly deferred from the first release
+
+Unless a later evidence-based decision changes the scope, defer:
+- model execution hosting, inference marketplace, and compute-provider economics;
+- token issuance, token-based incentives, and DAO voting;
+- full dataset binary preservation, dataset previews, and dataset-specific processing;
+- universal peer-to-peer synchronization and global consensus;
+- advanced governance automation and broad community admission voting;
+- a custom browser, model runtime, or execution sandbox;
+- guarantees of permanent availability, universal censorship resistance, or recall/deletion of independently held copies.
+
+The data model and open interfaces should avoid foreclosing these capabilities, but the first product must not carry their implementation or operational complexity prematurely.
+
+### 12.8 Product architecture status and unresolved implementation choices
+
+This is a recommended product boundary and logical architecture, not an implementation plan. The repository inspected for this baseline contains strategy and architecture documentation; it does not provide application source or deployment evidence from which to map these responsibilities to existing code.
+
+The following remain open for a later comparative decision: concrete record and manifest formats; API and transport choices; index implementation; storage/retrieval adapters; identity and key model; deployment topology; observability; and the exact first-release preservation service level. These decisions should be compared against the workflows and acceptance checks above rather than chosen in isolation.
