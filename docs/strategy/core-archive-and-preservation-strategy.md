@@ -3054,4 +3054,23 @@ Strategic principles:
 9. Make clear that ease of setup or operation does not establish model quality, safety, trustworthiness, licensing permission, or suitability for a given use.
 10. Do not require Tessera's official Hub, CLI, runtime, or other first-party tools as a condition for using preserved models. Support independent tools and workflows wherever compatible with the archive's open-access and integrity principles.
 
+### Inclusive Model Access & User Capability
+
+Practical usability must extend beyond technical operability. A model may be downloadable and technically runnable while remaining inaccessible in practice to people who lack command-line experience, advanced systems knowledge, or specialist skills. Tessera should reduce avoidable expertise barriers while preserving user understanding, meaningful choice, security, and independent verifiability.
+
+Additional strategic principles:
+
+11. Consider non-technical users alongside developers, researchers, and infrastructure operators; do not treat specialist technical expertise as the default user capability.
+12. Support graduated paths of access where appropriate, from approachable interfaces and guided workflows to advanced controls, APIs, and command-line tools.
+13. Do not make CLI knowledge a prerequisite for core functions that can reasonably be provided through an accessible interface; retain CLI as an important complementary path rather than the sole path.
+14. Provide clear, understandable guidance about prerequisites, setup, errors, limitations, and the consequences of relevant operations, with explanations suited to different levels of expertise.
+15. Do not conceal complexity in ways that encourage users to trust opaque operations they cannot understand, inspect, or independently verify. Simplification should not remove material security, provenance, permission, or resource information.
+16. Consider accessibility needs, assistive technologies, language diversity, and differing levels of digital literacy when documenting and designing access paths.
+17. Allow users to move from first-party interfaces to independent and advanced tools without unnecessary lock-in or loss of access to their models and relevant metadata.
+18. Do not assume that every user needs the same level of detail, automation, control, or technical exposure; provide appropriate choices without obscuring important consequences.
+19. Clearly distinguish operations performed locally from those that require or involve external services, remote execution, third-party accounts, or transmission of user data.
+20. Do not weaken integrity checks, security protections, permission boundaries, or user autonomy merely to make access appear simpler.
+
+This inclusive-access extension complements the practical usability principles above. Together, they address both the technical path to using a model and whether people with different skills, devices, languages, and accessibility needs can realistically follow that path. They do not mandate a particular interface, accessibility standard, onboarding design, language set, or implementation technology.
+
 This section complements public archive access and decentralized distribution, model runtime preservation, resource transparency, and the long-term execution direction. It focuses on the practical path from obtaining a model to being able to use it, without committing Tessera to operate a universal runtime, provide support for every environment, or guarantee that every preserved model remains practically usable indefinitely. Specific usability metrics, support levels, compatibility matrices, onboarding flows, and execution integrations remain open for later design.
