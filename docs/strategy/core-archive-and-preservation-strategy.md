@@ -2607,3 +2607,27 @@ The strategic principles are:
 - **Preserve the context of institutional change:** Record material transfers of responsibilities, changes in maintainership, organizational transitions, and discontinuities that affect the interpretation or continuity of project knowledge.
 
 These principles establish institutional memory and expertise continuity as strategic requirements. They do not mandate a particular documentation platform, knowledge-management system, training program, staffing model, succession procedure, archival format, or governance body. Those details remain open for later organizational, operational, and technical design.
+
+
+## Long-Term Format and Standards Obsolescence Independence
+
+The long-term usefulness of preserved data depends not only on retaining its bytes, but also on retaining the ability to interpret and process those bytes. File formats, serialization conventions, metadata schemas, protocols, codecs, libraries, and technical standards may become unsupported, undocumented, inaccessible, or difficult to implement independently. Tessera should anticipate such obsolescence without treating conversion to a newer format as a substitute for preserving the original.
+
+The strategic principles are:
+
+- **Avoid exclusive dependence on a format or standard:** Do not make long-term access to essential archival data depend on a single proprietary format, vendor, library, runtime, or standards implementation where reasonable alternatives exist.
+- **Prefer open and independently implementable formats:** Favor formats and standards that are publicly documented, sufficiently specified, and legally and technically accessible for independent implementation. Openness alone does not guarantee long-term readability or correctness.
+- **Preserve specifications and interpretive context:** Retain or reference the documentation, schemas, version information, encoding rules, and other context needed to understand historical formats and records. A format name or specification URL alone may not be sufficient if the underlying material can disappear.
+- **Preserve original representations:** Keep original files and records unchanged where feasible and lawful. A converted representation is an additional archival artifact, not an automatic replacement for the original.
+- **Document every material conversion:** Record the source and target formats, conversion purpose, tool and version, relevant settings, known limitations, and resulting artifact identity. Distinguish lossless conversion from lossy, partial, approximate, or interpretive transformation.
+- **Verify conversions proportionately:** Where practical, compare source and output, validate structural and semantic properties, and record what could and could not be checked. A successful conversion process does not prove that all meaning or functionality was preserved.
+- **Preserve metadata and relationships:** Ensure that format transitions do not silently discard identifiers, provenance, licensing information, relationships, uncertainty, annotations, or other context. Record fields and relationships that cannot be represented in the target format.
+- **Support independent readers and implementations:** For important formats, encourage the availability of multiple independently maintainable ways to inspect or decode the data. Apparent implementation diversity must not be mistaken for independence when implementations share critical dependencies.
+- **Monitor obsolescence risks:** Track signs that important formats, standards, codecs, libraries, or implementation environments are becoming unsupported or difficult to obtain, interpret, build, or verify. Prioritize attention according to archival importance and realistic risk rather than converting everything on a fixed schedule without cause.
+- **Retain legacy interpretability:** Preserve sufficient technical documentation and, where appropriate, reference implementations or other lawful materials to help future users interpret historical artifacts after mainstream support has ended.
+- **Distinguish readability from full reproducibility:** Being able to parse or display a file does not necessarily mean its original behavior, rendering, numerical results, or execution environment can be reproduced. State these capabilities and limitations separately.
+- **Avoid silent normalization or semantic change:** Do not silently rewrite historical data to fit newer conventions. Any normalization, schema migration, transcoding, or semantic mapping must be documented and traceable to the original representation.
+- **Make obsolescence and uncertainty visible:** Identify artifacts that are unreadable, only partially readable, dependent on unavailable tools, or interpretable only through uncertain reconstruction. Do not imply successful preservation merely because the bytes remain stored.
+- **Respect rights and security constraints:** Preservation of specifications, software, codecs, and reference materials must respect applicable licenses, intellectual-property rights, privacy, and security requirements. Public documentation or technical accessibility does not automatically grant redistribution rights.
+
+These principles establish long-term format and standards obsolescence independence as a strategic requirement. They do not select particular formats, standards bodies, codecs, schema languages, conversion tools, emulation systems, reference implementations, or migration schedules. Those details remain open for later archival, protocol, legal, and technical design.
