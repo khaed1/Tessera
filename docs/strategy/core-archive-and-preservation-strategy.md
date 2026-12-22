@@ -2354,3 +2354,26 @@ The strategic principles are:
 - **No false global ordering guarantees:** Tessera should not imply that every event across all independent nodes can be assigned one perfectly accurate, universally agreed chronological order. Where exact ordering cannot be established, the record should say so.
 
 These principles establish temporal evidence and ordering independence as strategic requirements. They do not select a timestamp authority, clock synchronization protocol, logical-clock mechanism, consensus protocol, time format, precision target, or event-ordering algorithm. Those details remain open for later protocol, archival, and security design.
+
+## Authorization and Capability Independence
+
+Tessera must distinguish the identity of a participant or component from the authentication of a claimed identity and from authorization to perform a particular action. Being known, authenticated, trusted for one purpose, or in possession of a key must not automatically confer broader authority. Authorization should be explicit, limited, evidence-based, and independently assessable wherever practical.
+
+The strategic principles are:
+
+- **Separate identity, authentication, and authorization:** Establishing who or what is making a request, verifying control of a credential, and deciding whether the requested action is permitted are distinct questions. Success in one must not automatically settle the others.
+- **Least authority:** Grant only the minimum permissions needed for a defined function. Avoid broad administrative or universal capabilities where narrower permissions can achieve the purpose.
+- **Purpose, scope, and duration limits:** Permissions should be bounded by the relevant resource, action, context, and time period. Temporary or delegated authority should not silently become permanent.
+- **Explicit delegation:** Delegated capabilities must identify their permitted actions and limits. Delegation must not implicitly grant the ability to further delegate, expand scope, or override restrictions unless that authority is explicitly granted.
+- **No authority from reputation or resources alone:** Reputation, popularity, contribution volume, financial support, hardware capacity, node count, or institutional affiliation must not independently confer security-sensitive, administrative, or governance permissions.
+- **Key possession is not universal authority:** Holding or controlling a key does not automatically grant ownership of data, control over a model identity, governance power, or permission to perform unrelated actions. This reinforces the separation of key custody and authorization.
+- **Independent and contextual verification:** Nodes and implementations should be able to evaluate authorization against published rules and relevant evidence without requiring one centralized authorization service for all operations. Verification should account for the action, resource, context, and applicable permission state.
+- **Revocation and limitation:** Permissions should be capable of being narrowed, suspended, or revoked when their basis expires, changes, or is compromised. The system should represent the evidence and timing of such changes and acknowledge that disconnected nodes may learn of them later.
+- **Historical accountability:** Preserve relevant authorization grants, delegations, changes, and revocations as traceable records. Later changes must not silently rewrite which authority was asserted or available at an earlier point in time.
+- **Containment of compromised authority:** A compromised credential or delegated capability should be limited to its defined scope. The architecture should avoid allowing one compromised role or capability to cascade into unrelated resources or system-wide control.
+- **No hidden universal privileges:** Avoid undocumented master permissions, permanent superuser roles, or exceptional capabilities that bypass ordinary authorization boundaries. Any necessary privileged function must have an explicit purpose, narrow scope, and reviewable basis.
+- **Consistent enforcement across implementations:** Authorization semantics should be sufficiently clear and testable that independent compatible implementations do not grant materially different permissions for the same valid request and evidence.
+- **Privacy-preserving authorization:** Where feasible, authorization should reveal only the information necessary to establish permission. It should not require public disclosure of a participant's real-world identity or create unnecessary cross-context activity linkability.
+- **Honest limits in decentralized environments:** Revocation, policy updates, and permission changes may not reach every disconnected participant immediately. Tessera should represent this limitation rather than imply instantaneous global enforcement.
+
+These principles establish authorization and capability independence as strategic requirements. They do not select a role-based or attribute-based access-control model, capability-token format, delegation protocol, policy language, permission registry, identity system, or enforcement architecture. Those details remain open for later protocol, security, and usability design.
