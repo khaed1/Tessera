@@ -485,17 +485,18 @@ A downstream domain MUST receive explicit references to canonical records and re
 
 ## 7. Contract roadmap
 
-The next contract families should be specified in this order:
+The initial domain-contract pass is complete for the six areas currently specified in this document:
 
-1. **Evidence & Provenance Contract:** claims, evidence records, source lineage, verification findings, time context, disputes, corrections, disclosure, and the separation of publisher assertions from independent findings.
-2. **Archive Admission Contract:** Core Model Collection versus Historical Registry, admission authority, decision scope, rationale, public-download consequence for Core admission, and reassessment history.
-3. **Preservation & Retrieval Contract:** declared/observed/integrity-checked/recently retrievable copy states, retrieval outcomes, independence, freshness, recovery, and migration.
-4. **Rights & Disclosure Contract:** retention, access, download, redistribution, execution, privacy, and jurisdictional restrictions as separate permission dimensions.
-5. **Protocol Record Exchange Contract:** portable references, versioning, conformance, synchronization, delayed messages, and conflict semantics.
-6. **Discovery Projection Contract:** source references, freshness, index rebuildability, ranking provenance, and non-authoritative result semantics.
-7. **Execution Record Contract:** exact artifact references, runtime and provider context, disclosure, result attribution, and reproducibility limits.
+1. Artifact Identity & Manifest.
+2. Evidence & Provenance.
+3. Archive Admission.
+4. Preservation & Retrieval.
+5. Discovery & Indexing.
+6. Protocol & Decentralized Coordination.
 
-Each subsequent contract must reuse the common envelope and preserve the ownership boundaries established in the domain map.
+This list is a coverage statement, not a commitment to create additional contracts. Rights and disclosure, execution records, and other cross-domain concerns should first be reviewed against the existing contracts and requirements. A separate contract is justified only if a material semantic gap cannot be resolved cleanly within the current structure.
+
+The next step is cross-contract consistency review, including authority ownership, lifecycle transitions, rights/disclosure consequences, failure semantics, and first-product workflow coverage.
 
 ## 8. Open design and technical decisions
 
@@ -517,7 +518,7 @@ These choices must be evaluated against the semantic requirements, threat model,
 
 ## 9. Status and limitations
 
-This document establishes an initial semantic contract baseline and a detailed first contract for Artifact Identity & Manifest. It does not claim that the contract has been implemented, tested against a running network, or validated against every existing deployment or smart contract.
+This document establishes an initial semantic contract baseline across six domain areas. It does not claim that the contracts have been implemented, tested against a running network, or validated against every existing deployment or smart contract.
 
 The rules are intentionally technology-neutral. The next review should focus on semantic gaps, edge cases, and cross-contract consistency before any physical schema or wire format is designed.
 
