@@ -27,7 +27,7 @@ It turns the logical entities and domain responsibilities into contracts that in
 - how corrections and history are retained;
 - invariants that implementations must preserve.
 
-The first contract specified here is **Artifact Identity & Manifest**. The remaining contract families are ordered for subsequent specification.
+The first three contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, and **Archive Admission**. The remaining contract families are ordered for subsequent specification.
 
 This document deliberately does not select identifier syntax, serialization, schema language, database, event store, API style, transport, storage network, digest algorithm, signature format, consensus mechanism, or deployment architecture.
 
@@ -1014,3 +1014,576 @@ These decisions require dedicated trade-off analysis. No particular trust framew
 This contract defines an initial technology-neutral semantic baseline for claims, evidence, provenance, verification, disputes, corrections, and disclosure. It is not a legal evidentiary standard, a guarantee that a claim is true, or proof that any verifier or evidence-processing implementation is trustworthy.
 
 The next contract is **Archive Admission**, which will define how the Core Model Collection and Historical Registry consume these records while keeping curation authority separate from source claims, verification findings, preservation observations, and rights decisions.
+
+
+# Contract 3 — Archive Admission
+
+## 28. Purpose and scope
+
+This contract defines how Tessera decides whether a candidate belongs in either of its two complementary archival collections:
+
+- **Core Model Collection:** the collection of model artifacts Tessera has accepted for preservation, with an explicitly recorded preservation scope.
+- **Historical Registry:** the collection of historically significant model/version records for which the relevant files are not preserved by Tessera, cannot be acquired, or cannot be redistributed by Tessera under the applicable conditions.
+
+The contract specifies candidate submission, eligibility assessment, review, decision authority, decision outcomes, rationale, reassessment, public-download consequences, and the relationship between admission and other independent status dimensions.
+
+Archive admission is a curation decision. It is not a cryptographic verification result, a storage receipt, a rights grant, a safety certification, a quality ranking, or proof of current availability.
+
+This is a technology-neutral semantic contract. It does not select a governance implementation, review platform, voting mechanism, database, protocol, or storage provider.
+
+## 29. Accepted strategic constraints
+
+The contract preserves the following accepted directions:
+
+1. Core Model Collection and Historical Registry are distinct but complementary archival outcomes.
+2. The Core Model Collection contains artifacts Tessera actually preserves; a registry record must not imply possession of files that are not retained.
+3. The archive should represent historically significant and ecosystem-representative models, not only recent, popular, commercially prominent, or trending models.
+4. Active & Trending discovery and Historical & Representative curation are complementary, not competing definitions of archival value.
+5. Candidate discovery may be broad and multi-source, but admission requires a documented assessment.
+6. In the initial operating phase, the designated Tessera archive-curation authority leads and owns the final admission decision. Community participants may submit candidates, evidence, corrections, and recommendations, but do not automatically acquire final admission authority.
+7. Admission criteria should be published and consistently applied, while human judgment and portfolio-level stewardship remain necessary.
+8. Admission to the Core Model Collection automatically carries the policy consequence of public download availability, subject to separately represented rights, legal, privacy, and security constraints. It does not require a second discretionary administrative approval merely to enable download.
+9. This automatic consequence applies to Core admission only; it does not apply to every upload, intake submission, or arbitrary platform artifact.
+10. Historical Registry inclusion does not imply that model files are retained or redistributable.
+11. Publisher disappearance, end of support, inactivity, successor release, or model age may inform risk or historical significance, but does not automatically trigger admission or transfer rights.
+12. No automatic deletion or removal occurs merely because a model is old, inactive, superseded, unpopular, or no longer supported.
+13. Admission decisions and their evidence, rationale, uncertainty, conflicts, and later reassessments remain historically traceable.
+14. Archive admission is separate from preservation continuity, current retrievability, artifact integrity, publisher authenticity, rights, execution, and discovery ranking.
+15. The Core Archive must not depend on revenue or success from the optional execution ecosystem.
+
+## 30. Admission concepts and record types
+
+### 30.1 Archive Candidate
+
+An **Archive Candidate** is a model, version, release, or historically relevant model record submitted or identified for possible inclusion in one of the archival collections.
+
+A candidate is not an admitted archive record. Candidate existence does not imply eligibility, completeness, authenticity, rights, or preservation.
+
+A Candidate SHOULD reference:
+- model and version identities, where resolved;
+- relevant release and artifact references;
+- source and discovery context;
+- submitter or discovering process, if known;
+- candidate collection(s) under consideration;
+- known historical or ecosystem significance;
+- known preservation-loss risk or urgency evidence;
+- available manifests and completeness assessments;
+- evidence, provenance, rights, privacy, and security references;
+- unresolved identity, source, or scope questions.
+
+### 30.2 Eligibility Assessment
+
+An **Eligibility Assessment** records whether a candidate satisfies the published baseline conditions for consideration in a specific collection.
+
+Eligibility is a gate to review, not a decision to admit. A candidate may be:
+- eligible for Core Model Collection consideration;
+- eligible for Historical Registry consideration;
+- eligible for both, with separate scopes;
+- ineligible under the current published criteria;
+- pending further evidence;
+- not assessable due to insufficient information.
+
+The assessment MUST identify the criteria and policy version applied. It MUST NOT convert an unknown or missing fact into a positive assumption.
+
+### 30.3 Portfolio Assessment
+
+A **Portfolio Assessment** evaluates the candidate's contribution to the archive as a whole, including historical coverage, ecosystem representation, diversity, significance, redundancy, and opportunity cost.
+
+It is distinct from individual technical eligibility and from popularity metrics.
+
+A Portfolio Assessment MAY consider:
+- historical significance and role in model evolution;
+- representative coverage of architectures, methods, communities, and use cases;
+- geographic, linguistic, and cultural representation;
+- underrepresented research or developer communities;
+- contribution to understanding failures, negative results, or abandoned approaches;
+- current ecosystem relevance and likely future research value;
+- availability of equivalent historical records;
+- expected preservation cost and sustainability;
+- risk of permanent loss and feasibility of preservation;
+- whether a candidate fills a meaningful gap or creates unjustified duplication.
+
+No single score is required. If a scoring or ranking method is used, its dimensions, weights, limitations, and policy version MUST be recorded. A portfolio score MUST NOT silently replace the curator's documented reasoning.
+
+### 30.4 Admission Review
+
+An **Admission Review** is a scoped review of a candidate, its evidence, assessments, conflicts, and collection fit.
+
+It SHOULD record:
+- candidate and target collection;
+- reviewer or review process;
+- applicable criteria/policy versions;
+- evidence and assessments considered;
+- conflicts, missing information, and dissent;
+- review outcome and rationale;
+- any conditions, limitations, or follow-up requirements;
+- time context.
+
+### 30.5 Admission Decision
+
+An **Admission Decision** is the authoritative, attributable decision to admit, decline, defer, or otherwise dispose of a candidate for a stated collection and scope.
+
+The decision MUST identify:
+- decision identity;
+- exact candidate and target collection;
+- decision-maker or authorized process;
+- authority/policy basis;
+- criteria and policy versions;
+- evidence and assessment references;
+- decision outcome;
+- rationale and material uncertainty;
+- conditions and scope;
+- decision time context;
+- public disclosure classification;
+- correction, appeal/review, or supersession relationships where applicable.
+
+### 30.6 Archive Record
+
+An **Archive Record** is the persistent record of the candidate's relationship to one collection and its decision/history.
+
+A single model may have:
+- a Core Model Collection record for artifacts actually accepted for preservation; and
+- a Historical Registry record for historical metadata or evidence beyond the preserved artifact scope.
+
+These records MUST NOT be collapsed into one ambiguous status.
+
+The record SHOULD identify:
+- archive record identity;
+- collection type;
+- referenced model/version/artifact identities;
+- exact included and excluded scope;
+- admission decision reference;
+- preservation-intent and preservation-observation references, where relevant;
+- registry-only limitations, if applicable;
+- rights and disclosure references;
+- status history and reassessments.
+
+### 30.7 Admission Policy Version
+
+An **Admission Policy Version** records the published criteria and procedural rules applied to a decision.
+
+Historical decisions MUST retain the policy version that governed them. A later policy revision does not silently change the basis or validity history of prior decisions.
+
+## 31. Two collections, distinct promises
+
+### 31.1 Core Model Collection
+
+Admission to the Core Model Collection means:
+
+1. Tessera has accepted a defined preservation scope for the identified model/version/artifacts.
+2. The accepted artifacts are intended to be preserved under the archive's stated preservation policy.
+3. The archive record identifies what is included and what is not included.
+4. The collection's public-download policy is triggered by admission, subject to separately identified rights, legal, privacy, and security constraints.
+5. The admission decision does not prove that all copies are currently retrievable or that preservation will succeed indefinitely.
+6. The admission decision does not certify model safety, scientific quality, publisher authenticity, or execution behavior.
+7. The admission decision does not automatically admit every derivative, later version, associated dataset, or future release.
+
+The Core Model Collection is not a generic upload destination. An uploaded artifact remains an intake submission until a separate admission decision is made.
+
+### 31.2 Historical Registry
+
+Historical Registry inclusion means:
+
+1. Tessera considers the model/version historically significant enough to retain a structured historical record.
+2. The registry may retain metadata, provenance, publication history, release references, available fingerprints, contextual evidence, and known relationships.
+3. The registry record MUST clearly state whether files are not retained, unavailable, not acquired, restricted, or otherwise outside Tessera's preservation scope.
+4. Registry inclusion does not imply that Tessera possesses, verifies, preserves, hosts, or can redistribute model files.
+5. A reference URL or external copy does not become a Tessera-preserved copy merely because it is listed.
+6. If a file later becomes eligible and is actually admitted to Core, the historical record remains and is linked to the new Core admission record.
+
+Historical Registry inclusion is not a lesser or failed version of Core admission. It serves a different preservation purpose: preserving the historical record when preserving or redistributing the files is not possible or appropriate.
+
+### 31.3 Dual representation
+
+A model may be represented in both collections where the scopes differ. For example, Tessera may preserve one release in Core while retaining a Historical Registry record about an earlier release whose files are unavailable.
+
+The relationship MUST be explicit. A Core record must not retroactively imply that all historical releases are preserved.
+
+## 32. Eligibility and review dimensions
+
+The following are proposed assessment dimensions. They are not a rigid universal scorecard, and not every dimension applies equally to both collections.
+
+### 32.1 Identity and scope
+
+- Is the model/version/release identity sufficiently resolved?
+- Are aliases, forks, derivatives, and publisher relationships represented without unjustified merging?
+- Is the intended preservation or registry scope explicit?
+- Are artifacts and components distinguishable from external dependencies?
+
+Unresolved identity does not always require rejection. It may justify a pending decision or a carefully scoped Historical Registry entry that explicitly records uncertainty.
+
+### 32.2 Historical and ecosystem significance
+
+- Does the candidate represent an important stage, technique, architecture, event, or contribution?
+- Does it help document the evolution of the ecosystem?
+- Does it preserve a historically important failure, abandoned direction, negative result, or technical limitation?
+- Does it contribute to geographic, linguistic, cultural, or community representation?
+- Does it fill a gap in the archive's current coverage?
+
+Popularity, download counts, social attention, or commercial prominence may be contextual evidence, but MUST NOT be the sole or dominant proxy for historical significance.
+
+### 32.3 Preservation value and loss risk
+
+- Are original files or primary records at risk of disappearing?
+- Is the source still available and independently corroborated?
+- Are there independent copies or archival records?
+- Is the candidate technically preservable within a defined scope?
+- Would preserving it materially reduce a documented historical or ecosystem gap?
+
+Publisher inactivity or disappearance may increase concern about loss, but does not automatically establish urgency, eligibility, or rights.
+
+Urgency SHOULD be based on credible evidence of a time-sensitive loss risk, not inactivity alone.
+
+### 32.4 Artifact completeness and technical feasibility
+
+For Core admission, assess:
+- artifact identity and fingerprint evidence available;
+- manifest and component completeness;
+- missing, external, unavailable, restricted, or unknown dependencies;
+- whether the scope can be preserved and independently checked;
+- security inspection status and parser limitations;
+- whether required transformations are necessary and, if so, whether originals can also be retained.
+
+A technically incomplete package may still be historically significant. It may be declined for Core admission in its current scope, admitted with an explicit partial scope if policy allows, or represented in the Historical Registry. The decision and its rationale must make the distinction clear.
+
+### 32.5 Rights, legal, privacy, and disclosure review
+
+The review must consider available rights and restriction evidence without pretending to make unknown rights known.
+
+It MUST distinguish at least:
+- permission to retain a copy;
+- permission to make a copy available for public download;
+- permission to redistribute or mirror;
+- permission to transform or create derivatives;
+- permission to execute or provide hosted inference;
+- restrictions on metadata or supporting evidence disclosure;
+- privacy and personal-data constraints;
+- jurisdictional or legal restrictions.
+
+These are separate dimensions. A license claim is evidence, not an automatic legal conclusion. Public availability at the source is not redistribution permission.
+
+A candidate with unresolved redistribution rights MUST NOT be treated as freely redistributable. If it cannot meet the Core public-download consequence, the archive may consider a Historical Registry record or a separately scoped restricted record under policy; it must not mislabel that outcome as ordinary Core admission.
+
+### 32.6 Security and integrity review
+
+Review may consider:
+- malicious or malformed package risks;
+- integrity reference and verification findings;
+- publisher/release authenticity evidence;
+- supply-chain concerns;
+- known malicious content or deceptive packaging;
+- sensitive embedded data or secrets;
+- limits of static inspection.
+
+Admission is not a safety certification. A risk may be disclosed and managed under published policy; the decision must not imply that all future use is safe.
+
+### 32.7 Portfolio and sustainability
+
+The decision may consider:
+- current collection coverage and redundancy;
+- expected storage, bandwidth, and verification cost;
+- long-term funding and operational feasibility;
+- independent replication opportunities;
+- whether preservation can be scoped sustainably without undermining the Core Archive.
+
+Cost is a legitimate constraint but MUST NOT become a hidden popularity filter or grant funders control over admission. Funding or sponsorship may provide evidence or resources, but MUST NOT purchase a guaranteed admission decision or privileged deletion authority.
+
+## 33. Admission authority and separation of powers
+
+### 33.1 Initial decision authority
+
+For the initial operating phase:
+
+- D-01 owns the canonical archive admission decision and archive record.
+- The designated Tessera archive-curation authority makes the final decision under published criteria and documented process.
+- D-02 supplies intake, package, and completeness records.
+- D-03 supplies identity, publisher, release, and integrity-related verification records within its domain.
+- D-04 supplies storage, copy, and retrieval observations; these do not decide admission.
+- D-09 supplies historical, research, contextual, and evidence records.
+- D-08 supplies scoped authorization and disclosure determinations.
+- D-11 owns institutional/governance policy records and may establish or revise the governance framework, but must not silently rewrite an individual archive decision or gain an unrestricted content-erasure power.
+- D-06 may expose an admission projection but is never the admission authority.
+
+Community members, independent researchers, publishers, and operators MAY submit candidates, evidence, corrections, and review requests. Such participation does not automatically grant decision authority.
+
+### 33.2 Authority is scoped
+
+A decision-maker's authority must be scoped by:
+- collection;
+- candidate and version/artifact scope;
+- applicable policy version;
+- decision type;
+- time/authorization validity;
+- conflict-of-interest constraints.
+
+Authentication alone does not authorize admission. A storage operator, index maintainer, funder, publisher, or Hub administrator cannot admit or remove an archive record merely through control of infrastructure or presentation.
+
+### 33.3 Conflicts of interest
+
+Where a material conflict of interest is disclosed or established under applicable governance policy:
+- the conflict and its scope SHOULD be recorded;
+- the affected decision-maker SHOULD recuse from that decision;
+- any replacement authority must be designated through the established process;
+- the decision record should disclose the recusal and replacement process to the extent permitted.
+
+This contract does not define the full investigation or governance procedure; it consumes the applicable governance records.
+
+### 33.4 No hidden emergency override
+
+No interface or operational role may silently bypass the admission authority and history requirements through an undocumented emergency flag or unrestricted administrator override.
+
+A security or legal restriction may affect disclosure or distribution under a separately defined authority. It does not silently rewrite the historical fact that an admission decision was made.
+
+## 34. Admission decision outcomes
+
+A decision MUST use an explicit outcome and scope. Suggested outcomes include:
+
+| Outcome | Meaning |
+|---|---|
+| Admitted to Core | The identified scope is accepted into the Core Model Collection, triggering the public-download policy subject to separately recorded constraints. |
+| Included in Historical Registry | The historical record is accepted; no implication of retained or redistributable files. |
+| Admitted to both (scoped) | Separate Core and Historical Registry records/scopes are created with explicit relationships. |
+| Deferred / Pending | A decision is not yet made because specified evidence, rights clarification, review, or operational conditions remain unresolved. |
+| Declined | The candidate is not admitted to the specified collection under the stated policy and rationale. |
+| Partially admitted | Only explicitly identified artifacts, components, or version scope are admitted; exclusions are recorded. |
+| Withdrawn by submitter | The submitter withdraws their request; this does not erase evidence or prevent independent historical consideration where policy permits. |
+| Superseded decision | A later decision changes the current disposition for a stated scope; the earlier decision remains in history. |
+
+A decision outcome MUST NOT use ambiguous labels such as “approved” without naming the collection and consequence.
+
+Declined or deferred candidates may be reconsidered when material new evidence, rights information, artifact availability, or policy changes arise.
+
+## 35. Canonical operations and interface responsibilities
+
+| Operation | Owner | Purpose | Required semantic result |
+|---|---|---|---|
+| SubmitArchiveCandidate | D-01, accepting submissions from authorized clients/sources | Create a candidate for a stated collection/scope. | Candidate reference and intake/review state; no admission implied. |
+| RegisterCandidateEvidence | D-09 or relevant evidence-owning domain | Attach source-attributed evidence and context. | Evidence references; no automatic eligibility or decision. |
+| AssessEligibility | D-01 using D-02/D-03/D-08/D-09 inputs | Evaluate published baseline criteria. | Eligible, ineligible, pending, or not assessable with criteria/version. |
+| AssessPortfolioFit | D-01 | Evaluate contribution and opportunity cost relative to the archive portfolio. | Scoped assessment with rationale and uncertainty. |
+| RequestAdmissionReview | D-01 | Initiate formal review for a candidate. | Review record and responsible authority. |
+| RecordAdmissionDecision | D-01 | Commit an authorized disposition. | Immutable-in-history decision reference, outcome, scope, policy, rationale, evidence. |
+| CreateArchiveRecord | D-01 | Create Core and/or Historical Registry record from a decision. | Explicit collection record and included/excluded scope. |
+| RequestReassessment | D-01 | Request review based on new evidence, correction, changed conditions, or policy. | Reassessment case linked to prior decision. |
+| RecordAdmissionReassessment | D-01 | Append a new decision or reaffirmation. | New decision linked to prior history; no silent overwrite. |
+| GetArchiveRecord | D-01 | Retrieve canonical archive record and decision history. | Authoritative record with separate status dimensions and freshness. |
+| PublishAdmissionProjection | D-06 | Expose a searchable view of canonical admission records. | Derived projection referencing decision and archive record versions. |
+
+A client MAY submit a candidate without being able to decide it. A successful submission response MUST NOT be displayed as admission.
+
+## 36. Admission lifecycle and transitions
+
+The lifecycle below is proposed semantic behavior. A concrete implementation may use different internal workflow states if it preserves the same distinctions.
+
+| Transition/action | Trigger | Authority | Preconditions | Side effects and evidence |
+|---|---|---|---|---|
+| Candidate identified | Monitoring, community submission, publisher submission, or curator discovery | D-01 records candidate; source remains attributed | Sufficient reference to identify what is proposed, or explicitly unresolved state | Append candidate and discovery/source context. |
+| Eligibility assessed | Initial screening | D-01 under published criteria | Target collection and policy version identified | Append assessment and missing-evidence list. |
+| Review opened | Candidate passes screening or requires judgment | D-01 | Review scope, reviewer authority, and conflicts considered | Append review record and evidence set references. |
+| Additional evidence requested | Material uncertainty or missing records | D-01/reviewer within authority | Specific question and evidence need stated | Append request; candidate remains pending. |
+| Portfolio assessment completed | Candidate's collection contribution evaluated | D-01 | Relevant portfolio snapshot/context and criteria identified | Append assessment; no decision implied. |
+| Decision recorded | Review reaches disposition | Authorized archive-curation authority | Authority, scope, policy, rationale, evidence, rights/disclosure conditions recorded | Append Admission Decision. |
+| Core archive record created | Core admission decision | D-01 | Exact artifact/version scope and public-download consequence evaluated | Create Core record; trigger download-policy state subject to separately recorded constraints. |
+| Historical registry record created | Historical Registry decision | D-01 | Historical scope and file-retention limitations explicit | Create Registry record with no false file availability implication. |
+| Decision deferred | Evidence/rights/review incomplete | Authorized archive-curation authority | Reason and required next conditions identified | Append pending disposition; no admission implied. |
+| Decision declined | Criteria not met or risk/feasibility/portfolio rationale | Authorized archive-curation authority | Reason, scope, policy version, and material uncertainty recorded | Append decline; reconsideration remains possible. |
+| Reassessment opened | New evidence, correction, key compromise, rights change, artifact recovery, or policy revision | D-01 or authorized requestor | Prior decision and reassessment trigger identified | Append reassessment case. |
+| Decision reaffirmed or changed | Reassessment completed | Authorized archive-curation authority | New evidence and effects on prior scope considered | Append new decision; prior decision remains. |
+| Registry record linked to Core | Files later acquired and admitted | D-01 | New Core decision exists; exact scope linked | Retain registry history and link new Core record. |
+
+A state transition MUST be recorded only after its preconditions and authority are checked. A failed review or unavailable dependency must not create an admission decision by implication.
+
+## 37. Public download consequence and rights separation
+
+### 37.1 Core admission triggers public-download policy
+
+The accepted strategic rule is that Core admission automatically triggers public download availability under the archive's published policy, without a second discretionary administrative approval.
+
+The contract interprets this as follows:
+
+1. The admission decision includes an explicit Core scope and records the public-download consequence.
+2. The system MUST NOT create a hidden second curator approval gate after Core admission merely to decide whether the admitted artifacts may be downloaded.
+3. The policy consequence applies only to the admitted Core scope, not to every artifact associated with the model or to every upload.
+4. The consequence is subject to separately represented rights, legal, privacy, and security restrictions established under the applicable policy.
+5. If a required restriction makes public download impermissible or unresolved, the candidate cannot be represented as ordinarily public-download-enabled Core admission. The decision must be deferred, declined, or explicitly scoped under a published restricted-case policy.
+6. A public-download state is not proof that every independent mirror or provider currently serves the artifact.
+7. The Hub is one access interface, not the exclusive authority or sole distribution path.
+
+### 37.2 Rights dimensions remain independent
+
+The archive decision MUST NOT infer any of the following from admission alone:
+- legal ownership;
+- license validity;
+- permission to modify;
+- permission to redistribute outside the stated archive policy;
+- permission to use for commercial purposes;
+- permission to execute or host inference;
+- permission to publish supporting private evidence.
+
+Rights assertions are separately owned/evidenced and may be unknown, conflicting, scoped, or jurisdiction-dependent.
+
+### 37.3 Later rights or legal changes
+
+If new evidence indicates that public download may be restricted:
+- D-08 evaluates and records the applicable access/disclosure restriction under its authority;
+- D-01 records the impact on the archive record and any reassessment;
+- the historical admission decision remains visible as a historical decision;
+- the current access state is represented separately from the historical decision;
+- independent copies cannot be promised to be recalled or deleted.
+
+The contract does not define a universal legal takedown mechanism or guarantee that every independent node can enforce the same restriction. That limitation must be disclosed honestly.
+
+## 38. Separation from preservation, integrity, provenance, discovery, and execution
+
+Admission is one axis among several independent axes.
+
+| Dimension | Owning domain | What it answers | What admission does not prove |
+|---|---|---|---|
+| Archive admission | D-01 | Was this scope accepted into Core or Historical Registry? | File integrity, current availability, legality, safety, or execution success. |
+| Artifact identity | D-03 | Which model/version/artifact is referenced? | Authenticity or preservation. |
+| Publisher/release authenticity | D-03 | What evidence supports the claimed origin? | Truth of every publisher statement or safety. |
+| Artifact integrity | D-03, using D-02/D-04 evidence | Do these exact bytes match a stated reference under a method? | Publisher identity, rights, or completeness. |
+| Package completeness | D-02 | Which components are present/missing relative to a scope/criteria? | Runtime compatibility or all possible dependencies. |
+| Rights and disclosure | D-08, with evidence from D-09 | What may be retained, accessed, downloaded, redistributed, transformed, or executed? | Archive admission or integrity. |
+| Preservation copies | D-04 | What copies have been declared, observed, checked, or retrieved? | Permanent survival. |
+| Discovery projection | D-06 | How can users find and compare records? | Canonical admission or preservation authority. |
+| Execution | D-10 | What happened when exact artifacts were run under a stated environment? | Archive admission, reproducibility, or general safety. |
+
+A Core record may therefore be admitted while current retrieval is degraded, provided the admission decision's scope and preservation intent remain accurately represented. Conversely, a fully retrievable public artifact may remain outside Core because it has not been admitted.
+
+## 39. Conflict, reassessment, and correction
+
+### 39.1 Conflicting evidence
+
+Conflicting evidence MUST be retained with source attribution and scope. The admission authority may decide under published criteria despite unresolved uncertainty, but MUST document:
+- which conflict remains unresolved;
+- why it does or does not prevent the decision;
+- what assumptions or limitations affect the outcome;
+- whether reassessment is warranted if new evidence appears.
+
+### 39.2 Policy changes
+
+A new admission policy version applies according to its stated effective scope. It does not silently rewrite old decisions. Reassessment may be initiated where policy explicitly requires or where a material change justifies it.
+
+### 39.3 Decision correction
+
+An erroneous decision is corrected through a new linked decision/correction record. The prior decision remains historically represented, including its policy basis and known rationale, subject to disclosure constraints.
+
+### 39.4 Appeal and review
+
+A request for review or appeal is a request to reconsider under the applicable governance process. It does not automatically suspend, reverse, or erase the original decision. The result and authority of the review must be recorded separately.
+
+### 39.5 No automatic deletion
+
+No admission lifecycle operation may be interpreted as a global delete command for independently held copies. A Core record may have its current access or preservation state changed under applicable policy, but the historical admission record and independent-copy limitations remain explicit.
+
+## 40. Partial, unknown, and failure semantics
+
+Required behavior includes:
+
+- Candidate identity is ambiguous: register an unresolved candidate or request clarification; do not merge it with a similarly named model.
+- Candidate evidence is incomplete: record pending or not-assessable status; do not infer eligibility.
+- Rights are unknown: do not infer public redistribution permission from source availability.
+- Some artifacts are complete and others missing: allow a scoped partial decision only if published policy permits and exact inclusions/exclusions are recorded.
+- A model is historically important but files cannot be preserved: consider Historical Registry without implying file possession.
+- A candidate is popular but has no demonstrated historical/portfolio value: popularity alone does not compel admission.
+- Publisher disappears: record source availability and potential loss risk; do not infer rights or auto-admit.
+- Storage provider reports a copy: treat as a storage observation, not admission or proof of retrievability.
+- Integrity check fails: preserve the finding and determine whether it blocks or qualifies the proposed Core scope; do not silently replace the reference bytes.
+- Admission review service is unavailable: retain pending state; do not treat timeout as approval.
+- Decision commit times out: resolve outcome by operation reference before retrying to avoid duplicate or contradictory decisions.
+- Index is stale: expose stale projection; canonical archive decision remains authoritative.
+- New rights restriction appears after admission: record a scoped current access restriction and reassessment; do not rewrite the historical decision.
+- Curator conflict of interest is identified: record recusal/reassignment under governance policy; do not allow an unauthorized replacement to decide.
+- Community recommendations conflict: preserve material evidence and dissent; decision authority remains as defined for the phase.
+- A prior decline is reconsidered after new files become available: create a new review and decision linked to the prior outcome.
+
+## 41. Required conformance cases
+
+An implementation conforming to this contract must demonstrate at least:
+
+| Case | Expected behavior |
+|---|---|
+| New upload submitted | Intake/candidate only; not automatically Core admission. |
+| Core admission decision recorded | Core archive record created for explicit scope; public-download policy consequence recorded without a second discretionary gate. |
+| Historical Registry inclusion | Registry record clearly states no implication of retained or downloadable files. |
+| Model in both collections | Separate linked records with distinct scopes. |
+| Public model not admitted | Remains outside Core despite source availability and download popularity. |
+| Publisher disappeared | Loss-risk evidence may be recorded; no automatic rights transfer or admission. |
+| Popularity high, significance unclear | Popularity alone does not force admission. |
+| Historically significant model files unavailable | Registry inclusion may be decided without claiming file preservation. |
+| Partial artifact package | Exact partial scope and omissions disclosed; no blanket completeness claim. |
+| Unknown redistribution rights | No ordinary public-download-enabled Core admission is inferred. |
+| Conflicting authenticity evidence | Decision references both sides and documents unresolved uncertainty. |
+| Integrity mismatch | Mismatch finding remains separate; no majority-vote replacement of reference fingerprint. |
+| Storage receipt only | Does not prove Core admission or current retrievability. |
+| Admission policy changes | Prior decision retains original policy version; new review is explicit. |
+| Candidate declined then new evidence appears | New review/decision linked to earlier decline. |
+| Curator conflict of interest | Recusal and authorized replacement are recorded. |
+| Index reports stale status | Index does not alter canonical archive record. |
+| Legal/privacy restriction after admission | Current restriction and reassessment are recorded separately from historical decision. |
+| Deletion request affecting one operator | Cannot imply deletion of independent copies or erase historical admission evidence. |
+| Decision operation times out | Client resolves operation outcome before retrying. |
+
+## 42. Traceability
+
+This contract primarily supports:
+
+- **ARCH-001:** distinguish Core Model Collection from Historical Registry and never imply file availability for registry-only records.
+- **ARCH-004:** keep admission, preservation, retrieval, integrity, provenance, redistribution, and execution distinct.
+- **ARCH-005:** preserve historical decisions and corrections.
+- **ARCH-006:** retain rationale, evidence, and uncertainty behind selection and preservation decisions.
+- **ARCH-007:** represent historical significance and ecosystem diversity beyond popularity.
+- **ART-004:** do not infer redistribution permission from public availability, publisher disappearance, or successful download.
+- **ART-005:** represent incomplete, unavailable, restricted, or external components explicitly.
+- **IDV-002 / IDV-003 / IDV-004:** separate identity/integrity/authenticity and preserve scoped source evidence and uncertainty.
+- **STR-001–STR-007:** distinguish declared, observed, integrity-checked, and recently retrievable copies; admission does not imply permanent availability.
+- **IDX-001–IDX-004:** discovery projections reference canonical archive records and disclose freshness without acquiring authority.
+- **SEC-004 / SEC-005 / SEC-006:** scoped privacy, restricted evidence, and honest failure semantics.
+- **GOV-001–GOV-006:** separation of institutional, governance, operational, and decision authority; traceable review and conflicts.
+- **ECO-001–ECO-004:** sustainable preservation and funding independence; no purchased admission or deletion authority.
+
+No new requirement identifiers are introduced. Requirements potentially suggested by the threat model must be reconciled against the existing matrix before any IDs are assigned.
+
+## 43. Cross-domain interaction flow
+
+A representative Core admission flow is:
+
+1. D-01 creates or receives an Archive Candidate and identifies the proposed collection and scope.
+2. D-02 supplies intake records, manifest revisions, completeness assessments, and parser/security limitations.
+3. D-03 supplies model/version/artifact identity resolution, publisher/release claims, and scoped integrity/authenticity findings.
+4. D-09 supplies historical context, source evidence, research significance, conflicts, and independent assessments.
+5. D-08 evaluates rights, disclosure, privacy, and authorization conditions relevant to retention and public download.
+6. D-04 supplies feasibility and existing copy/retrieval observations; these inform planning but do not establish admission.
+7. D-01 evaluates eligibility and portfolio fit, conducts review, and records the authorized decision with rationale and exact scope.
+8. If Core admission is granted, D-01 creates the Core Archive Record and triggers the public-download policy consequence for the admitted scope, subject to separately recorded restrictions.
+9. If Historical Registry inclusion is granted, D-01 creates a registry record that explicitly describes file-retention and redistribution limitations.
+10. D-06 publishes a derived discovery projection referencing the canonical record and its freshness.
+11. D-04 may then coordinate preservation copies and later report observations; actual preservation and retrieval status remain independently measured.
+12. New evidence, rights changes, artifact recovery, or policy revisions may trigger reassessment without erasing the original decision.
+
+## 44. Open design and technical decisions
+
+The following remain open:
+
+- exact published admission criteria and how often they are reviewed;
+- portfolio assessment methodology and any optional quantitative scoring;
+- formal review stages, quorum, and reviewer assignment rules;
+- appeal/reconsideration process details under governance;
+- exact treatment of restricted Core records and whether a separate restricted collection class is needed;
+- rights assessment policy and jurisdiction-specific legal review;
+- public-download enforcement and independent distribution policy mechanics;
+- whether a partial artifact package can qualify for Core admission and under what minimum scope;
+- preservation-tier requirements attached to admission classes;
+- cost thresholds and portfolio capacity rules;
+- criteria for urgency and preservation-loss risk;
+- community participation and evidence-submission interfaces;
+- governance transition from initial institutional curation to future distributed authority.
+
+These are open design/policy decisions, not permission to invent defaults in implementation. The accepted strategic constraint remains: Core admission carries the public-download policy consequence, while rights and other restrictions are represented separately and honestly.
+
+## 45. Status and limitations
+
+This contract defines the semantic boundary for archive admission and the two archival collections. It does not claim that admission criteria, governance mechanisms, legal interpretations, storage arrangements, or public distribution systems have been implemented or independently validated.
+
+The next contract is **Preservation & Retrieval**, which will define copy lifecycle states, observation freshness, integrity checks, retrieval evidence, operator and infrastructure independence, recovery, and migration—without allowing an admission decision or provider receipt to overstate actual preservation.
