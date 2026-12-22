@@ -267,7 +267,7 @@ The following are logical dependencies, not deployment or service-call decisions
 
 ## 9. Open technical decisions register
 
-No option in this section is selected. These are decision areas that require later evidence and comparative analysis.
+The register below identifies the decision areas. Their consolidated first-release dispositions and recommended technology direction are recorded in Section 13; deferred choices remain open rather than being implied as selected.
 
 | OTD ID | Decision area | Requirements that constrain it |
 |---|---|---|
@@ -325,3 +325,125 @@ This remains an initial requirements baseline, not a complete verification speci
 6. Select and document technical decisions only after their constraints, threat implications, and trade-offs are sufficiently clear.
 
 No implementation status is implied by the presence of a requirement in this document.
+
+
+## 13. Consolidated First-Release Technology Comparison & Recommendation
+
+**Status:** Consolidated recommended baseline for the first usable Model Hub + CLI release. This section resolves the technology direction only to the level needed for a coherent first release. It does not authorize implementation, claim that a component already exists, select vendors, or close decisions that require implementation evidence.
+
+### 13.1 Decision principles and hard gates
+
+The recommendations are evaluated against the criteria in Architecture Baseline §14: correctness and scope, portability/interoperability, security/privacy, integrity/provenance, failure behavior, replaceability, operational burden, maturity/maintenance, performance/scale, cost/sustainability, licensing/governance, and long-term preservation.
+
+The following are hard gates, not scoreable preferences:
+
+1. No mandatory first-party Hub, identity provider, index, storage provider, gateway, or hosted service for independent verification and compatible participation.
+2. Canonical records and domain authority remain separate from search projections, provider locations, and application interfaces.
+3. Exact artifact integrity is independently verifiable after acquisition, transfer, repair, and migration.
+4. Untrusted intake and artifact inspection are resource-bounded and isolated from privileged application control and canonical persistence.
+5. Hub and CLI expose equivalent domain outcomes; local verification remains possible without the official Hub when required inputs are available.
+6. Long-running and externally dependent operations preserve pending, partial, conflict, timeout/unknown, denied, unavailable, and failed outcomes.
+7. Portable records, schemas, evidence, and conformance fixtures remain usable by independent implementations.
+8. Core Archive remains independent of execution-market revenue and any one storage network.
+
+A candidate that violates a hard gate is not acceptable merely because it is faster, cheaper, or easier to deploy.
+
+### 13.2 Recommended first-release stack
+
+| Area | Recommended baseline | Alternatives considered / disposition |
+|---|---|---|
+| Implementation language | TypeScript on a supported Node.js LTS release for the first-party API, Hub application logic, and CLI | Rust is a strong option for specialized verifiers or hostile-format parsers, but introducing a second implementation language is deferred unless parser isolation, library review, or measured performance demonstrates a concrete need. Keep domain contracts and conformance fixtures language-neutral. |
+| Web client | React with TypeScript, consuming the documented HTTP API | Keep the UI replaceable. Do not put canonical domain semantics exclusively in client code or require a specific server-rendering platform. |
+| API server | A modular TypeScript application using a lightweight HTTP framework; Fastify is the preferred initial candidate | Avoid microservices, GraphQL as the canonical interface, and gRPC as the default public API. Framework choice must not define domain ownership. |
+| Domain/application structure | Modular monolith with explicit domain modules, owned records, command/query interfaces, and internal authorization checks | Do not split the twelve logical domains into twelve services. Use separate processes only for genuine trust, resource, or operational isolation boundaries. |
+| CLI | TypeScript CLI using the same domain/application contracts where appropriate; support remote compatible endpoints and local verification | The CLI must not be a thin Hub-only wrapper. Machine-readable output and local verification are first-release requirements. |
+| Canonical persistence | PostgreSQL as the transactional canonical-record store; relational columns for identity, ownership, lifecycle, and relationships; JSONB only for appropriately versioned extensible payloads | Prefer over a document database as the sole canonical store because Tessera requires transactions, explicit relationships, ownership, and append-preserving history. Keep schemas and exports independent of PostgreSQL. |
+| Initial search/index | PostgreSQL full-text and structured search, with GIN where appropriate; treat all search results as derived projections | Do not add Elasticsearch/OpenSearch at launch. Introduce a dedicated index only when multilingual relevance, query scale, or indexing workloads demonstrate that PostgreSQL is insufficient. Keep export/rebuild and a replaceable index interface from day one. |
+| Canonical record exchange | JSON with versioned JSON Schema 2020-12; JCS (RFC 8785) for defined deterministic hashing/signing representations | Deterministic CBOR (RFC 8949) remains the principal alternative for a future compact/binary profile. Do not invent a bespoke serialization format. JCS constraints and Unicode/number semantics must be explicitly tested. |
+| Logical record identifiers | Opaque UUIDv4-class identifiers generated independently | UUIDv7 is not the default because its embedded timestamp exposes creation-time information. Record timestamps remain separate attributed evidence. Content digests, CIDs, URLs, and provider keys are not record IDs. |
+| Artifact descriptors | Tessera-owned manifest semantics; borrow the useful descriptor pattern of media type, digest, and size | Do not adopt OCI image manifests wholesale or make an OCI registry a prerequisite. |
+| Integrity | SHA-256 as the initial required whole-artifact digest profile, with algorithm and byte-scope identifiers recorded and a multi-digest migration path | SHA-512 and SHA-3 may be added as supplementary profiles after interoperability and performance testing. A digest is not publisher identity, provenance, permission, or safety evidence. |
+| Signatures and attestations | DSSE envelope with in-toto Statement/predicate structures for applicable provenance and supply-chain claims | COSE is the principal compact/binary alternative; JWS is useful where a concrete web interoperability need exists. Do not invent a Tessera signature envelope. |
+| Publisher identity and trust | Multiple attributable, scoped, time-qualified identity/key bindings; support publisher-controlled long-lived keys and optional keyless/workload-identity evidence | No single OIDC provider, certificate authority, Sigstore service, or transparency log is mandatory. Sigstore bundles are an optional evidence profile. |
+| Key and authority separation | Distinct key purposes for publisher release signing, archive admission, protocol roots, operator authentication, and user credentials; TUF-inspired role separation, expiry, rollback protection, and root rotation | Threshold signing is reserved for high-impact roles where the independence and operational burden justify it; not every publisher action requires multi-party signing. |
+| Authentication and authorization | Authentication adapters may support standard OIDC-compatible identity providers for first-party account UX; authorization remains scoped and enforced by the domain owning the operation | No global identity is required for public read or local verification. No external IdP becomes a protocol trust root. Capability/token representation and revocation details remain profile-level choices. |
+| External API | HTTP resource-oriented API with JSON, described by OpenAPI 3.1.x; RFC 9457-compatible problem details plus Tessera domain outcome fields | HTTP is the first external client API, not the universal peer protocol. Keep transport, API version, record schema, and protocol version separate. |
+| Long-running work | Durable operation records in PostgreSQL, with a separately runnable worker process and explicit operation references/status resources | No mandatory Kafka, RabbitMQ, or other broker at launch. Use a transactional outbox or equivalent durable notification record where projections/notifications need reliable handoff. |
+| Artifact transfer | Separate data plane using streaming and resumable transfer where supported; verify locally after retrieval | Do not send model binaries through ordinary JSON metadata endpoints. A provider response is not a completed, verified retrieval. |
+| Storage adapters | Operator-managed filesystem/object storage baseline plus a generic S3-compatible object-storage adapter | Keep provider credentials and locations outside canonical identity. Do not require a Tessera-owned bucket. |
+| Decentralized storage integration | IPFS/Kubo as the first candidate integration, behind D-04's provider-neutral adapter; record pin/retention and retrieval observations independently | IPFS is addressing/routing/transfer infrastructure, not proof of permanent retention. Filecoin, Arweave, and BitTorrent are not mandatory first-release integrations; assess separately when their lifecycle and economics are justified. |
+| Peer discovery and coordination | Configurable, multiple HTTP-based discovery/index sources and portable endpoint/service descriptions | Defer DHT/libp2p selection, full P2P synchronization, global consensus, and blockchain-based identity. The first release does not need a globally synchronized network. |
+| Intake and admission | Asynchronous intake workflow; quarantine; bounded metadata/package inspection in a separate low-privilege process/container; human-controlled archive admission | Do not execute submitted models as part of intake. Structural validation, completeness assessment, rights review, and archive admission remain distinct outcomes. |
+| Temporal evidence | Preserve asserted, observed, and recorded time separately, with source and uncertainty; use interoperable UTC timestamp representation | No global clock, timestamp authority, logical clock, or total event order is assumed. Receipt time does not overwrite claimed occurrence time. |
+| Deployment | One modest Linux deployment using OCI-compatible containers where useful; application, PostgreSQL, and worker responsibilities remain logically separated | No mandatory Kubernetes, multi-region active-active, distributed database, or microservice fleet. Separate workers/services only when isolation or measured load requires it. |
+| Observability | OpenTelemetry instrumentation with vendor-neutral export; structured logs and metrics with explicit redaction and retention | Avoid making a single monitoring vendor a runtime dependency. Do not place secrets, restricted artifact content, or unnecessary personal data in telemetry. |
+| Backup and recovery | Encrypted PostgreSQL backups plus portable canonical exports; rebuildable index; independent artifact copies and retrieval/verification drills | A backup job is not proof of recoverability. Define and test recovery by data class before making numeric RPO/RTO or SLO commitments. |
+
+### 13.3 Why this combination is preferred
+
+The recommended combination minimizes first-release operational complexity while preserving the independence boundaries that make Tessera different from an ordinary centralized model catalog.
+
+- **Modular monolith + PostgreSQL** gives transactional canonical records and clear domain ownership without multiplying network failure modes. PostgreSQL supports relational data and JSON processing in the same transactional system; its GIN indexing and full-text facilities provide a credible initial search baseline. This is not a claim that PostgreSQL will satisfy every future discovery workload.
+- **TypeScript across the first-party application and CLI** reduces language and contract duplication for the first usable product. It is a delivery/maintenance recommendation, not a protocol requirement. A second independent implementation remains possible because schemas, test vectors, and protocol semantics are language-neutral.
+- **JSON Schema + JCS** favors inspectability and broad tooling for records exchanged by people, scripts, and independent operators. Deterministic CBOR remains available if actual size or constrained-runtime measurements justify a binary profile.
+- **HTTP + OpenAPI** makes the first external interface usable by browsers, CLI tools, and independent clients. Long-running work is represented as durable operations; artifact bytes use a separate transfer path.
+- **DSSE/in-toto + optional Sigstore** reuses established evidence structures while avoiding mandatory dependence on one identity or transparency service.
+- **PostgreSQL-backed asynchronous operations without a mandatory broker** handle disconnected clients and retries while avoiding a new central operational dependency.
+- **Filesystem/object storage + an IPFS adapter** allows a practical first deployment and a decentralized integration path without making any single network canonical or mandatory.
+- **Vendor-neutral observability and portable backups/exports** reduce operational lock-in and support independent recovery.
+
+Official documentation supports the relevant standards and capabilities: UUIDv4/UUIDv7 are defined in RFC 9562; JCS in RFC 8785; deterministic CBOR in RFC 8949; JSON Schema 2020-12 is the current JSON Schema specification; OpenAPI 3.1.1 describes language-independent HTTP APIs; PostgreSQL documents transactional JSON support and GIN/full-text indexing; DSSE and in-toto define interoperable signing/attestation structures; IPFS documentation distinguishes content addressing, pinning, and retrieval; and OpenTelemetry is designed for vendor-neutral instrumentation. These references establish capabilities, not proof of Tessera-specific suitability or completed integration.
+
+### 13.4 OTD dispositions
+
+| OTD | Disposition | First-release treatment |
+|---|---|---|
+| OTD-001 | First-release decision required | Opaque UUIDv4-class logical IDs; distinct artifact fingerprints, CIDs, URLs, and provider references. |
+| OTD-002 | First-release decision required | JSON + JSON Schema 2020-12; JCS for specified cryptographic representations; Tessera-owned manifest semantics. |
+| OTD-003 | First-release baseline with later expansion | Filesystem/object-storage adapters and IPFS candidate integration; no final replication count, durability promise, or mandatory storage network. |
+| OTD-004 | Deferred beyond minimum boundary | Configurable multiple discovery sources and HTTP endpoint descriptions; full peer discovery/coordination stack deferred to P2. |
+| OTD-005 | First-release decision required, with cryptographic profile validation | SHA-256 initial digest profile; DSSE/in-toto direction; signature algorithm/library and long-term renewal profile require implementation-level review and conformance tests. |
+| OTD-006 | First-release baseline with later expansion | Domain-owned authorization, scoped capabilities, optional OIDC-compatible first-party login, and separated key purposes; detailed cross-operator delegation/revocation profiles staged. |
+| OTD-007 | First-release baseline with later expansion | Replaceable PostgreSQL-backed index, export and rebuild; broad federation and specialized search engines deferred until demonstrated need. |
+| OTD-008 | First-release baseline with later expansion | Separate version dimensions, additive compatibility, capability declaration, OpenAPI-described HTTP API, and open conformance fixtures; full network protocol governance/negotiation details staged. |
+| OTD-009 | First-release decision required | Quarantine, bounded isolated inspection, asynchronous status, separate completeness and admission decisions, and human-controlled Core Archive admission. |
+| OTD-010 | First-release decision required | Typed evidence, source attribution, asserted/observed/recorded time distinction, append-preserving correction and conflict handling; no global ordering algorithm. |
+| OTD-011 | Deferred (P2/P3) | Model execution/provider abstraction is outside the first-release core and must not become an archive dependency. |
+| OTD-012 | Policy/governance decision outside technology stack | Preserve authority and decision records; do not select DAO, token voting, legal structure, or governance machinery as part of stack selection. |
+| OTD-013 | Economics/policy decision outside technology stack | Measure provider and preservation costs; defer tokenomics, incentive mechanisms, and revenue assumptions. |
+| OTD-014 | Deferred / separately scoped | Dataset preservation remains outside first-release binary-artifact scope unless a specific rights-cleared, costed use case is approved. |
+
+### 13.5 Alternatives explicitly not recommended for the first release
+
+- Twelve independently deployed microservices, Kubernetes, a distributed SQL database, or active-active multi-region writes without measured requirements.
+- Kafka/RabbitMQ or another mandatory message broker before a real independent-consumer workload exists.
+- Elasticsearch/OpenSearch as a mandatory first-release search dependency.
+- GraphQL as the canonical write API or gRPC as the default public API.
+- A bespoke metadata, manifest, signature, or serialization format.
+- A single content address, storage provider, gateway, index, identity provider, or blockchain contract as canonical authority.
+- Full P2P synchronization, DHT, global consensus, DAO, token-gated participation, or execution marketplace in the first release.
+- Treating IPFS pinning, a provider receipt, an upload response, or a storage proof as equivalent to recently verified retrieval.
+- Executing untrusted model artifacts during intake or treating structural validation as archive admission.
+
+### 13.6 Remaining evidence-dependent decisions
+
+The recommendation intentionally leaves the following implementation-level choices open until a concrete implementation and team/tooling context are available:
+
+1. Exact TypeScript framework/package versions and build tooling.
+2. Exact database schema, migration tooling, PostgreSQL version, and index definitions.
+3. Exact API routes, operation-state schema, idempotency retention, and pagination conventions.
+4. Exact authentication/session library, OIDC provider integrations, capability token representation, and revocation behavior.
+5. Cryptographic library, signature algorithm profile, key custody implementation, and independent implementation review.
+6. Specific archive-inspection process/container isolation mechanism and per-format resource budgets.
+7. Specific filesystem/object-storage provider and IPFS deployment/operator arrangement.
+8. Measured search relevance and scale thresholds for adopting a dedicated search engine.
+9. Numeric SLOs, RPO/RTO, replication targets, and preservation service commitments.
+10. Production hosting provider and cost model.
+
+These are not reasons to reopen the architecture phase. They are bounded implementation and validation decisions under the accepted baseline.
+
+### 13.7 Decision status and limitations
+
+This section records a recommended first-release technology direction. It does not claim that the selected stack has been implemented, benchmarked, security-audited, deployed, or tested for interoperability. No repository application source, production deployment, or deployed contract was inspected as part of this comparison. In particular, no claim is made about the semantics or security of the existing Sepolia contracts.
+
+The next work, when implementation is explicitly authorized, should apply this recommendation to the existing repositories and validate it through representative schemas, conformance fixtures, threat-driven tests, independent verification, parser/resource-limit tests, and operational recovery exercises. That is implementation and validation work—not another architecture-design phase.
