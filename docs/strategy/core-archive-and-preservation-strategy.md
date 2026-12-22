@@ -2790,3 +2790,22 @@ Strategic principles:
 
 These principles do not establish a fixed significance formula, mandatory weighting system, or guarantee that every historically relevant model can be preserved. They guide a plural, evidence-informed archive whose judgments can be explained and reconsidered over time.
 
+## Historical Coverage & Evolutionary Representation
+
+Tessera's archive should represent the evolution of AI model technologies and the contexts in which they developed, rather than preserving only individually prominent or currently successful models. Understanding the field requires visibility into transitions, abandoned approaches, relationships among generations, and gaps in the surviving historical record.
+
+Strategic principles:
+
+1. Represent significant stages in the evolution of model technologies, not only current leaders or widely used models.
+2. Document historical and technical relationships among model generations, architectures, research communities, and development lineages, distinguishing evidenced influence from similarity or conjecture.
+3. Preserve models that represent meaningful technical or historical transitions even when they are no longer actively used.
+4. Record discontinued, unsuccessful, or abandoned approaches when they provide material explanatory or historical value.
+5. Consider contributions from smaller institutions, independent communities, and geographically underrepresented regions.
+6. Identify gaps and biases in historical coverage; do not present the preserved collection as a complete or neutral representation of the entire field.
+7. Distinguish documented historical influence from technical resemblance, retrospective interpretation, and unverified attribution.
+8. Reassess coverage as the field evolves and additional historical evidence or previously unavailable sources emerge, while retaining prior assessments.
+9. Preserve relevant context surrounding each model's emergence, including technical, research, institutional, and economic constraints where evidence is available.
+10. Do not allow current trends or present-day popularity to silently erase, devalue, or rewrite earlier stages of the historical record.
+
+These principles do not require exhaustive preservation of every model or establish a fixed taxonomy of technological eras. They guide a transparent, revisable historical collection whose scope and gaps remain visible.
+
