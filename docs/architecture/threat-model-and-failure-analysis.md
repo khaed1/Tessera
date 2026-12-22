@@ -756,28 +756,31 @@ The following priorities are recommended for design attention. They are not a st
 3. Broader privacy-preserving participation and metadata-risk reduction.
 4. Advanced cross-network preservation and economic resilience models.
 
-## 9. Proposed new requirements to add to the traceability matrix
+## 9. Reconciliation of threat-derived requirements
 
-The existing requirements cover many threat objectives, but several operationally testable requirements should be made explicit. These are **proposals**, not yet inserted into the requirements baseline.
+The proposed additions from the initial threat review have now been reconciled against the requirements baseline. Ten new requirement identifiers were added. Two proposals were merged into existing requirements to avoid duplicate obligations.
 
-| Proposed ID | Requirement | Priority | Verification approach | Related threats |
-|---|---|---|---|---|
-| SEC-008 | Every externally supplied artifact, metadata object, protocol message, and provider response shall be processed under explicit resource limits appropriate to its operation. | P0 | Oversized, deeply nested, malformed, and adversarial-input tests | T-01, T-06, T-18 |
-| SEC-009 | Security-sensitive parsing and inspection shall not require execution of submitted artifact code; risky processing shall be isolated from unrelated secrets and privileged operations. | P0 | Architecture review, sandbox escape tests, and malicious package fixtures | T-01, T-15 |
-| STR-008 | Preservation status shall distinguish declared storage, observed copy, integrity-checked copy, and recently retrievable copy, including source and freshness. | P0 | State-transition and stale-observation tests | T-04, T-19 |
-| STR-009 | Replication and recovery workflows shall record effective independence evidence or known shared dependencies for copies where that information is available. | P1 | Correlated-provider and shared-control scenario tests | T-05, T-14 |
-| IDV-007 | Publisher key compromise, revocation, transition, and recovery claims shall be represented as scoped historical events without erasing earlier evidence. | P1 | Key compromise and transition simulation | T-02, T-16 |
-| IDX-005 | Discovery interfaces shall expose source, freshness, and verification limitations and shall not imply archive admission or availability from index presence alone. | P1 | Poisoned, stale, and conflicting index tests | T-07 |
-| SEC-010 | User-facing and machine interfaces shall disclose material data transfers to external services and shall not transmit user-controlled private data beyond the authorized operation. | P1 | Network-observation and consent-boundary tests | T-08, T-10, T-20 |
-| EVD-008 | Evidence records shall distinguish independent sources from copied, derived, or commonly sourced claims where lineage is known. | P1 | Coordinated false-corroboration fixtures | T-05, T-12 |
-| GOV-007 | Material governance and privileged operational actions shall record the authority scope, applicable policy/version, actor attribution, and review history without exposing secrets. | P1 | Audit completeness and equivocation scenarios | T-13, T-23 |
-| ECO-005 | Preservation continuity reporting shall identify material funding, provider, and renewal dependencies and disclose known unfunded obligations. | P1 | Funding-loss and provider-exit scenario exercises | T-14 |
-| EXE-006 | Execution workflows shall identify material input disclosure, provider, artifact identity, and known runtime context before and after execution. | P1 | Execution data-flow and record completeness tests | T-20 |
-| ART-006 | Intake and migration records shall distinguish source bytes, derived artifacts, transformations, and completeness gaps without silently replacing the source. | P0 | Derivative and migration lineage tests | T-03, T-19 |
+| Original proposal | Reconciliation | Reason |
+|---|---|---|
+| SEC-008 | Added as SEC-008 | Explicit resource limits for untrusted external inputs. |
+| SEC-009 | Added as SEC-009 | Safe parsing and isolation of risky artifact inspection. |
+| STR-008 | Added as STR-008 | Explicitly distinguishes declared, observed, integrity-checked, and recently retrievable copies. |
+| STR-009 | Added as STR-009 | Makes effective independence and shared dependencies inspectable. |
+| IDV-007 | Added as IDV-007 | Preserves scoped publisher-key compromise and transition history. |
+| IDX-005 | Added as IDX-005 | Makes discovery source/freshness/verification limitations explicit. |
+| SEC-010 | Added as SEC-010 | Makes external data-transfer disclosure and minimization testable. |
+| EVD-008 | Added as EVD-008 | Distinguishes independent corroboration from copied/common-source claims. |
+| GOV-007 | Added as GOV-007 | Makes authority scope and review history explicit for privileged actions. |
+| ECO-005 | Added as ECO-005 | Makes material continuity dependencies and unfunded obligations reportable. |
+| EXE-006 | Added as EXE-006 | Makes execution disclosure/provider/artifact/runtime context explicit. |
+| ART-006 | Merged into ART-003 | Existing ART-003 already covers derivative identity; its scope now explicitly includes source-byte identity, migration lineage, and completeness gaps. |
+| STR-008 (copy-state wording) | Added as STR-008; related existing coverage retained | STR-002/003 remain broader integrity and observation requirements; STR-008 gives the four preservation evidence states a dedicated acceptance target. |
 
-These proposed IDs should be reconciled against the requirements matrix before insertion to avoid collisions or duplication. The threat model intentionally does not modify the requirements baseline in the same change.
+The requirements matrix is the authoritative location for the reconciled requirement wording, priority, and verification approach. This threat model retains the reconciliation rationale and threat linkage. No implementation or control effectiveness is implied by adding a requirement.
 
 ## 10. Residual risks and unavailable guarantees
+
+
 
 The following cannot be eliminated by architecture alone:
 
