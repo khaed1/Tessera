@@ -2979,3 +2979,22 @@ Strategic principles:
 10. Do not claim that Tessera has identified all training data for a model unless the available evidence genuinely supports that level of completeness; make unknowns and coverage limitations explicit.
 
 These principles do not establish a universal training-data disclosure requirement, provenance format, or method for proving dataset use. They guide a qualified, evidence-linked record of model and dataset lineage, building on the archive's existing model-completeness, external-dependency, dataset-quality, and contributor-rights principles without conflating them.
+
+## Model Behavior Drift & Service Evolution
+
+Tessera should preserve evidence of how model behavior and model-backed services change over time, including cases where a stable product name, model alias, or API endpoint conceals changes to the underlying model, weights, configuration, runtime, infrastructure, or service policies. Historical records should distinguish observed behavior from explanations of its cause and should not imply access to implementation details that were not disclosed or independently established.
+
+Strategic principles:
+
+1. Record material, evidence-supported changes in model behavior over time, linking observations to the model or service identity, version or alias, observation period, and test context where available.
+2. Distinguish changes to model weights or architecture from changes to inference settings, system prompts, runtime, hardware, infrastructure, routing, retrieval components, and surrounding service policies.
+3. Preserve disclosed or independently established identifiers for hosted model versions and deployments where available, and make clear when a provider exposes only a mutable alias or opaque service name.
+4. Retain the historical mapping of model names, product labels, API identifiers, and aliases, including renames, substitutions, deprecations, and cases where the underlying implementation is unknown.
+5. Support longitudinal comparisons using documented tests, inputs, settings, and evaluation conditions where feasible; disclose changes in methodology and avoid treating unlike observations as directly comparable.
+6. Preserve evidence of behavioral regressions, improvements, capability changes, and other material differences, while distinguishing measured observations from interpretation and causal attribution.
+7. Separate observed changes in model behavior from differences caused by runtime versions, infrastructure, system configuration, retrieval sources, or other components of the surrounding service.
+8. Retain historical observations and evaluation results when a hosted service changes, an alias is redirected, or an earlier deployment becomes inaccessible; do not silently replace the historical record with the current service state.
+9. Make verification limits explicit when Tessera cannot inspect model weights, deployment identifiers, provider-side configurations, or other internal implementation details.
+10. Do not infer that a stable name, endpoint, or version label guarantees stable weights, behavior, or output; equally, do not claim an underlying model change solely from output variation without sufficient evidence.
+
+These principles do not establish a universal behavioral-drift benchmark, testing cadence, change threshold, or method for identifying undisclosed provider-side substitutions. They complement model output reproducibility, runtime independence, and evaluation history by preserving a qualified longitudinal record of observed behavior and service evolution.
