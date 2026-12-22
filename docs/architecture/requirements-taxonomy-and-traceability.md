@@ -98,6 +98,8 @@ The initial taxonomy is:
 
 ### 6.2 Artifact intake, packaging, and completeness (ART)
 
+| ART-003 | Original artifacts shall remain distinguishable from converted, quantized, repackaged, reconstructed, or otherwise derived artifacts; intake and migration records shall preserve source-byte identity, transformation lineage, and known completeness gaps without silently replacing the source. | S-04, S-06, S-19 | P0 | Transformation and migration lineage tests; verify originals and completeness gaps remain explicit. |
+
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
 | ART-001 | Intake shall capture the artifact files and the available metadata, provenance, version, source, licensing, and release context as separate evidence-bearing fields. | S-04, S-05, S-15 | P1 | Intake fixtures with complete, partial, conflicting, and missing metadata. |
@@ -107,6 +109,8 @@ The initial taxonomy is:
 | ART-005 | The system shall represent incomplete, unavailable, restricted, or externally dependent components explicitly rather than implying package completeness. | S-06, S-14, S-15 | P1 | Incomplete-package fixtures and user-facing disclosure review. |
 
 ### 6.3 Identity, provenance, and release verification (IDV)
+
+| IDV-007 | Publisher key compromise, revocation, transition, and recovery claims shall be represented as scoped historical events without erasing earlier evidence. | S-05, S-10, S-19 | P1 | Key compromise, revocation, and transition simulations with historical verification. |
 
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
@@ -118,6 +122,9 @@ The initial taxonomy is:
 | IDV-006 | The system shall preserve publisher key and identity transition evidence where available, including rotation, loss, compromise, and ownership changes. | S-05, S-10, S-19 | P2 | Simulated key lifecycle and publisher-transition cases. |
 
 ### 6.4 Storage, replication, retrieval, and continuity (STR)
+
+| STR-008 | Preservation status shall distinguish declared storage, observed copy, integrity-checked copy, and recently retrievable copy, including the source and freshness of each observation. | S-05, S-07 | P0 | State-transition, stale-observation, and retrieval-evidence tests. |
+| STR-009 | Replication and recovery workflows shall record effective-independence evidence or known shared dependencies for copies where that information is available. | S-07, S-12, S-17 | P1 | Correlated-provider and shared-control scenario tests. |
 
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
@@ -142,6 +149,8 @@ The initial taxonomy is:
 
 ### 6.6 Discovery and indexing (IDX)
 
+| IDX-005 | Discovery interfaces shall expose source, freshness, and verification limitations and shall not imply archive admission or availability from index presence alone. | S-05, S-13 | P1 | Poisoned, stale, and conflicting index tests; presentation review. |
+
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
 | IDX-001 | Models and archival records shall be discoverable through interfaces that are separable from the storage and preservation mechanisms. | S-01, S-03 | P1 | Operate discovery against an independent test archive and vice versa. |
@@ -162,6 +171,10 @@ The initial taxonomy is:
 
 ### 6.8 Security, privacy, and authorization (SEC)
 
+| SEC-008 | Every externally supplied artifact, metadata object, protocol message, and provider response shall be processed under explicit resource limits appropriate to its operation. | S-10, S-20 | P0 | Oversized, deeply nested, malformed, and adversarial-input tests. |
+| SEC-009 | Security-sensitive parsing and inspection shall not require execution of submitted artifact code; risky processing shall be isolated from unrelated secrets and privileged operations. | S-05, S-10, S-19 | P0 | Architecture review, isolation tests, and malicious-package fixtures. |
+| SEC-010 | User-facing and machine interfaces shall disclose material data transfers to external services and shall not transmit user-controlled private data beyond the authorized operation. | S-10, S-18 | P1 | Network-observation and consent-boundary tests. |
+
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
 | SEC-001 | The architecture shall assume that participants, nodes, services, indexes, and providers may be faulty, compromised, dishonest, or unavailable. | S-01, S-10, S-20 | P0 | Threat-model coverage review and adversarial test plan. |
@@ -173,6 +186,8 @@ The initial taxonomy is:
 | SEC-007 | Cryptographic and security mechanisms shall be replaceable over time without silently invalidating or erasing historical evidence. | S-06, S-10, S-19 | P1 | Algorithm-transition and historical-evidence verification exercises. |
 
 ### 6.9 Evidence, knowledge, and evaluation (EVD)
+
+| EVD-008 | Evidence records shall distinguish independent sources from copied, derived, or commonly sourced claims where lineage is known. | S-13, S-17 | P1 | Coordinated false-corroboration fixtures and lineage review. |
 
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
@@ -186,6 +201,8 @@ The initial taxonomy is:
 
 ### 6.10 Model execution and compute ecosystem (EXE)
 
+| EXE-006 | Execution workflows shall identify material input disclosure, provider, artifact identity, and known runtime context before and after execution. | S-09, S-10, S-14 | P1 | Execution data-flow and record-completeness tests. |
+
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
 | EXE-001 | Model execution shall remain architecturally separate from Core Archive preservation and shall not be required for archive integrity, discovery, or retrieval. | S-03, S-09 | P0 | Architecture dependency review and execution-provider outage tests. |
@@ -195,6 +212,8 @@ The initial taxonomy is:
 | EXE-005 | Execution-provider claims and measurements shall retain their conditions and limitations and shall not be treated as independent proof merely because a provider reports them. | S-09, S-13, S-14 | P2 | Independent measurement comparison and evidence-source review. |
 
 ### 6.11 Governance and institutional continuity (GOV)
+
+| GOV-007 | Material governance and privileged operational actions shall record authority scope, applicable policy/version, actor attribution, and review history without exposing secrets. | S-12, S-13 | P1 | Audit-completeness and record-equivocation scenarios. |
 
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
@@ -206,6 +225,8 @@ The initial taxonomy is:
 | GOV-006 | Changes to protocol rules and institutional policies shall be versioned and historically traceable; institutional policy changes shall not silently rewrite protocol history. | S-11, S-12, S-13 | P1 | Policy/version history review and rollback scenarios. |
 
 ### 6.12 Economics and sustainability (ECO)
+
+| ECO-005 | Preservation continuity reporting shall identify material funding, provider, and renewal dependencies and disclose known unfunded obligations. | S-07, S-16 | P1 | Funding-loss and provider-exit scenario exercises. |
 
 | ID | Architectural requirement | Sources | Priority | Verification approach |
 |---|---|---|---|---|
