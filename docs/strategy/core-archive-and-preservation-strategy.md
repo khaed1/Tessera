@@ -2847,3 +2847,22 @@ Strategic principles:
 
 These principles do not require unrestricted publication of exploit details, confidential information, or unverified allegations. They require preserving an accurate, contextualized, and appropriately qualified historical record within applicable legal, ethical, and security constraints.
 
+## Linguistic & Cultural Diversity Preservation
+
+Tessera's preservation and historical representation should account for the linguistic and cultural diversity of AI model development and use. The archive should not reproduce the field's existing visibility imbalances by treating dominant languages, markets, or cultural contexts as the default measure of significance.
+
+Strategic principles:
+
+1. Consider models and research that contribute to language and cultural capabilities beyond the most commercially or institutionally dominant languages.
+2. Document the languages, dialects, scripts, and relevant varieties a model is reported or evidenced to support, making the strength and source of each claim clear.
+3. Consider the historical and scientific significance of work involving low-resource, underrepresented, and endangered languages, without assuming that every such model has equivalent capabilities or evidence.
+4. Preserve relevant linguistic and cultural context for datasets, evaluations, and model claims rather than relying only on broad language labels.
+5. Document the provenance, licensing, consent conditions where applicable, and known rights or community concerns associated with linguistic data.
+6. Do not infer reliable performance across dialects, registers, or cultural contexts from performance in a broader language category.
+7. Support independent multilingual evaluation and make methodological limitations, coverage gaps, and uncertainty visible.
+8. Do not use commercial popularity, market size, or data availability as the sole measure of a language's or model's preservation significance.
+9. Recognize and document contributions from local researchers, developers, language communities, and cultural knowledge holders where evidence and appropriate permissions allow.
+10. Respect privacy, intellectual property, community rights, cultural sensitivities, and applicable legal and ethical constraints when preserving or providing access to linguistic and cultural materials.
+
+These principles do not establish a universal language taxonomy, a mandatory ranking of languages, or unrestricted rights to preserve or redistribute community data. They guide a more representative archive while keeping claims, permissions, and evidentiary limitations explicit.
+
