@@ -206,8 +206,6 @@ Snapshots are limited to textual information and metadata. Tessera should not pr
 
 Snapshots should be captured using both complementary mechanisms: (1) periodic snapshots on a defined schedule, to preserve a regular historical baseline even when no change is detected; and (2) event-triggered snapshots when a relevant change is detected, to capture developments close to when they occur. Event-triggered capture should supplement, not replace, the periodic baseline.
 
-
-
 **Historical preservation of corrected metadata (accepted direction):** when a publisher or other authoritative source corrects previously published model or publisher information, Tessera should preserve the previously observed value and the corrected value as distinct, time-aware historical states rather than silently overwriting the earlier record. The correction should be linked to its source, observation/correction time, and available explanation or evidence. The record must distinguish what was previously published or observed from what is currently represented as corrected; retaining an old value does not mean Tessera continues to endorse it as accurate. The exact correction workflow, authority rules, and treatment of disputed corrections remain open questions.
 
 **Preserving conflicting source claims (accepted direction):** when credible sources provide conflicting information about a model or publisher, Tessera should preserve the competing claims with their respective sources, observation/publication dates, and available supporting evidence rather than silently selecting one account and discarding the other. The record should make the disagreement explicit and distinguish verified facts, attributed claims, disputed interpretations, and unresolved questions. Later evidence or resolution may be added without erasing the earlier record. The exact source-authority rules, conflict taxonomy, and resolution workflow remain open questions.
@@ -224,7 +222,6 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Source deletion does not automatically delete a previously captured snapshot (accepted direction):** when information is removed from its original public source, Tessera should retain the previously captured textual snapshot and metadata as part of the historical record rather than automatically deleting it. The disappearance or removal should itself be recorded as a subsequent event when detected, with its source and observation time. Retention of a historical snapshot does not imply that the information remains current, that its accuracy is guaranteed, or that it may be republished without restriction. Applicable privacy, rights, legal obligations, and correction requirements remain to be assessed; the detailed exception and takedown process is an open question.
 
-
 **Persistent identifiers for historical records (accepted direction):** Tessera should assign stable, persistent identifiers to relevant entities and records—such as models, publishers, claims, evidence items, and historical events—so references remain resolvable when names, URLs, hosting platforms, or other mutable attributes change. Identifier continuity must not erase historical names or aliases, and records should preserve redirects or supersession relationships where an entity is merged, split, or re-identified. Identifier scope, syntax, resolution mechanism, governance, and interoperability with external identifier systems remain open questions.
 
 **Externally usable persistent identifiers (accepted direction):** Tessera's persistent identifiers should be publicly referenceable and usable by external projects, researchers, archives, and tools—not restricted to internal Tessera use. The design should support stable resolution and documented interoperability so third parties can cite Tessera records without depending on Tessera's user interface. Public resolvability does not mean every associated record or data field must be public; access, privacy, rights, and safety controls still apply.
@@ -235,39 +232,27 @@ The exact fields to capture, periodic schedule, event definitions and detection 
 
 **Attribution of accepted external contributions (accepted direction):** where an external researcher, community, or other party submits information or evidence that Tessera reviews and accepts into a canonical record, the public record should be able to acknowledge that contribution and show its contributor and contribution date, subject to the contributor's consent to attribution. Tessera should distinguish the original source of the evidence from the person or organization that submitted it, and distinguish submission from Tessera's verification and acceptance. If attribution is not consented to, the contribution may be acknowledged without publicly identifying the contributor, subject to the applicable privacy and safety rules. The exact attribution fields and consent workflow remain open questions. Identifier governance, resolution infrastructure, and the precise openness/licensing model remain open questions.
 
-
 **External submission status tracking and decision explanations (accepted direction):** contributors should be able to track the status of each submission through a clear review lifecycle. Initial statuses should include **Under Review**, **Additional Information Required**, **Accepted**, and **Rejected**. When further information is required, Tessera should communicate what is missing or needs clarification. Accepted and rejected decisions should include an explanation of the outcome; rejection explanations should state the relevant reason at an appropriate level of detail. Status changes and decision rationales should be retained in the submission's audit history, with clear separation between submission workflow status and the verification status of any underlying claim. The exact notification mechanisms, response-time expectations, appeal/reconsideration process, and public-versus-private visibility of review notes remain open questions.
-
 
 **Reconsideration of rejected external submissions (accepted direction):** a contributor should be able to request reconsideration of a rejected submission, particularly when they can provide new evidence, clarify previously ambiguous information, or identify a material issue that may have been overlooked during review. A reconsideration request does not automatically reopen or approve the submission; Tessera retains authority to determine whether the request warrants a further review and what outcome follows. The original rejection, its rationale, the reconsideration request, any new evidence, and the subsequent review outcome should remain linked in the audit history rather than silently replacing the earlier decision. The exact eligibility criteria, limits on repeated requests, reviewer assignment, and reconsideration workflow remain open questions.
 
-
 **Independent review for reconsideration requests (accepted direction):** where operationally feasible, a reconsideration request should be reviewed by someone other than the reviewer who made the original rejection decision. This separation is intended to reduce individual bias and conflicts of interest and to provide a meaningful second look at the submission and any new evidence. If an independent reviewer is unavailable, Tessera should record that limitation and must not represent the reconsideration as independently reviewed. Reviewer assignment rules, conflict-of-interest handling, and escalation for disputed outcomes remain open questions.
-
 
 **Scope of rejection explanations for contributors (accepted direction):** contributors should receive a concise, understandable explanation when a submission is rejected, identifying the main reason for the outcome without exposing detailed internal deliberations, private reviewer notes, sensitive information, or internal moderation/security procedures. The explanation should still be sufficiently specific to help the contributor understand the decision and, where appropriate, what kind of new evidence or clarification could support a reconsideration request. The exact explanation templates and disclosure boundaries remain open questions.
 
-
 **Public visibility of external submissions (accepted direction):** external submissions and their review statuses should be publicly visible by default, so researchers and communities can see proposed corrections or evidence, follow the review process, and understand whether a submission is pending, requires additional information, accepted, or rejected. Public visibility must not expose private contact details, sensitive personal information, confidential evidence, security-sensitive moderation details, or information that cannot lawfully or safely be disclosed. Contributor attribution remains subject to the contributor's consent, as established above. Tessera should distinguish publicly viewable submission records from canonical verified facts: a visible submission or pending claim must never be presented as accepted or verified merely because it is public. The exact redaction rules, exceptions to public visibility, and treatment of sensitive or abusive submissions remain open questions.
-
 
 **Community discussion and supporting or counter-evidence (accepted direction):** the public contribution process should allow community members to comment on visible submissions and provide relevant supporting or counter-evidence. Community input is an additional source of leads and evidence for Tessera's review; comments and votes must not directly change canonical records, determine verification status, or substitute for Tessera's own evidence assessment. Relevant contributions should retain provenance and be subject to moderation, privacy, safety, and abuse-prevention rules. Tessera remains responsible for evaluating the evidence, resolving or recording disputes, and making canonical acceptance decisions. The exact discussion features, moderation policy, evidence-quality controls, and whether comments are attached to submissions or claims remain open questions.
 
-
 **Community feedback on evidence and comments (accepted direction):** community members should be able to provide lightweight feedback on the usefulness of submissions, evidence, and discussion contributions—for example, **Helpful** or **Not Helpful**. This feedback may help reviewers discover useful material and prioritize further examination, but it is not proof of factual accuracy and must not automatically change a claim's verification status, confidence assessment, or canonical record. Tessera's reviewers remain responsible for evaluating evidence quality, provenance, independence, and relevance. The exact voting eligibility, abuse resistance, display of aggregate feedback, and safeguards against popularity bias remain open questions.
-
 
 **Contributor reputation based on contribution history (accepted direction):** Tessera should support a contributor reputation signal informed by the quality and outcomes of their previous contributions, such as the relevance, accuracy, provenance, and usefulness of evidence they have submitted over time. Reputation may help reviewers assess contribution history and prioritize review, but it must not be treated as proof that a new submission is correct, replace claim-level evidence assessment, or grant contributors authority to approve or modify canonical records. The system should account for corrections, disputed outcomes, contribution context, and the possibility of good-faith mistakes; it should avoid reducing reputation to raw submission volume or community votes. The exact reputation criteria, weighting, transparency, privacy, anti-gaming safeguards, and appeal/correction process remain open questions.
 
-
 **Public contributor reputation profiles (accepted direction):** contributor reputation should be visible publicly on contributor profiles, rather than being an internal-only signal for Tessera reviewers. Public presentation should explain what the reputation reflects and its limitations, and should avoid implying that reputation guarantees the accuracy of any individual submission or gives the contributor authority over canonical records. The design should account for privacy and consent, pseudonymous participation where appropriate, contextual contribution history, good-faith corrections, and safeguards against manipulation or popularity bias. The exact metrics, display format, identity controls, and appeal/correction process remain open questions.
-
 
 **Pseudonymous external contribution (accepted direction):** contributors should be allowed to participate and build a public contribution history under a pseudonym, without being required to disclose their real-world identity publicly. Public attribution and reputation should attach to the chosen pseudonymous profile where applicable. Tessera should minimize collection of real-world identity information and should not imply that a pseudonym has been independently identity-verified unless that verification has actually occurred. The exact account requirements, abuse-prevention controls, privacy protections, and circumstances (if any) in which additional identity checks may be required remain open questions.
 
-
 **Editing submitted contributions with version history (accepted direction):** contributors should be able to edit their submissions after sending them. Edits must not silently overwrite the prior submission: Tessera should retain a version history showing the earlier and revised content, edit timestamps, and the contributor's pseudonymous or attributed identity as applicable. Reviewers should be able to distinguish the originally submitted material from later changes, and material edits may require renewed review. The exact rules for edits after acceptance or rejection, notification of reviewers and commenters, and how version history is displayed publicly remain open questions.
-
 
 **Contributor self-withdrawal of pending submissions (accepted direction):** contributors should be able to delete/withdraw their own submission while it is still pending review (including **Under Review** or **Additional Information Required**). Once Tessera has issued a final decision (**Accepted** or **Rejected**), the contributor may not unilaterally delete the submission through this self-service action; any subsequent removal or restriction is governed by a separate Tessera policy. The detailed treatment of the review history, public visibility, and any legal or privacy-based removal exceptions remains open.
 
@@ -448,53 +433,41 @@ For every successful Audit Log export, Tessera retains the generated file's hash
 
 - Although the generated hash is retained in the Audit Log entry for each successful export, it is not displayed in the administrator-facing detail view when that audit event is opened. The hash remains part of the event data; its visibility in other contexts remains governed by the applicable access and export rules.
 
-
 - Audit Log exports in CSV and Excel formats should include the retained hash in the exported data for prior successful export events, as part of each event's recorded data. This does not change the decision not to display the hash in the administrator-facing detail view for an individual audit event. Exact column names and export-field presentation remain open.
-
 
 ### Audit Log retention policy
 
 The default policy is to retain Audit Log records without a predefined expiration period. This is not an absolute prohibition on removal: narrowly scoped exceptions may be necessary to meet applicable legal, privacy, or other binding requirements. Any such exception must be documented and handled under an explicit, auditable policy rather than through routine age-based deletion. The exact exception criteria, authorization, process, and treatment of affected records remain open.
 
-
 ### Audit Log tamper resistance
 
 Tessera should protect Audit Log records against unauthorized or silent alteration, deletion, or rewriting, including by users with administrative privileges. This protection should use multiple layers and include mechanisms for detecting and verifying the integrity of the audit history. The existing read-only policy for administrators remains in force: corrections are recorded as new, auditable events rather than changing original events. The specific integrity mechanisms, trust boundaries, key management, verification frequency, and response to detected tampering remain open for architectural design.
-
 
 ### Logical separation of the Audit Log
 
 The Audit Log should be logically independent from Tessera's primary operational database. Its storage and protection boundaries should be designed so that compromise, corruption, or loss of the main application database does not automatically grant control over or destroy the audit history. The exact storage architecture, infrastructure separation, replication, access boundaries, and recovery procedures remain open for architectural design.
 
-
 ### Audit Log backup and disaster recovery
 
 The Audit Log should have independent backups and a recovery capability designed to allow the audit history to be restored and its integrity verified even after complete loss of Tessera's primary system. Backup and recovery arrangements should preserve the Audit Log's logical separation and tamper-resistance objectives. The backup architecture, replication topology, backup cadence, retention tiers, recovery objectives, restore authorization, and verification procedures remain open for architectural design.
 
-
 - At least one Audit Log backup copy should be kept in a storage location or environment independent of the primary infrastructure. This separation is intended to reduce the risk that compromise or a disaster affecting the primary environment will also destroy or expose every backup. The exact geographic separation, provider model, isolation controls, and number of copies remain open for architectural design.
-
 
 - Restoring the Audit Log from backup should require approval by two authorized administrators. The person initiating the restoration must not be able to provide both approvals alone; the process should enforce separation between the requester and the second approver. The exact eligible roles, approval evidence, emergency handling, and restoration workflow remain open for architectural and policy design.
 
-
 - Tessera should periodically test Audit Log backups through restoration exercises and integrity checks. Backup creation alone is insufficient: the tests should establish that backup copies are readable, restorable, and consistent with the Audit Log's integrity requirements. The testing cadence, scope, automation, evidence records, and handling of failed tests remain open for architectural design.
-
 
 ### Security monitoring for the Audit Log
 
 Tessera should automatically monitor security-relevant activity involving the Audit Log and alert authorized administrators when unusual or suspicious patterns are detected. Examples include unauthorized access attempts, repeated denials of sensitive operations, and failures of Audit Log integrity verification. Monitoring should distinguish individual events from meaningful patterns and preserve enough evidence for investigation. The detection rules, thresholds, alert channels, escalation procedures, and response playbooks remain open for security and architectural design.
 
-
 ### Incident response for suspected Audit Log compromise
 
 Tessera should have defined incident-response procedures for suspected tampering with or compromise of the Audit Log. Depending on the incident, the response should include containing or restricting affected operations, preserving relevant evidence, and initiating a documented investigation. Response actions must not delete, rewrite, or silently alter original audit records to conceal the incident; any necessary corrections or annotations should be recorded as new, traceable events under the established audit policy. The exact triggers, authority, containment measures, investigation workflow, escalation, and recovery criteria remain open for security and operational design.
 
-
 ### Separation of administrative authority over the Audit Log
 
 No single administrator should be able to unilaterally bypass all security controls protecting the Audit Log. Sensitive powers should be separated so that critical actions require appropriate independent authorization and cannot be exercised by one administrator acting alone. This principle complements the existing dual-approval requirements for audit-log corrections and restoration. The exact role boundaries, separation-of-duties matrix, emergency access model, and approval requirements for other sensitive operations remain open for governance and security design.
-
 
 ## Decentralization-First Infrastructure and Governance
 
@@ -509,7 +482,6 @@ Tessera is intended to be decentralized at both the infrastructure and governanc
 
 The detailed governance model, decision mechanisms, node responsibilities, protocol design, dispute handling, and implementation choices remain open and must be developed consistently with this principle.
 
-
 ### Protocol-Level Non-Deletion and Replicated Preservation
 
 The intended preservation guarantee is a protocol- and architecture-level invariant, not merely a governance policy or an administrative permission rule.
@@ -522,7 +494,6 @@ The intended preservation guarantee is a protocol- and architecture-level invari
 - The intended guarantee is resistance to network-wide or governance-driven deletion by design. It must not be represented as a literal guarantee against every conceivable physical catastrophe, simultaneous loss of all copies, cryptographic compromise, or failure of every independent storage provider.
 
 The exact replication requirements, storage commitments, smart-contract constraints, upgradeability assumptions, economic incentives, and availability/recovery mechanisms require separate technical specification and verification.
-
 
 ## Decentralized, Layered Accountability and Event Records
 
@@ -538,7 +509,6 @@ The previous concept of a single, comprehensive, centrally administered Audit Lo
 
 The design should favor protocol-native evidence, independently verifiable records, and lightweight operator-level accountability over a monolithic administrative subsystem. Detailed event schemas, retention policies, interoperability, optional aggregation, and operator tooling remain open for later design based on demonstrated needs.
 
-
 ## Decentralized Identity and Trust Model
 
 Tessera's identity and trust model should support participation without requiring a centrally issued account or disclosure of a participant's real-world identity.
@@ -552,7 +522,6 @@ Tessera's identity and trust model should support participation without requirin
 
 Specific identity standards, key recovery, revocation, Sybil resistance, privacy-preserving credentials, and activity-specific verification requirements remain open for later technical design.
 
-
 ## Community Funding and Sponsorship
 
 Tessera should support a diversified, community-oriented funding model for its preservation mission and ecosystem operations.
@@ -565,7 +534,6 @@ Tessera should support a diversified, community-oriented funding model for its p
 - **Funding diversification:** Tessera should avoid making its long-term preservation mission dependent on a single donor, sponsor, institution, or funding channel.
 
 Donation mechanisms, allocation transparency, sponsorship terms, reporting, and any applicable restrictions remain to be designed.
-
 
 ## Long-Term Financial Sustainability
 
@@ -663,7 +631,6 @@ The Core Archive's preservation mission must be matched by practical public acce
 
 This establishes the strategic direction of unified public access over decentralized and multi-source distribution, with integrity verification and fallback where possible. Specific retrieval protocols, source-discovery mechanisms, gateway arrangements, caching and performance policies, availability targets, and implementation details remain open for later design.
 
-
 ## Model Version Lifecycle and Derivative Relationships
 
 Tessera should represent a model as a persistent model-level identity with separately identifiable versions and, where applicable, separately identifiable derivative models. Version updates must extend the model's history rather than silently replacing previously preserved artifacts or erasing historical records.
@@ -679,7 +646,6 @@ Tessera should represent a model as a persistent model-level identity with separ
 
 This establishes the strategic direction for persistent model identities, non-destructive version history, and independently identified derivative models with traceable relationships. A definitive lifecycle state machine, release and artifact identity rules, relationship taxonomy, version comparison methods, metadata schema, and detailed rights or transformation-handling procedures remain open for later design.
 
-
 ## Model Deprecation, Retirement, and Historical Usability
 
 Tessera should distinguish a model's preservation status from its current operational usefulness, publisher support status, and suitability for present-day recommendations. Deprecation or retirement from active use must not, by itself, cause the deletion or erasure of a model or version already preserved in the Core Archive.
@@ -693,7 +659,6 @@ Tessera should distinguish a model's preservation status from its current operat
 - **Preserve historical context:** A model may remain valuable precisely because it represents an important stage in AI development, even when it is no longer practical for contemporary workloads. Tessera should retain the context needed to understand its place in the model's technical and historical lineage.
 
 This establishes that retirement from active use or recommendation is distinct from archival retirement: a preserved model remains part of the historical archive unless a separately applicable requirement governs its treatment. Specific status labels, compatibility testing practices, environment-capture methods, and presentation rules remain open for later design.
-
 
 ## Model Evaluation and Benchmark History
 
@@ -711,7 +676,6 @@ Tessera should preserve model evaluation and benchmark results as evidence tied 
 
 This establishes the strategic direction for a historically traceable, source-attributed, and context-aware evaluation record. Specific benchmark standards, evaluation protocols, reproducibility thresholds, verification procedures, ranking methodology, and any Tessera-operated testing program remain open for later design.
 
-
 ## Model Security and Safety Records
 
 Tessera should maintain historically traceable, evidence-based records of known security issues and safety-related risks associated with models and their specific versions or artifacts. These records should help users and researchers understand what is known, what remains uncertain, and how findings have changed over time. They must not collapse distinct risk domains or turn a warning into an automatic archival decision.
@@ -726,7 +690,6 @@ Tessera should maintain historically traceable, evidence-based records of known 
 - **Publish responsibly:** Public records should provide useful, actionable context while avoiding unnecessary disclosure of sensitive exploit details or instructions that could facilitate abuse. The level and timing of technical detail may depend on responsible-disclosure considerations and the risk of enabling exploitation.
 
 This establishes the strategic direction for separate but connected, version-aware security and safety histories. Specific risk taxonomies, severity labels, disclosure timelines, evidence thresholds, testing procedures, remediation workflows, and presentation rules remain open for later design.
-
 
 ## Long-Term Model Execution and Decentralized Compute
 
@@ -746,7 +709,6 @@ This is a long-term strategic direction, not authorization to build a compute ne
 
 This establishes model execution and decentralized compute as a major long-term direction for Tessera while preserving the independence of the Core Archive and avoiding a premature commitment to build a compute network, token, or complete execution marketplace. Specific execution architecture, provider qualification, pricing, payment mechanisms, privacy guarantees, verification methods, and business model remain open for later design.
 
-
 ## Preservation Durability and Replication Policy
 
 Admission to the Core Model Collection represents a long-term preservation commitment, not merely temporary hosting. Tessera should make reasonable, sustained efforts to retain preserved model files, maintain their integrity, and keep them retrievable over time. This commitment must be communicated honestly: Tessera should not promise absolute or unconditional survival under every possible operational, economic, or physical failure.
@@ -760,7 +722,6 @@ Admission to the Core Model Collection represents a long-term preservation commi
 
 This establishes the strategic principles for durable preservation, independent replication, recovery, risk-aware prioritization, financial continuity, and transparent status reporting. Exact replica counts, geographic and infrastructure distribution, verification cadence, availability targets, recovery objectives, operational responsibilities, and cost thresholds remain open for later technical and economic design.
 
-
 ## Institutional Continuity and Protection of Core Principles
 
 Tessera's long-term continuity should not depend on the continued existence, ownership, or control of its founding organization. The institution may contribute resources, operate services, and participate in governance, but it must not become the sole point of authority or a prerequisite for the protocol and independent preservation network to continue.
@@ -773,7 +734,6 @@ Tessera's long-term continuity should not depend on the continued existence, own
 - **Entrenched but amendable core principles:** The foundational principles should be protected against ordinary administrative or governance changes. They should not be absolutely immutable, since future circumstances may reveal a compelling reason for carefully considered change; however, any amendment should require an exceptional, transparent, and substantially stronger process than ordinary decisions, with broad legitimacy and clear documentation. The exact amendment procedure and list of protected principles remain open for governance design.
 
 This establishes institutional independence, continuity planning, protection against capture, portable knowledge, separation of governance and operations, and heightened protection for foundational principles. The legal structure, successor arrangements, governance composition, amendment thresholds, and detailed continuity procedures remain open for later design.
-
 
 ## Decentralized Governance and Community Participation
 
@@ -890,30 +850,6 @@ Guiding principles:
 
 Capture resistance is a core requirement for the future governance architecture, not a commitment to a particular voting or economic mechanism. Specific safeguards—including voting limits, influence weighting, delegation constraints, time locks, concentration monitoring, and methods for assessing common control or coordinated behavior—remain open for comparative design once the governance model and any native-asset role are better defined.
 
-
-## Governance Capture Resistance
-
-Tessera's governance should treat resistance to capture as a foundational design requirement. Decentralization must be assessed not merely by the number of visible participants, nodes, or accounts, but by whether independent parties can prevent any single actor or coordinated group from acquiring disproportionate and effectively unilateral control.
-
-The governance design should account for multiple, potentially overlapping sources of capture:
-
-- **Financial capture:** concentration of tokens, funding, or other economic resources that could translate into disproportionate influence.
-- **Operational capture:** concentration of nodes, storage, distribution, compute, or other critical infrastructure under common control.
-- **Institutional capture:** the founding organization, a successor, or an external institution becoming the de facto center of decision-making.
-- **Coalition capture:** apparently independent participants coordinating or acting under common influence to dominate governance or network functions.
-- **Technical capture:** excessive control over protocol specifications, core implementations, release processes, or essential technical knowledge by a small team or organization.
-
-Guiding principles:
-
-- **Separation of influence:** Financial resources, infrastructure operation, technical contribution, and governance participation are distinct forms of influence. None should automatically confer unrestricted authority in the others.
-- **Effective independence over nominal plurality:** Multiple wallets, nodes, organizations, or contributors must not automatically be treated as independent actors when common ownership, coordination, or control may exist.
-- **Conflict-of-interest transparency:** Material interests, affiliations, and relationships that could affect significant governance decisions should be disclosed to the extent reasonably possible, with uncertainty and limits made explicit.
-- **Protection against unilateral control:** No single actor or coordinated group should be able to unilaterally alter foundational protocol principles, take control of essential network functions, or convert temporary influence into unrestricted authority.
-- **Preserve domain separation:** Governance safeguards should reinforce the established separation between protocol governance, institutional management, independent operations, technical development, and Core Archive admission. Governance must not acquire a general power to delete preserved content or control independent participants' resources.
-
-Capture resistance is a core requirement for the future governance architecture, not a commitment to a particular voting or economic mechanism. Specific safeguards—including voting limits, influence weighting, delegation constraints, time locks, concentration monitoring, and methods for assessing common control or coordinated behavior—remain open for comparative design once the governance model and any native-asset role are better defined.
-
-
 ## Governance Dispute Resolution
 
 Tessera should establish a multi-stage, decentralized approach to governance dispute resolution. The purpose is to help participants clarify disagreements, assess evidence, and reach or document outcomes without creating a centralized authority with unrestricted power over the network.
@@ -943,7 +879,6 @@ The framework should preserve the following limits:
 
 The initial strategic direction is a pluralistic, multi-stage, transparent, independently reviewable process rather than a permanent centralized court or authority. The binding force and enforceability of outcomes remain unresolved. In particular, Tessera has not yet decided whether outcomes should be advisory, binding within narrowly defined domains, or differently treated according to dispute type. The composition and appointment of reviewers, evidentiary standards, appeal conditions, timelines, and implementation mechanisms also remain open for later design.
 
-
 ## Emergency Response Without Exceptional Centralized Authority
 
 Tessera should not establish a centralized emergency authority or grant any organization, governance body, or designated group exceptional powers over the network during crises. The response to security incidents, attacks, and critical failures should rely on ordinary, predefined protocol rules, the existing authority of independent participants over their own resources, and voluntary coordination—not on emergency powers that can override the network's decentralization principles.
@@ -958,7 +893,6 @@ Guiding principles:
 - **No emergency exception to foundational principles:** A crisis must not become a justification for bypassing protocol-level non-deletion, institutional independence, separation of governance and operations, or the autonomy of independent participants.
 
 This direction rejects centralized emergency governance powers. It does not reject rapid technical response, local protective action, security updates, or protocol-level resilience mechanisms established through ordinary processes. The specific technical safeguards, incident coordination practices, and recovery procedures remain open for later design, provided they do not create exceptional centralized authority.
-
 
 ## Transparency and Public Accountability
 
@@ -976,7 +910,6 @@ Guiding principles:
 
 The governing distinction is **transparency of power, decisions, and resources—not unrestricted exposure of people**. The specific reporting formats, publication schedules, disclosure thresholds, confidentiality exceptions, and independent review mechanisms remain open for later design.
 
-
 ## Conflict-of-Interest Recusal
 
 Tessera should require automatic recusal when a person has a confirmed material conflict of interest concerning a specific decision. A person subject to such a conflict must not participate in making, reviewing, voting on, or directly influencing the affected decision.
@@ -986,7 +919,6 @@ This restriction is decision-specific. It does not automatically disqualify the 
 The conflict and the resulting recusal should be documented transparently, while limiting disclosure of personal or commercially sensitive details that are not necessary to explain the decision or demonstrate that the safeguard was applied.
 
 The criteria and process for determining when a conflict is material, how it is established, who assesses disputed cases, and how challenges or appeals are handled remain open for later governance design.
-
 
 ## Confidentiality Exceptions and Protected Information
 
@@ -1006,7 +938,6 @@ Confidentiality should not be used as a blanket justification to conceal governa
 
 The specific authority to classify information, review and renew restrictions, determine disclosure periods, handle disputes, and conduct independent oversight remains open for later governance design.
 
-
 ## Review of Confidentiality and Withholding Decisions
 
 Confidentiality decisions should not be permanent or immune from scrutiny. Any decision to withhold information should be subject to review so that the restriction remains justified, proportionate, and no broader or longer-lasting than necessary.
@@ -1022,7 +953,6 @@ Guiding principles:
 
 The exact review intervals, responsible reviewers, appeal standing and procedure, treatment of urgent security disclosures, and publication timelines remain open for later governance design.
 
-
 ## Periodic Public Accountability Reporting
 
 Tessera should publish regular public accountability reports, supplemented by event-driven reports when material developments warrant disclosure. Public reporting should make the project's institutional conduct, resources, preservation commitments, and governance activity understandable and independently reviewable.
@@ -1036,7 +966,6 @@ Reports should cover, as applicable:
 - **Security and incident response:** significant incidents, their impact, response, and remediation status, while withholding exploit-enabling details or other information whose disclosure would create a credible security risk.
 
 Reporting should be regular and predictable, with additional event-driven reports for material developments that should not wait for the next scheduled report. The reporting cadence, exact metrics, responsible publishing body, independent assurance, and treatment of confidential or legally restricted information remain open for later design.
-
 
 ## Independent Verification and External Review
 
@@ -1055,7 +984,6 @@ Independent review should not create a new centralized authority over Tessera, i
 
 The specific review institutions, appointment process, frequency, funding, technical methods, assurance standards, and consequences of identified deficiencies remain open for later design.
 
-
 ## Whistleblower Protection and Safe Reporting
 
 Tessera should provide safe reporting channels for people who, in good faith, raise concerns about misconduct, financial irregularities, undisclosed conflicts of interest, abuse of authority, manipulation of records, or other material violations of its rules and responsibilities.
@@ -1070,7 +998,6 @@ Guiding principles:
 - **Good-faith standard:** Protection should extend to good-faith reports even when the concern is not ultimately substantiated. Knowingly fabricated reports or deliberate misuse of the process may be addressed through fair procedures, without chilling legitimate reporting.
 
 The specific reporting channels, responsible independent recipients, confidentiality controls, investigation procedures, remedies for retaliation, and applicable legal arrangements remain open for later design.
-
 
 ## Accountability, Remedial Measures, and Consequences for Misconduct
 
@@ -1090,7 +1017,6 @@ Consequences should address accountability and prevention of recurrence, not bec
 
 The applicable standards of proof, decision-makers, sanction levels, appeal mechanisms, enforcement boundaries, and legal procedures remain open for later governance and institutional design.
 
-
 ## Continuity of Accountability Across Leadership Transitions
 
 Tessera's transparency, accountability, conflict-of-interest, confidentiality-review, and whistleblower-protection obligations should attach to institutional and governance roles and processes, not depend on the continued presence or goodwill of particular founders or officeholders.
@@ -1105,7 +1031,6 @@ Guiding principles:
 - **Transfer of institutional knowledge:** Relevant records, responsibilities, and pending matters should be handed over securely and transparently enough to preserve continuity, while protecting personal data and legitimate confidentiality.
 
 The specific handover procedures, record custodianship, retention periods, limitation periods, and treatment of legally restricted investigations remain open for later institutional and governance design.
-
 
 ## Good-Faith Errors, Decision Quality, and Organizational Learning
 
@@ -1261,8 +1186,6 @@ Guiding principles:
 
 The precise identity, authentication, abuse-prevention, and privacy-preserving technical mechanisms remain open for later protocol and service design. This direction does not imply that every network action will be untraceable under all circumstances; it establishes that Tessera should not require or create unnecessary identity disclosure or linkability by default.
 
-
-
 ## Data Minimization and Privacy-Preserving Operations
 
 Tessera should apply data minimization as a foundational design principle. It should collect and retain only information that is necessary for clearly identified preservation, network, security, governance, or service functions. The fact that information may be useful for possible future analysis is not, by itself, a sufficient reason to collect it.
@@ -1399,7 +1322,6 @@ Guiding principles:
 
 Zero trust is an architectural principle, not a commitment to a particular security product, identity system, consensus mechanism, cryptographic suite, or implementation. Threat models, trust boundaries, validation protocols, abuse controls, incident handling, and specific technical mechanisms remain open for subsequent design.
 
-
 ## Collusion Resistance and Control-Concentration Mitigation
 
 Tessera should treat coordinated manipulation and concentration of control as distinct threats to an open, decentralized network. A large number of visible nodes, accounts, organizations, or participants must not be assumed to represent genuine independence when they may share common ownership, funding, infrastructure, administration, or coordinated incentives.
@@ -1418,7 +1340,6 @@ Guiding principles:
 
 These principles establish resistance to collusion, Sybil manipulation, and control concentration as strategic security and decentralization requirements. They do not select a consensus mechanism, voting formula, identity system, ownership-disclosure regime, concentration metric, or enforcement procedure. Those mechanisms require later design and must remain consistent with anonymity by default, privacy, open participation, and institutional independence.
 
-
 ## Content Integrity, Provenance Authenticity, and Model Behavior Safety
 
 Tessera should treat the integrity of model content, the authenticity and reliability of its provenance, and the safety characteristics of model behavior as three distinct assessment domains. Evidence in one domain must not be treated as proof of claims in another.
@@ -1436,7 +1357,6 @@ Guiding principles:
 - **No implied endorsement:** Archival inclusion, discoverability, or successful integrity verification must not be presented as Tessera endorsement of a model's origin, licensing, claims, or behavior.
 
 These principles establish three separate evidence and assessment domains for content and model trust. They do not finalize specific cryptographic formats, provenance schemas, safety taxonomies, evaluation benchmarks, review thresholds, or user-facing labels; those details remain open for later design.
-
 
 ## Coordinated Security Response and Vulnerability Disclosure
 
@@ -1457,7 +1377,6 @@ Guiding principles:
 
 This direction establishes coordinated vulnerability handling, proportionate disclosure, and transparent incident response as ecosystem-wide principles. It does not select a particular security-response team, disclosure deadline, severity scoring system, bug-bounty program, mandatory update mechanism, or emergency governance structure. Those details remain open for later design and must remain consistent with decentralization, institutional independence, privacy, and the prohibition on unrestricted centralized emergency authority.
 
-
 ## Availability, Resilience, and Resistance to Disruption
 
 Tessera should be designed so that failures, attacks, or withdrawal of individual infrastructure providers do not create a single point of failure capable of disabling the network's essential functions. Resilience should be achieved through independent operation, multiple access and retrieval paths, verifiable replication, and graceful degradation rather than dependence on a central service.
@@ -1476,7 +1395,6 @@ Guiding principles:
 
 This establishes resilience, multiple independent paths, and graceful degradation as foundational design requirements. It does not select a specific replication protocol, availability threshold, redundancy factor, routing mechanism, recovery-time objective, storage provider, or network topology. Those details remain open for later technical and operational design and must remain consistent with decentralization, verifiable preservation, privacy, and institutional independence.
 
-
 ## Data Portability and User Autonomy
 
 Tessera should support meaningful data portability and user autonomy wherever technically, operationally, and legally feasible. Participants should not become dependent on the official application, Model Hub, founding organization, or a single service provider merely to access, verify, or continue using data and contributions that they are entitled to control.
@@ -1493,7 +1411,6 @@ Guiding principles:
 - **Honest limits:** Portability may be constrained by technical dependencies, external service terms, intellectual-property rights, privacy obligations, or data that cannot safely or lawfully be transferred. Such limitations should be documented rather than hidden behind a general promise of complete portability.
 
 This establishes portability, open formats, independent verification, and freedom from application lock-in as design principles, subject to practical and legal feasibility. It does not require every category of data to be exportable, authorize the transfer of third-party or shared data, or mandate a particular export format, migration tool, key-transfer method, or compatibility guarantee. Those details remain open for later design.
-
 
 ## Public Transparency and Independent Auditability
 
@@ -1513,7 +1430,6 @@ Guiding principles:
 
 This establishes public transparency and independent auditability as ecosystem principles. It does not prescribe a particular audit organization, audit frequency, reporting format, public dashboard, disclosure schedule, or technical attestation system. Those details remain open for later design and should be proportionate to the claim being made, the risks involved, and the available evidence.
 
-
 ## Resource Efficiency and Environmental Sustainability
 
 Tessera should pursue efficient use of storage, bandwidth, compute, energy, and other physical resources throughout its preservation and network operations. Environmental sustainability is a meaningful design and operational consideration, but it must not undermine the higher-priority requirements of long-term preservation, decentralization, content integrity, security, and network resilience.
@@ -1532,7 +1448,6 @@ Guiding principles:
 
 This establishes resource efficiency and environmental sustainability as design and operational principles, subordinate to the essential requirements of preservation, decentralization, integrity, security, and resilience. It does not prescribe a particular energy target, carbon accounting method, hardware standard, replication factor, or storage architecture. Those details remain open for later evidence-based technical and operational design.
 
-
 ## User Choice, Provider Neutrality, and Freedom from Lock-In
 
 Tessera should preserve meaningful freedom of choice for users, node operators, developers, and other participants. No participant should be compelled to use a particular interface, commercial provider, hosting environment, or optional service merely to access the protocol's essential capabilities. This principle extends the existing commitments to open interoperability, independent implementations, data portability, and institutional independence.
@@ -1550,7 +1465,6 @@ Guiding principles:
 - **Honest limits:** Some services may have unavoidable costs, geographic restrictions, legal constraints, or technical dependencies. These should be disclosed clearly; provider neutrality does not require identical capabilities or prices from all providers.
 
 This establishes user choice, provider neutrality, optional commercial services, and freedom from artificial lock-in as ecosystem principles. It does not require Tessera to operate every service itself, guarantee that alternatives always exist, or prescribe a pricing model, provider-selection algorithm, or commercial marketplace design. Those details remain open for later product, technical, and economic design.
-
 
 ## Intellectual Property Rights and Licensing Integrity
 
@@ -1572,7 +1486,6 @@ Guiding principles:
 
 This establishes rights-respecting preservation, precise licensing records, and a clear separation between preservation and redistribution as core principles. It does not provide a legal determination for any particular model or jurisdiction, guarantee that every item can be lawfully preserved or distributed, or prescribe a universal licensing policy. Specific legal assessments, jurisdictional requirements, and operational procedures remain subject to qualified review and later design.
 
-
 ## Global Applicability and Jurisdictional Neutrality
 
 Tessera should be designed and governed with a global, internationally accessible orientation and should avoid assuming that the legal framework of any single country applies universally. This principle supports broad participation and consistent protocol design while recognizing that legal obligations may differ according to the relevant entity, activity, location, and jurisdiction.
@@ -1588,7 +1501,6 @@ Guiding principles:
 - **No unsupported legal conclusions:** Tessera should not claim that an activity is lawful everywhere, or that a single legal assessment resolves obligations for all participants and jurisdictions. Material legal questions require qualified, context-specific review.
 
 This establishes global orientation and jurisdictional neutrality as strategic principles, subject to applicable legal obligations. It does not select a governing law, legal domicile, institutional structure, universal compliance procedure, or policy for resolving conflicts between jurisdictions. Those matters remain open for qualified legal review and later institutional design.
-
 
 ## Interoperability and External Ecosystem Integration
 
@@ -1608,7 +1520,6 @@ Guiding principles:
 - **Rights, privacy, and security remain applicable:** Interoperability does not itself grant permission to copy or redistribute protected material, disclose private information, or bypass security and licensing requirements.
 
 This establishes open interoperability and ecosystem cooperation as strategic principles while preserving Tessera's independent authority over its own protocol records and preservation claims. It does not select specific standards, partner organizations, APIs, federation models, identity bridges, or integration priorities. Those details remain open for later technical and institutional design.
-
 
 ## Long-Term Evolvability and Scalability
 
@@ -1761,7 +1672,6 @@ The strategic principles are:
 
 These principles establish network and infrastructure independence as a strategic objective. They do not select a specific transport protocol, mesh network, routing architecture, offline synchronization algorithm, relay design, or connectivity provider. Such choices remain open for later technical evaluation against security, interoperability, performance, decentralization, and real-world operating conditions.
 
-
 ## Long-Term Model Identity and Reference Integrity
 
 Tessera should maintain stable model and version identities that do not depend on a publisher's chosen name, a hosting platform, a URL, or the continued availability of an original source. Names, links, accounts, repositories, and hosting arrangements are useful references, but none should be the sole basis for identifying a model or reconstructing its history.
@@ -1780,8 +1690,6 @@ The strategic principles are:
 - **No silent reassignment:** An identity should not be silently reassigned to a different model or artifact. Corrections, supersession, mistaken associations, and disputed mappings should be recorded as explicit, historically traceable changes.
 
 These principles establish durable model identity and reference integrity as strategic requirements. They do not select a particular identifier format, registry technology, cryptographic scheme, canonicalization rule, alias-resolution algorithm, or model-equivalence test. Those details remain open for technical design and should preserve compatibility, independent verification, historical continuity, and the distinction between identity, provenance, and file integrity.
-
-
 
 ## Archive Discoverability and Access Continuity
 
@@ -1804,7 +1712,6 @@ The strategic principles are:
 
 These principles establish independent discoverability and access continuity as strategic objectives. They do not select a specific indexing protocol, federation architecture, search engine, ranking algorithm, synchronization mechanism, or mandatory directory. Such details remain open for later design and should preserve decentralization, verifiability, privacy, interoperability, and resilience.
 
-
 ## Independent Archive Verification and Trust Minimization
 
 Tessera should enable users, researchers, operators, and independent implementations to verify important archive claims without relying on the honesty or continued availability of any single institution, interface, index, storage provider, or node operator. Trust should be reduced through independently checkable evidence, open verification methods, and clearly bounded claims—not replaced by an assumption that any one verifier is authoritative.
@@ -1826,7 +1733,6 @@ The strategic principles are:
 - **Honest limits:** Verification can establish only the claims supported by the available evidence and method. A matching digest does not by itself prove publisher identity, lawful licensing, safe behavior, or the completeness of preservation.
 
 These principles establish independent archive verification and trust minimization as strategic requirements. They do not select a particular cryptographic commitment structure, signature system, transparency log, proof format, consensus mechanism, verifier implementation, or audit framework. Those details remain open for technical design and must preserve independent verifiability, historical integrity, privacy, and the separation of distinct evidence domains.
-
 
 ## Archive Migration, Recovery, and Continuity
 
@@ -1851,7 +1757,6 @@ The strategic principles are:
 
 These principles establish archive migration, recovery, and continuity as strategic requirements. They do not select a particular storage architecture, backup topology, migration schedule, recovery-time objective, recovery-point objective, archive packaging format, or key-recovery mechanism. Those details remain open for later design and should be proportionate to demonstrated preservation needs, security, cost, and operational capacity.
 
-
 ## Knowledge Governance and Epistemic Integrity
 
 Tessera should preserve not only model artifacts but also the integrity, context, and traceability of knowledge recorded about them. It should distinguish evidence from claims, observations from interpretations, and established findings from uncertainty or disagreement. No single institution, contributor, evaluator, or source should have exclusive authority to define scientific, technical, or historical truth across the network.
@@ -1875,7 +1780,6 @@ The strategic principles are:
 
 These principles establish knowledge governance and epistemic integrity as strategic requirements. They do not define a universal truth-ranking system, a single evidence taxonomy, a mandatory peer-review process, a central fact-checking authority, or a numerical confidence scale. Specific schemas, review workflows, dispute handling for factual records, and presentation rules remain open for later design.
 
-
 ## Digital Sovereignty and User Autonomy
 
 Tessera should strengthen the ability of individuals and organizations to exercise meaningful control over their own data, tools, participation, and relationships with the network. Participation should not require surrendering unnecessary autonomy to the founding institution, an official application, a service provider, or any other intermediary. User autonomy must coexist with the integrity of shared records, the rights of other participants, and the responsibilities that arise from operating within a shared network.
@@ -1898,7 +1802,6 @@ The strategic principles are:
 
 These principles establish digital sovereignty and user autonomy as strategic requirements. They do not select a particular identity system, account architecture, data ownership model, consent framework, export format, or user interface. Those details remain open for later design and must preserve the distinction between user-controlled resources and shared network records.
 
-
 ## Access Equity and Participation Fairness
 
 Tessera should seek to make meaningful participation and access feasible across different economic circumstances, regions, infrastructure conditions, and levels of technical capability. The network should not structurally privilege wealthy institutions or participants with abundant compute, storage, bandwidth, or financial resources. Fairness means reducing unnecessary barriers and preventing disproportionate influence; it does not require identical outcomes or remove legitimate security, compatibility, and operational requirements.
@@ -1919,7 +1822,6 @@ The strategic principles are:
 - **Measure practical barriers:** Where participation data can be gathered without undermining privacy, assess whether tools, costs, requirements, or infrastructure assumptions systematically exclude particular kinds of participants, and improve them where feasible.
 
 These principles establish access equity and participation fairness as strategic requirements. They do not define a subsidy program, grant allocation, fee schedule, universal hardware baseline, reward mechanism, or governance representation model. Such mechanisms remain open for later design and must not undermine decentralization, privacy, security, sustainability, or the integrity of the archive.
-
 
 ## Founder and Founding Organization Independence
 
@@ -1943,7 +1845,6 @@ The strategic principles are:
 
 These principles establish founder and founding-organization independence as strategic requirements. They do not define a specific succession body, legal transfer structure, key-custody scheme, maintainer election process, or organizational form. Those details remain open for later design and must be consistent with protocol independence, security, accountability, and the ability of independent parties to continue the network.
 
-
 ## Geographic and Jurisdictional Resilience
 
 Tessera should reduce the risk that its archive, network operations, or essential ecosystem capabilities become dependent on a single country, jurisdiction, geographic region, or concentrated set of infrastructure locations. Geographic diversity should strengthen resilience against natural disasters, regional outages, political instability, legal or regulatory changes, and other location-specific disruptions. This principle complements jurisdictional neutrality and infrastructure independence: it addresses the practical concentration and correlated-failure risks created by where infrastructure and responsibilities are located.
@@ -1964,7 +1865,6 @@ The strategic principles are:
 - **Honest limits:** Geographic distribution reduces some classes of correlated risk but cannot guarantee availability against every combination of global disruption, legal restriction, physical destruction, or resource failure.
 
 These principles establish geographic and jurisdictional resilience as strategic requirements. They do not select specific countries, regions, data-center providers, replica placement rules, legal domiciles, or jurisdictional allocation mechanisms. Those details remain open for later design and must be evaluated against actual threat models, applicable law, privacy, cost, and preservation needs.
-
 
 ## Economic Neutrality and Anti-Monopolization
 
@@ -1987,7 +1887,6 @@ The strategic principles are:
 
 These principles establish economic neutrality and anti-monopolization as strategic requirements. They do not define competition-law conclusions, market-share thresholds, price controls, antitrust enforcement powers, a mandatory marketplace, or a specific economic model. Such matters remain subject to applicable law and later institutional, economic, and technical analysis.
 
-
 ## Independence from Centralized Financial Dependency
 
 Tessera's essential protocol, archive, and preservation commitments should not depend on the continued financial support, discretion, or goodwill of one funder, donor, sponsor, investor, institution, revenue source, or funding platform. Financial resilience should be designed around diversified and replaceable sources of support, transparent dependencies, and continuity planning. Funding may enable the work, but it must not become a mechanism through which any single financial actor acquires control over the protocol, archive, governance, or preservation priorities.
@@ -2006,7 +1905,6 @@ The strategic principles are:
 - **Honest financial limits:** Diversification reduces concentration risk but does not guarantee adequate funding. Tessera should communicate funding gaps, obligations, and continuity risks without presenting long-term preservation as financially guaranteed.
 
 These principles establish independence from centralized financial dependency as a strategic requirement. They do not select a legal fundraising structure, reserve amount, funding allocation formula, donor-benefit policy, token model, or specific revenue mix. Those decisions remain open for later analysis based on actual costs, scale, legal obligations, and operational experience.
-
 
 ## Model Completeness and Reproducibility
 
@@ -2028,7 +1926,6 @@ The strategic principles are:
 
 These principles establish model completeness and reproducibility as strategic requirements. They do not define a mandatory artifact checklist, package format, dependency-manifest standard, reproducibility certification, execution environment, or completeness score. Those details remain open for later technical and operational design.
 
-
 ## Knowledge and Toolchain Independence
 
 Tessera should reduce avoidable dependence on proprietary, closed, discontinued, or institution-controlled tools that could prevent future generations from inspecting, validating, reconstructing, or using preserved models and their associated materials. The archive should favor open, documented, replaceable toolchains where they adequately meet requirements, while accurately recording unavoidable external dependencies and their limitations. Toolchain independence is a long-term resilience objective, not a claim that every component can or must be recreated without external software.
@@ -2049,7 +1946,6 @@ The strategic principles are:
 - **State practical limits honestly:** Some hardware, formats, dependencies, or proprietary components may be impossible to replace fully. Tessera should describe these constraints rather than promise complete toolchain independence.
 
 These principles establish knowledge and toolchain independence as strategic requirements. They do not select specific programming languages, libraries, operating systems, package managers, build systems, model runtimes, license families, or mandatory open-source replacements. Those choices remain open for later technical evaluation and must be based on actual preservation needs, security, compatibility, and long-term maintainability.
-
 
 ## Identity and Authentication Independence
 
@@ -2073,7 +1969,6 @@ The strategic principles are:
 
 These principles establish identity and authentication independence as strategic requirements. They do not select a decentralized identity standard, credential format, key-management system, authentication protocol, identity registry, proof mechanism, recovery scheme, or universal Sybil-resistance design. Those details remain open for later security and privacy analysis.
 
-
 ## Peer-to-Peer Communication Independence
 
 Tessera should enable independent participants and nodes to discover one another and exchange protocol data, records, and evidence without making one central coordination service, relay, gateway, or network operator a mandatory dependency. Communication paths should be replaceable and adaptable to different network conditions. Intermediaries may improve reachability and performance, but their role must not confer authority over the meaning, authenticity, or validity of the information they transport.
@@ -2094,7 +1989,6 @@ The strategic principles are:
 - **Honest reachability limits:** Multiple paths and transports improve resilience but cannot guarantee that every participant can communicate under all network, legal, physical, or infrastructure conditions.
 
 These principles establish peer-to-peer communication independence as a strategic requirement. They do not select a specific transport protocol, peer-discovery algorithm, relay network, routing design, message format, encryption suite, or topology. Those choices remain open for later interoperability, security, privacy, and operational evaluation.
-
 
 ## Time and Synchronization Independence
 
@@ -2117,7 +2011,6 @@ The strategic principles are:
 
 These principles establish time and synchronization independence as strategic requirements. They do not select a consensus protocol, trusted timestamping authority, clock synchronization algorithm, logical-clock scheme, event-ordering mechanism, or time format. Those details remain open for later protocol, security, and interoperability design.
 
-
 ## Shared State and Consistency Independence
 
 Tessera is a decentralized network in which independent nodes may temporarily observe different subsets or versions of shared information because of latency, intermittent connectivity, concurrent activity, partial failures, or malicious behavior. The protocol must not assume that every node always holds an identical, globally synchronized view of network state. It should distinguish temporary divergence from genuine conflict, invalid data, and deliberate manipulation, while preserving evidence and enabling independently verifiable convergence where appropriate.
@@ -2138,7 +2031,6 @@ The strategic principles are:
 - **Honest consistency guarantees:** Tessera should state the consistency and convergence properties actually provided by each protocol function. It must not imply immediate global agreement, universal availability, or automatic resolution of every conflict.
 
 These principles establish shared-state and consistency independence as strategic requirements. They do not select a consensus algorithm, replication model, conflict-free data structure, state machine, finality rule, conflict-resolution procedure, or consistency guarantee. Those choices remain open for later protocol, security, and operational design.
-
 
 ## Computation and Verification Independence
 
@@ -2161,7 +2053,6 @@ The strategic principles are:
 
 These principles establish computation and verification independence as strategic requirements. They do not select a compute marketplace, execution runtime, trusted execution environment, proof system, verification protocol, benchmark, or economic model. Those details remain open for later research and design.
 
-
 ## Quality Standards and Conformance Independence
 
 Tessera's protocol ecosystem should have clear, public, and independently usable ways to determine whether implementations conform to published protocol requirements. Conformance must be based on objective technical criteria and reproducible evidence, not institutional permission, affiliation, commercial status, or use of the official application. At the same time, protocol conformance must remain distinct from overall product quality, usability, security assurance, or endorsement.
@@ -2182,7 +2073,6 @@ The strategic principles are:
 - **Compatibility with independent evolution:** Conformance criteria should support protocol evolution and independent implementations without giving one institution unilateral power to block compatible alternatives.
 
 These principles establish quality standards and conformance independence as strategic requirements. They do not select a certification organization, test framework, mandatory test suite, compliance label, accreditation process, or enforcement mechanism. Those details remain open for later protocol and ecosystem design.
-
 
 ## Release and Change Management Independence
 
@@ -2423,7 +2313,6 @@ The strategic principles are:
 
 These principles establish technical dispute resolution independence as a strategic requirement. They do not select a binding arbitration body, voting process, appeal hierarchy, standards organization, conformance authority, dispute portal, or mandatory resolution deadline. Those details remain open for later governance and protocol design.
 
-
 ## Evidence Manipulation and Fraud Resistance
 
 Tessera must not assume that evidence is truthful merely because it is signed, attributable to a known source, repeated by multiple accounts, or presented through apparently independent channels. Evidence itself may be fabricated, selectively quoted, altered, taken out of context, or coordinated to create a misleading appearance of independent corroboration. The integrity of the archive's historical and operational records therefore depends on examining both the origin of evidence and the truth, relevance, and context of the claims it supports.
@@ -2446,7 +2335,6 @@ The strategic principles are:
 
 These principles establish evidence manipulation and fraud resistance as strategic requirements for the integrity of Tessera's records and decisions. They do not select a universal evidence-scoring system, fraud-detection algorithm, source-independence metric, automated accusation mechanism, investigation authority, or mandatory evidentiary threshold. Such mechanisms remain open for later research, governance, and technical design.
 
-
 ## Evidence Disclosure and Confidentiality Independence
 
 Tessera should enable meaningful independent examination of evidence without assuming that every underlying record can or should be made public in full. Evidence may contain personal information, confidential operational details, security-sensitive material, legally protected information, or intellectual property. The ability to verify a claim, the ability to inspect its supporting evidence, and the right to publish that evidence are distinct questions and should be handled separately.
@@ -2466,7 +2354,6 @@ The strategic principles are:
 - **Preserve the distinction between retention and endorsement:** Retaining restricted, disputed, or unverified evidence for historical or audit purposes does not mean Tessera endorses its contents or authorizes its redistribution.
 
 These principles establish evidence disclosure and confidentiality independence as strategic requirements. They do not select a particular zero-knowledge proof system, selective-disclosure credential format, redaction standard, access-control architecture, confidentiality classification scheme, review body, or retention schedule. Those details remain open for later technical, legal, privacy, and governance design.
-
 
 ## Metadata and Record Integrity Independence
 
@@ -2489,7 +2376,6 @@ The strategic principles are:
 
 These principles establish metadata and record integrity independence as strategic requirements. They do not select a database, append-only log, Merkle-tree design, metadata schema, serialization format, signature system, correction workflow, or specific storage architecture. Those details remain open for later protocol, archival, privacy, and security design.
 
-
 ## Evidence Source Disappearance and Continuity
 
 Tessera's ability to interpret and assess historical evidence must not depend on the continued operation of the original website, repository, publisher account, institution, or hosting platform from which that evidence was obtained. Sources may become unavailable, be deleted, change ownership, restrict access, or disappear entirely. The archive should preserve the context needed to understand what was observed and what can still be verified, while distinguishing retained evidence from claims that remain dependent on an unavailable source.
@@ -2510,7 +2396,6 @@ The strategic principles are:
 - **Represent irrecoverable gaps honestly:** Where neither the original source nor adequate independent evidence remains available, preserve the gap as an explicit limitation. Do not reconstruct missing content as fact or imply a level of certainty unsupported by the surviving evidence.
 
 These principles establish evidence source disappearance and continuity as strategic requirements. They do not select a universal web-archiving system, snapshot format, retention schedule, source-monitoring service, mirror network, legal preservation basis, or automatic source-recovery mechanism. Those details remain open for later archival, technical, privacy, and legal design.
-
 
 ## Chain of Custody and Evidence Lineage Independence
 
@@ -2533,7 +2418,6 @@ The strategic principles are:
 - **Correct without rewriting history:** Add corrections and later-discovered handling information as traceable updates. Preserve earlier records and explain the basis for any correction rather than silently rewriting the custody history.
 
 These principles establish chain of custody and evidence lineage independence as strategic requirements. They do not select a universal chain-of-custody schema, event-log format, identity mechanism, timestamp authority, cryptographic commitment structure, custody-transfer protocol, or mandatory level of evidence for every artifact. Those details remain open for later archival, protocol, privacy, security, and governance design.
-
 
 ## Evidence Processing Tool Integrity
 
@@ -2559,7 +2443,6 @@ The strategic principles are:
 
 These principles establish evidence processing tool integrity as a strategic requirement. They do not select a specific software bill of materials format, build-attestation standard, reproducible-build system, sandbox, execution environment, code-signing scheme, verification framework, toolchain, or mandatory number of independent implementations. Those details remain open for later protocol, security, archival, and operational design.
 
-
 ## Long-Term Evidence Interpretation and Reassessment
 
 Tessera must preserve not only evidence and its integrity, but also the ability to interpret and reassess that evidence as scientific knowledge, technical methods, cryptographic assumptions, standards, and historical understanding evolve. A conclusion that was reasonable under the evidence and methods available at one time may later require qualification, correction, or replacement. Reassessment must add to the historical record rather than silently rewrite it.
@@ -2582,7 +2465,6 @@ The strategic principles are:
 - **Preserve the limits of historical verification:** Some evidence may become impossible to verify fully as algorithms, tools, sources, or contextual knowledge disappear. Record what can still be checked, what relies on historical attestations, and what is no longer independently verifiable.
 
 These principles establish long-term evidence interpretation and reassessment as strategic requirements. They do not select a universal reassessment schedule, review authority, confidence scale, adjudication process, evidence ontology, or specific technical mechanism for versioning assessments. Those details remain open for later archival, research, governance, and protocol design.
-
 
 ## Institutional Memory and Expertise Continuity
 
@@ -2608,7 +2490,6 @@ The strategic principles are:
 
 These principles establish institutional memory and expertise continuity as strategic requirements. They do not mandate a particular documentation platform, knowledge-management system, training program, staffing model, succession procedure, archival format, or governance body. Those details remain open for later organizational, operational, and technical design.
 
-
 ## Long-Term Format and Standards Obsolescence Independence
 
 The long-term usefulness of preserved data depends not only on retaining its bytes, but also on retaining the ability to interpret and process those bytes. File formats, serialization conventions, metadata schemas, protocols, codecs, libraries, and technical standards may become unsupported, undocumented, inaccessible, or difficult to implement independently. Tessera should anticipate such obsolescence without treating conversion to a newer format as a substitute for preserving the original.
@@ -2631,7 +2512,6 @@ The strategic principles are:
 - **Respect rights and security constraints:** Preservation of specifications, software, codecs, and reference materials must respect applicable licenses, intellectual-property rights, privacy, and security requirements. Public documentation or technical accessibility does not automatically grant redistribution rights.
 
 These principles establish long-term format and standards obsolescence independence as a strategic requirement. They do not select particular formats, standards bodies, codecs, schema languages, conversion tools, emulation systems, reference implementations, or migration schedules. Those details remain open for later archival, protocol, legal, and technical design.
-
 
 ## Long-Term Model Runtime and Execution Environment Independence
 
@@ -2656,25 +2536,6 @@ The strategic principles are:
 - **Respect security, licensing, and resource boundaries:** Execution environment preservation and reconstruction must account for software licenses, model licenses, hardware access, security risks, privacy, and resource constraints. Preserving execution instructions does not itself grant rights to obtain, run, modify, or redistribute restricted components.
 
 These principles establish long-term model runtime and execution environment independence as strategic requirements while maintaining a clear separation between model preservation and model execution. They do not select a specific runtime, container format, virtual machine, emulator, hardware abstraction layer, accelerator vendor, cloud provider, benchmark, or execution service architecture. Those details remain open for later technical, security, legal, and economic design.
-
-## Long-Term Model Runtime & Execution Environment Independence
-
-Tessera's long-term preservation strategy must distinguish preserving a model and its components from retaining the ability to execute it. A model may remain intact while the runtime, libraries, drivers, kernels, operating systems, compilers, hardware architectures, or external services required to run it become unavailable or incompatible.
-
-Strategic principles:
-
-1. Document the runtime environments, software dependencies, versions, configurations, and execution requirements associated with each preserved model release.
-2. Preserve relevant compatibility information for CPU architectures, GPUs, accelerators, drivers, operating systems, and runtime frameworks where available.
-3. Avoid exclusive dependence on a single compute provider, runtime, library, hardware vendor, or proprietary execution service.
-4. Support independent and replaceable runtime implementations where technically feasible, without assuming that alternatives are behaviorally identical.
-5. Record material differences observed across hardware and runtime environments.
-6. Distinguish execution of an original model artifact from execution of a converted, rebuilt, quantized, or otherwise modified derivative.
-7. Preserve sufficient information to reconstruct or approximate historical execution environments where legally and technically possible.
-8. Identify closed, unavailable, undocumented, or non-replaceable dependencies and make their implications visible.
-9. Do not treat successful execution as proof that historical behavior or outputs have been reproduced.
-10. Keep the Core Archive's preservation mission independent from commercial model-execution services and their revenue.
-
-These principles do not select a runtime, hardware platform, container format, compatibility standard, or execution provider. They also do not promise that every historical model will remain executable indefinitely.
 
 ## Long-Term Model Output Reproducibility
 
