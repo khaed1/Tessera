@@ -3036,3 +3036,22 @@ Strategic principles:
 10. Do not treat lower resource consumption or lower operating cost alone as proof of superior model quality, safety, or overall value.
 
 This section applies resource transparency to individual models and their workloads. It complements the broader Resource Efficiency and Environmental Sustainability principles, which address Tessera's infrastructure and operational footprint, and does not prescribe a benchmark, energy-accounting method, hardware baseline, efficiency score, or universal comparison standard.
+
+## Model Accessibility & Practical Usability
+
+Tessera should help users understand not only whether model artifacts are preserved and retrievable, but also what is practically required to use them. File availability, technical compatibility, operational usability, and suitability for a particular user or task are distinct conditions and should be represented separately. The goal is to reduce avoidable barriers without promising that every model can run on every device or that Tessera must provide all execution infrastructure itself.
+
+Strategic principles:
+
+1. Document available setup and usage information for each model, including download, installation, configuration, and execution prerequisites where known.
+2. Distinguish the availability of model files from the ability to retrieve them, load them in a compatible runtime, execute them with available resources, and use them effectively for a particular task.
+3. Preserve or reference the tools, libraries, dependencies, commands, configuration examples, and documentation needed to make practical use of a model, including relevant versions and known limitations.
+4. Describe material technical prerequisites and operational complexity where supported by evidence, without reducing usability to an unsupported universal rating or assuming every user has the same skills.
+5. Consider users with limited hardware, memory, bandwidth, storage, or connectivity, and make relevant constraints and feasible alternatives discoverable where known.
+6. Document compatibility across relevant hardware, operating systems, runtimes, and model formats when reliable information is available; distinguish tested compatibility from publisher claims or unverified expectations.
+7. Record practical obstacles that may prevent use despite public file availability, including unavailable dependencies, obsolete tooling, undocumented setup steps, access restrictions, or incompatible hardware.
+8. Distinguish the usability of an original model from that of quantized, converted, packaged, or otherwise modified derivatives; link to each derivative's own identity, provenance, compatibility information, and limitations.
+9. Make clear that ease of setup or operation does not establish model quality, safety, trustworthiness, licensing permission, or suitability for a given use.
+10. Do not require Tessera's official Hub, CLI, runtime, or other first-party tools as a condition for using preserved models. Support independent tools and workflows wherever compatible with the archive's open-access and integrity principles.
+
+This section complements public archive access and decentralized distribution, model runtime preservation, resource transparency, and the long-term execution direction. It focuses on the practical path from obtaining a model to being able to use it, without committing Tessera to operate a universal runtime, provide support for every environment, or guarantee that every preserved model remains practically usable indefinitely. Specific usability metrics, support levels, compatibility matrices, onboarding flows, and execution integrations remain open for later design.
