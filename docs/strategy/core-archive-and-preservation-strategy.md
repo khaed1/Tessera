@@ -2582,3 +2582,28 @@ The strategic principles are:
 - **Preserve the limits of historical verification:** Some evidence may become impossible to verify fully as algorithms, tools, sources, or contextual knowledge disappear. Record what can still be checked, what relies on historical attestations, and what is no longer independently verifiable.
 
 These principles establish long-term evidence interpretation and reassessment as strategic requirements. They do not select a universal reassessment schedule, review authority, confidence scale, adjudication process, evidence ontology, or specific technical mechanism for versioning assessments. Those details remain open for later archival, research, governance, and protocol design.
+
+
+## Institutional Memory and Expertise Continuity
+
+Tessera's long-term continuity depends not only on preserving models, files, evidence, and formal records, but also on retaining the knowledge required to understand, maintain, interpret, and evolve them. Critical knowledge can disappear when founders, maintainers, researchers, operators, or institutions leave, dissolve, or lose access to historical context. The project should therefore treat institutional memory and expertise continuity as preservation responsibilities, while distinguishing contemporaneous records from later recollections or reconstructions.
+
+The strategic principles are:
+
+- **Document consequential decisions and their rationale:** Preserve the reasons for material archival, technical, protocol, security, governance, and operational decisions, including relevant alternatives considered, assumptions, constraints, and known risks at the time.
+- **Make critical knowledge transferable:** Reduce dependence on undocumented individual expertise by maintaining accessible, structured documentation for essential systems, processes, formats, and responsibilities.
+- **Preserve operational knowledge:** Document the knowledge needed to operate, maintain, recover, migrate, verify, and independently reproduce important functions, including known failure modes and recovery limitations.
+- **Record problems and lessons learned:** Preserve significant incidents, historical defects, failed approaches, workarounds, limitations, and lessons learned, with enough context to avoid repeating preventable mistakes.
+- **Support intergenerational knowledge transfer:** Enable knowledge to pass between successive generations of developers, researchers, archivists, operators, and participating communities without requiring continuity of the original team or institution.
+- **Avoid founder and expert dependency:** No essential capability or historical interpretation should depend exclusively on a founder, employee, maintainer, researcher, or individual expert. Where specialized knowledge cannot immediately be distributed, its dependency and continuity risks should be made explicit.
+- **Preserve multiple perspectives:** Retain relevant disagreements, minority interpretations, and independent accounts where they materially explain historical decisions or technical events. Institutional memory must not become a single authoritative narrative that suppresses uncertainty or dissent.
+- **Distinguish contemporaneous documentation from later reconstruction:** Identify whether a record was created at the time of an event or decision, or reconstructed later from recollections, surviving artifacts, and secondary evidence. Preserve the basis and limitations of retrospective accounts.
+- **Maintain provenance and temporal context:** Where available, record who or what produced a knowledge artifact, when it was created or revised, what sources support it, and which historical context it describes. Do not treat later documentation as though it were necessarily contemporaneous.
+- **Keep knowledge reviewable and evolvable:** Permit documentation to be corrected, expanded, translated, and superseded while retaining meaningful history, sources, and reasons for material changes.
+- **Enable independent understanding:** Essential knowledge should be documented in accessible, portable forms that do not require exclusive access to a particular person, proprietary tool, private account, or institution to interpret.
+- **Preserve tacit-knowledge risks honestly:** Some expertise cannot be fully captured in documents. Identify important areas where practical experience, specialist judgment, or unavailable context remains necessary, and support reducing those dependencies through training, demonstrations, recorded procedures, and multiple knowledgeable contributors where appropriate.
+- **Separate knowledge preservation from authority:** Possession of historical expertise or authorship of documentation must not by itself confer permanent control over the protocol, archive, governance, or interpretation of disputed evidence.
+- **Respect confidentiality and privacy:** Knowledge transfer and documentation should avoid unnecessary exposure of personal information, credentials, confidential material, or security-sensitive operational details. Restrictions should be scoped and explained rather than used to conceal ordinary institutional history.
+- **Preserve the context of institutional change:** Record material transfers of responsibilities, changes in maintainership, organizational transitions, and discontinuities that affect the interpretation or continuity of project knowledge.
+
+These principles establish institutional memory and expertise continuity as strategic requirements. They do not mandate a particular documentation platform, knowledge-management system, training program, staffing model, succession procedure, archival format, or governance body. Those details remain open for later organizational, operational, and technical design.
