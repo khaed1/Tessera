@@ -27,7 +27,7 @@ It turns the logical entities and domain responsibilities into contracts that in
 - how corrections and history are retained;
 - invariants that implementations must preserve.
 
-The first three contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, and **Archive Admission**. The remaining contract families are ordered for subsequent specification.
+The first four contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, **Archive Admission**, and **Preservation & Retrieval**. The remaining contract families are ordered for subsequent specification.
 
 This document deliberately does not select identifier syntax, serialization, schema language, database, event store, API style, transport, storage network, digest algorithm, signature format, consensus mechanism, or deployment architecture.
 
@@ -1587,3 +1587,534 @@ These are open design/policy decisions, not permission to invent defaults in imp
 This contract defines the semantic boundary for archive admission and the two archival collections. It does not claim that admission criteria, governance mechanisms, legal interpretations, storage arrangements, or public distribution systems have been implemented or independently validated.
 
 The next contract is **Preservation & Retrieval**, which will define copy lifecycle states, observation freshness, integrity checks, retrieval evidence, operator and infrastructure independence, recovery, and migration—without allowing an admission decision or provider receipt to overstate actual preservation.
+
+
+# Contract 4 — Preservation & Retrieval
+
+## 46. Purpose and scope
+
+This contract defines how Tessera represents, coordinates, observes, verifies, retrieves, replicates, recovers, and migrates preservation copies of admitted artifacts.
+
+Its central purpose is to prevent Tessera or any participant from claiming more than the available evidence supports. A storage declaration, provider receipt, content address, successful upload, integrity check, or successful retrieval each proves a different and limited fact.
+
+The contract covers:
+- preservation scope and preservation obligations;
+- copy identity, operator attribution, and storage context;
+- copy lifecycle and time-scoped observations;
+- integrity verification of complete and partial retrievals;
+- retrieval requests and outcomes;
+- replication planning and effective independence;
+- failure detection, recovery, and continuity;
+- migration and transformation lineage;
+- freshness, uncertainty, and honest user-facing status;
+- authority boundaries between archive curation, storage operators, providers, and clients.
+
+This is a semantic contract. It does not select a storage network, provider, content-addressing scheme, transport, replication algorithm, database, cryptographic algorithm, or deployment topology.
+
+## 47. Accepted strategic constraints
+
+1. Core preservation MUST NOT depend on one storage provider, network, gateway, organization, or retrieval route.
+2. Tessera must remain compatible with multiple independent storage and distribution approaches; no single named network or provider is a permanent architectural dependency.
+3. The official Hub and Tessera-operated infrastructure are not mandatory authorities or exclusive retrieval paths.
+4. Independent operators control their own copies and services, not copies controlled by other operators.
+5. A provider's declaration or receipt is not proof of current retrievability, integrity, or long-term survival.
+6. Preservation claims must distinguish declared storage, observed copies, integrity-checked copies, and recently retrievable copies.
+7. Preservation and availability are ongoing, evidence-based conditions, not permanent guarantees.
+8. Effective independence depends on control and shared failure domains, not nominal provider or node count.
+9. Replication, recovery, and migration must preserve artifact identity, provenance, metadata, and historical relationships.
+10. Interrupted transfers and partial failures must be represented honestly and must not produce false completion claims.
+11. Core Archive continuity must not depend on the success or revenue of the optional Model Execution ecosystem.
+12. No finite verification schedule can prove that a copy will remain available indefinitely.
+13. Non-deletion by design means one participant cannot erase independently held copies; it does not guarantee that every copy survives physical, legal, economic, or operational failure.
+14. A Core admission decision establishes archival intent and scope; it does not itself establish that copies have been created or remain retrievable.
+15. Historical Registry inclusion does not imply a Tessera preservation copy.
+
+## 48. Preservation scope and obligations
+
+### 48.1 Preservation Scope
+
+A **Preservation Scope** identifies the exact artifacts, versions, components, and representations that Tessera has undertaken to preserve under a Core Archive record.
+
+It MUST reference:
+- the relevant Core Archive Record and admission decision;
+- exact model, version, and artifact identities;
+- included artifacts and component roles;
+- known exclusions, missing components, external dependencies, or restricted items;
+- the integrity references applicable to each artifact;
+- the preservation policy/tier and policy version, where defined;
+- any required metadata, provenance, and evidence records;
+- known transformation or migration constraints.
+
+A preservation scope MUST NOT be inferred from a model name, release label, repository URL, or broad model-level admission where the actual artifact scope is narrower.
+
+### 48.2 Preservation obligation versus observed state
+
+The contract distinguishes:
+- **Preservation obligation:** what Tessera has committed to attempt under a stated policy and scope.
+- **Preservation plan:** intended copy targets, replication goals, and continuity actions.
+- **Copy assertion:** an operator/provider statement that it retains a copy.
+- **Copy observation:** an attributed observation about a copy at a stated time and by a stated method.
+- **Integrity finding:** a scoped result that retrieved or inspected bytes match, mismatch, or cannot be compared with an applicable reference.
+- **Retrieval finding:** a time-scoped result of an attempt to retrieve the required artifact data.
+- **Derived preservation assessment:** a summary of the current evidence, its freshness, coverage, and limitations.
+
+A preservation obligation MUST NOT be presented as proof that its target has already been achieved. A plan MUST NOT be presented as an existing copy. A copy assertion MUST NOT be presented as a successful retrieval.
+
+### 48.3 Preservation tiers
+
+The architecture MAY support multiple preservation tiers with different targets for copy diversity, checking frequency, recovery expectations, and reporting. Exact tiers, numerical targets, schedules, and service commitments remain open policy/design decisions.
+
+If tiers are defined, each tier MUST state:
+- what artifact scope it covers;
+- what copy and independence objectives it seeks;
+- what observations or tests are required;
+- the freshness window for each reported status;
+- what recovery actions are expected;
+- known limitations and exclusions;
+- how missed objectives are disclosed.
+
+A tier is an operational policy target, not a guarantee of survival.
+
+## 49. Canonical records and ownership
+
+| Record | Logical owner | Meaning |
+|---|---|---|
+| Preservation Scope | D-01 | The admitted artifact scope subject to preservation policy. |
+| Preservation Plan | D-04, constrained by D-01 policy | Intended copy, replication, checking, and recovery activities. |
+| Preservation Copy | D-04 | A particular claimed or established copy of an exact artifact under an operator/storage context. |
+| Copy Assertion | D-04 records the assertion; source operator remains attributed | An operator/provider claim about a copy it controls. |
+| Copy Observation | D-04 | A time-scoped observation about copy existence, condition, or accessibility. |
+| Integrity Check Record | D-03 owns canonical integrity finding; D-04 owns operation/observation context | A scoped comparison of bytes against a specified integrity reference. |
+| Retrieval Operation | D-04 | An attempt to retrieve exact artifact data from one or more sources. |
+| Replication Operation | D-04 | An attempt to establish another preservation copy. |
+| Recovery Operation | D-04 | An attempt to restore a missing, damaged, or inaccessible preservation scope. |
+| Migration Operation | D-04 | A move or conversion of preservation data and associated records, with lineage and verification. |
+| Independence Assessment | D-04, with evidence from relevant domains | An assessment of operator and infrastructure dependencies among copies. |
+| Preservation Health Assessment | D-04 | A derived, time-bounded summary of copy coverage, freshness, integrity, retrieval, and known gaps. |
+
+D-01 owns the archival preservation policy and the decision to define a scope as part of the Core Archive. D-04 owns operational copy and retrieval records. D-03 owns canonical artifact identity and integrity findings. D-08 owns authorization and disclosure controls. D-06 may index derived status but never becomes authoritative for copy state.
+
+## 50. Copy identity and copy evidence
+
+### 50.1 Copy identity
+
+A **Preservation Copy** identifies a particular retained instance of an exact artifact, associated with:
+- artifact identity and expected byte-level integrity reference;
+- operator or responsible party, as attributed;
+- provider, storage system, or physical/administrative context, where known;
+- location or retrieval reference, subject to privacy and security policy;
+- copy creation or first-observed context;
+- declared retention conditions or service terms, if available;
+- relevant replication, transfer, and migration lineage.
+
+A copy identity is not the artifact identity. Multiple copies of identical bytes remain distinct copy instances of the same artifact.
+
+A provider migration or location change does not create a new artifact identity. A byte-changing transformation creates a distinct artifact and must be recorded through the artifact identity and transformation contracts.
+
+### 50.2 Copy assertion
+
+An operator may assert that it stores a copy. The assertion MUST identify its source, scope, time context, and applicable conditions.
+
+A declaration or receipt may support the status **Declared**, but MUST NOT by itself establish:
+- that the complete artifact bytes exist;
+- that the bytes match the expected integrity reference;
+- that the copy can currently be retrieved;
+- that the operator will retain the copy indefinitely;
+- that the copy is independent from other reported copies.
+
+### 50.3 Copy observations
+
+Every material observation MUST record:
+- the copy and artifact scope observed;
+- the observer or asserting source;
+- observation method and tool/context where relevant;
+- event/observation time context;
+- result and limitations;
+- whether the observation was independent of the operator's own assertion;
+- evidence reference;
+- freshness policy or expiry/reassessment rule, where applicable.
+
+Observations are historical evidence. A newer observation may change the current derived view, but MUST NOT erase an older failure, mismatch, or success.
+
+## 51. Orthogonal preservation status dimensions
+
+Tessera MUST NOT compress preservation into one universal status. At minimum, the following dimensions remain distinguishable.
+
+| Dimension | Representative states | Meaning |
+|---|---|---|
+| Preservation obligation | Not in scope; Planned; Active; Suspended; Closed under policy | What Tessera intends or is obliged to attempt under a defined scope. |
+| Copy assertion | Not declared; Declared; Withdrawn; Conflicting; Unknown | What an operator/provider claims about its own copy. |
+| Copy observation | Not observed; Observed; Stale; Missing; Conflicting; Unknown | What was observed about the copy and how recently. |
+| Integrity | Not assessed; Match; Mismatch; Partial; Inconclusive; Invalid reference; Unknown | Whether checked bytes match a specified reference within a stated scope. |
+| Retrieval | Not attempted; In progress; Complete; Partial; Failed; Unavailable; Stale observation | What happened during a retrieval attempt. |
+| Completeness | Not assessed; Complete within scope; Incomplete; External dependencies; Unknown | Whether the retrieved/retained components cover the declared scope. |
+| Independence | Not assessed; Distinct on known dimensions; Shared dependency identified; Correlated; Unknown | What is known about independence among copies. |
+| Preservation health | Healthy within policy window; Degraded; At risk; Recovery required; Insufficient evidence; Unknown | A derived assessment against a stated policy and freshness window. |
+
+The words **Healthy**, **Preserved**, or **Available** MUST NOT be used without a stated scope and supporting criteria. Any user-facing summary MUST expose or link to the evidence and freshness underlying the summary.
+
+## 52. Copy lifecycle and state transitions
+
+The following is a semantic lifecycle. A concrete implementation may use other internal states if the same distinctions and evidence are preserved.
+
+| Transition | Trigger | Authority | Preconditions | Required record/evidence | Failure and reversibility |
+|---|---|---|---|---|---|
+| Planned | Preservation scope is active and a copy target is selected | D-04 under D-01 policy | Exact artifact/scope and intended operator/target identified | Preservation Plan with target and rationale | Plan may be revised or cancelled; no copy implied. |
+| Store requested | Authorized replication/storage request | D-04 | Target, scope, authorization, and integrity reference available | Operation request and source reference | Denial/unavailability leaves plan pending; no success implied. |
+| Transfer in progress | Transfer begins | D-04/operator | Transfer scope and operation identity established | Progress observations and source/destination context | Interrupted state retained; safe resume/restart may be attempted. |
+| Copy declared | Operator reports retained data | D-04 records source assertion | Operator identifies exact scope and context | Copy Assertion | May be withdrawn or contradicted; declaration is not verification. |
+| Copy observed | Independent or operator observation occurs | D-04 | Observation method and scope stated | Copy Observation | Observation becomes stale with time; it remains historical. |
+| Integrity checked | Bytes are inspected or retrieved and compared | D-03 records finding; D-04 records operation | Reference and method are explicit; compared byte scope known | Integrity Check Record and evidence | Mismatch remains recorded; cannot be overwritten by a later pass without preserving both. |
+| Recently retrievable | A defined retrieval succeeds within the applicable freshness window | D-04 | Complete requested scope retrieved; required integrity/completeness checks reported separately | Retrieval Operation and resulting observations | State expires or degrades as observation ages or new failures occur. |
+| Degraded / At risk | Required observations fail, become stale, or independence/coverage drops below policy | D-04 assessment; D-01 informed | Evidence supports degradation or insufficient coverage | Health Assessment and reason | May recover after new evidence; prior degraded history remains. |
+| Recovery required | Copy loss, corruption, or unrecoverable retrieval is established or strongly indicated | D-04 | Affected scope and evidence identified | Recovery Operation/case | Recovery may fail or remain partial; no success implied. |
+| Recovered / Re-established | A replacement or repaired copy passes defined checks | D-04 records operation; D-03 integrity finding | Exact bytes and lineage checked against applicable reference | New copy identity, integrity and retrieval evidence | Does not erase lost-copy history; status may later degrade. |
+| Retired / No longer asserted | Operator stops offering or deletes its own copy | Operator assertion/observation recorded by D-04 | Scope and source of retirement known where possible | Copy retirement event and final observations | Only that copy is affected; other copies remain independent. |
+
+A copy MUST NOT be considered recently retrievable merely because a storage identifier resolves, a gateway responds, or metadata is returned. The retrieval test must cover the required artifact bytes and report partial results explicitly.
+
+## 53. Integrity verification during preservation
+
+### 53.1 Reference integrity
+
+An integrity check MUST identify:
+- exact artifact identity and version;
+- reference fingerprint assertion and method/parameters;
+- byte scope covered by the check;
+- bytes actually checked;
+- source copy and retrieval context;
+- checker/observer and tool context;
+- result and limitations;
+- time context and evidence reference.
+
+The integrity reference itself is evidence-bearing and may have provenance limitations. A digest match establishes byte equivalence under the stated method; it does not prove publisher authenticity, rights, safety, or completeness.
+
+### 53.2 Partial data
+
+If only part of an artifact or package is retrieved or checked:
+- the checked range/components MUST be identified;
+- the result MUST be labelled partial;
+- the complete artifact MUST NOT be reported as integrity-checked;
+- missing components MUST remain explicit;
+- resume or retry operations MUST preserve the previous partial-operation history.
+
+### 53.3 Conflicting integrity observations
+
+If two observations conflict:
+- preserve both observations and their methods;
+- check whether they concern the same artifact identity, reference, byte scope, and time context;
+- do not resolve conflict by provider count or majority vote;
+- create a scoped reassessment or investigation where warranted;
+- never silently replace the canonical reference fingerprint.
+
+### 53.4 Periodic checks
+
+The system SHOULD support periodic integrity checks appropriate to preservation policy and risk. The exact schedule is an open policy/operational decision.
+
+A successful check is evidence only for the bytes and time actually checked. It does not prove future availability or the integrity of untested copies.
+
+## 54. Retrieval contract
+
+### 54.1 Retrieval request
+
+A retrieval request MUST identify:
+- exact artifact and version;
+- requested component/file scope;
+- acceptable integrity reference(s);
+- source candidates or permitted source-selection policy;
+- destination/context and authorization scope;
+- whether partial retrieval is acceptable for the requesting task;
+- privacy/disclosure restrictions;
+- operation reference for safe retry and outcome resolution.
+
+A client may request retrieval through the Hub, CLI, an independent client, or a compatible participant. The Hub is not the exclusive retrieval authority.
+
+### 54.2 Retrieval outcomes
+
+| Outcome | Meaning |
+|---|---|
+| Complete | All requested bytes were retrieved; integrity and completeness findings are reported separately. |
+| Partial | Only a stated subset was retrieved; missing ranges/components are identified. |
+| Failed | The attempt ended without satisfying its requested completion condition. |
+| Unavailable | No selected source could currently provide the requested scope. |
+| Integrity mismatch | Retrieved bytes do not match the applicable reference. |
+| Inconclusive | Evidence is insufficient to determine completion or integrity. |
+| Pending | Operation is valid but not complete. |
+
+A successful transfer MUST NOT automatically be displayed as verified. A complete retrieval may still have an integrity mismatch, unknown provenance, restricted rights, or missing dependencies outside the requested scope.
+
+### 54.3 Multiple sources and retries
+
+A retrieval operation MAY use multiple sources, resume interrupted transfers, or restart from a different source. It MUST preserve:
+- which source supplied each portion;
+- the byte/component ranges obtained from each source where relevant;
+- integrity checks applied to assembled output;
+- retries and source failures;
+- transformations or reconstruction steps;
+- final completion and verification findings.
+
+Combining chunks from different sources is permitted only when the assembled result is checked against an appropriate whole-artifact or component-level reference. Source diversity does not replace integrity verification.
+
+### 54.4 Ambiguous operation outcomes
+
+A timeout or disconnected client does not prove that retrieval, storage, or replication failed. The client SHOULD query by operation reference before retrying a potentially duplicative action. Idempotency and duplicate handling must preserve the original operation history.
+
+## 55. Replication and effective independence
+
+### 55.1 Replication objective
+
+Replication aims to reduce the risk that one operator, provider, location, or infrastructure failure makes an artifact unrecoverable.
+
+The number of reported copies is not a sufficient measure of resilience. Tessera SHOULD assess known dimensions including:
+- operator identity and control;
+- beneficial ownership or organizational affiliation where known;
+- hosting and infrastructure provider;
+- storage network or gateway dependency;
+- physical region and jurisdiction;
+- administrative credentials and shared control planes;
+- funding and contractual dependency;
+- software implementation and common failure modes;
+- upstream source or acquisition dependency.
+
+Unknown independence MUST be represented as unknown, not assumed to be independent.
+
+### 55.2 Independence assessment
+
+An Independence Assessment MUST state:
+- which copies/operators are compared;
+- dimensions assessed;
+- evidence sources and time context;
+- known shared dependencies;
+- dimensions not assessed;
+- confidence/limitations and possible hidden correlations.
+
+A count of distinct provider names MUST NOT be represented as a count of independent failure domains unless supporting evidence exists.
+
+### 55.3 Replication policy
+
+D-01 defines preservation objectives and priorities. D-04 selects and coordinates operational replication within those constraints. Operators remain free to manage their own resources and copies.
+
+Replication SHOULD prefer meaningful diversity of operators and failure domains where feasible. Economic or operational constraints may prevent the desired diversity; such gaps MUST be reported rather than hidden.
+
+No funder, provider, or operator gains authority over archive admission or other participants' copies by funding or hosting replication.
+
+## 56. Recovery and continuity
+
+### 56.1 Recovery triggers
+
+A recovery workflow may be initiated by:
+- copy withdrawal or confirmed deletion;
+- repeated retrieval failure;
+- integrity mismatch or suspected corruption;
+- loss of an operator/provider/network;
+- observed reduction in independent failure domains;
+- missing or damaged package components;
+- migration failure;
+- policy-defined preservation-health degradation.
+
+A single failed retrieval may be transient. The assessment should consider scope, source, freshness, and corroborating observations before declaring a copy permanently lost.
+
+### 56.2 Recovery procedure
+
+A recovery operation SHOULD:
+1. identify the affected preservation scope and failed copies;
+2. preserve the failure evidence and relevant operation history;
+3. locate remaining independent sources and assess their integrity evidence;
+4. retrieve from one or more suitable sources;
+5. verify the recovered bytes against the applicable reference;
+6. create a new copy record and lineage;
+7. assess whether replication diversity and policy objectives have been restored;
+8. report unresolved gaps and remaining risk.
+
+A recovered copy does not erase or rewrite the history of a lost or corrupted copy.
+
+### 56.3 Recovery failure
+
+If recovery fails or is partial:
+- record the exact missing scope;
+- preserve all attempts and source failures;
+- distinguish unrecoverable from not currently retrievable;
+- update the preservation-health assessment with freshness and uncertainty;
+- escalate according to preservation policy and available resources;
+- do not continue displaying an unqualified healthy/preserved status.
+
+### 56.4 Continuity without central dependence
+
+Recovery MUST NOT require a Tessera-operated central server if compatible independent records and participants remain available. The architecture SHOULD allow an independent operator to discover preservation scope, verify artifacts, and coordinate recovery using published records and interfaces.
+
+## 57. Migration and format evolution
+
+### 57.1 Migration types
+
+The contract distinguishes:
+- **Location migration:** moving identical bytes to a different location/provider; artifact identity remains unchanged.
+- **Storage-system migration:** changing storage representation while preserving the exact artifact bytes; copy and operation records change, artifact identity does not.
+- **Format transformation:** changing artifact bytes or representation; a new derivative artifact identity and transformation record are required.
+- **Metadata migration:** converting canonical records or metadata representations; semantic meaning and source lineage must be preserved.
+- **Cryptographic migration:** changing integrity/signature methods or references; historical assertions remain retained and new verification evidence is appended.
+
+### 57.2 Migration requirements
+
+A migration MUST record:
+- reason and scope;
+- source and destination references;
+- initiating authority and operator;
+- source artifact and copy identities;
+- migration method, tools, and versions where known;
+- whether bytes are unchanged or transformed;
+- integrity checks before and after migration;
+- metadata and provenance carried forward;
+- losses, unsupported fields, and unresolved mappings;
+- resulting copy/artifact identities and relationships;
+- completion, partial, failure, and rollback/recovery evidence.
+
+A migration MUST NOT silently replace an original artifact with a converted or reconstructed derivative. Where transformation is required, the original remains separately identified if it is still available and retention is permitted.
+
+### 57.3 Rollback and failed migration
+
+A failed migration MUST leave source-copy history intact and identify which destination data is partial, invalid, or unverified. Rollback is an operational recovery action, not deletion of the failed migration record.
+
+## 58. Canonical operations and domain interfaces
+
+| Operation | Owner | Purpose | Required semantic result |
+|---|---|---|---|
+| DefinePreservationScope | D-01 | Establish the exact scope attached to a Core Archive record. | Versioned scope with explicit inclusions/exclusions. |
+| CreatePreservationPlan | D-04 under D-01 policy | Plan copies, targets, checks, and recovery objectives. | Plan record; no copy or completion implied. |
+| RequestStore | D-04 | Initiate storage of an exact artifact scope. | Operation reference and pending/in-progress outcome. |
+| RecordCopyAssertion | D-04 | Record an operator/provider declaration. | Attributed assertion; no integrity/retrieval guarantee. |
+| RecordCopyObservation | D-04 | Record a time-scoped copy observation. | Observation with method, source, freshness, and scope. |
+| RequestIntegrityCheck | D-04 | Initiate checking of bytes from a source. | Check operation and evidence; D-03 records canonical integrity finding. |
+| RecordIntegrityFinding | D-03 | Record match/mismatch/partial/inconclusive result. | Scoped finding linked to reference and checked bytes. |
+| RequestRetrieve | D-04 | Retrieve exact artifact data. | Retrieval operation with complete/partial/failure semantics. |
+| RecordRetrievalOutcome | D-04 | Record source-level and aggregate retrieval outcome. | Evidence-bearing outcome; no inferred authenticity or rights. |
+| AssessCopyIndependence | D-04 | Assess shared control and failure domains. | Scoped assessment with unknowns and dependencies. |
+| RequestReplication | D-04 | Establish another copy under policy objectives. | Replication operation and resulting copy references. |
+| RequestRecovery | D-04 | Recover a missing, corrupt, or inaccessible scope. | Recovery case and linked attempts/outcomes. |
+| RequestMigration | D-04 | Move or transform preservation data. | Migration operation, lineage, and verification outcomes. |
+| AssessPreservationHealth | D-04 | Derive a current evidence-based health view. | Scope, policy, freshness, coverage, and limitations. |
+| GetPreservationStatus | D-04 | Retrieve copy and preservation observations. | Orthogonal status dimensions with source/freshness. |
+| PublishPreservationProjection | D-06 | Expose a derived searchable status. | Projection linked to canonical records and observation freshness. |
+
+D-04 MUST NOT create or alter D-01 admission decisions, D-03 artifact identities/integrity findings, or D-08 authorization decisions. D-06 MUST NOT promote an index projection into authoritative preservation status.
+
+## 59. Cross-domain interaction flow
+
+A representative preservation lifecycle is:
+
+1. D-01 establishes the admitted Core preservation scope and applicable policy.
+2. D-04 creates a preservation plan based on the exact artifact identities and integrity references.
+3. D-03 supplies canonical artifact identities and applicable reference-integrity evidence.
+4. D-08 evaluates authorization, privacy, and disclosure restrictions for storage and retrieval operations.
+5. D-04 requests storage/replication and records transfer operations and operator assertions.
+6. D-04 records observations; D-03 records integrity findings for bytes actually checked.
+7. D-04 assesses independence across known operators and infrastructure dependencies.
+8. D-04 publishes a time-bounded preservation-health assessment with scope, freshness, and gaps.
+9. D-06 may index that assessment as a replaceable projection with source references and freshness.
+10. A retrieval request identifies exact artifact scope, sources, and verification requirements; D-04 records complete, partial, or failed results.
+11. A failure or degradation may trigger recovery or replication; all attempts and outcomes remain historically traceable.
+12. A migration records whether bytes remain identical or a new derivative artifact was created; the identity and provenance contracts govern any transformed artifact.
+13. New observations update the current derived view without erasing prior observations or overstating future survival.
+
+## 60. Conflict, partial, unknown, and failure semantics
+
+Implementations MUST handle at least the following:
+
+- Provider receipt exists but no copy can be observed: retain the declaration; report observation as unknown or failed, not preserved.
+- Copy was observed but not integrity-checked: report observed, integrity not assessed.
+- Integrity check passed months ago but no recent retrieval exists: retain the historical match and mark current retrievability stale or unknown under the stated freshness policy.
+- Retrieval returns metadata but not complete artifact bytes: report partial or failed, not complete.
+- Retrieval returns complete bytes with a digest mismatch: report retrieval completion and integrity mismatch as separate results; do not label verified.
+- Some components are available and others are missing: report exact component-level scope and omissions.
+- Two providers report copies but share a known underlying operator or infrastructure: disclose correlated dependency; do not count them as fully independent.
+- Independence cannot be established: mark unknown, not independent.
+- One operator deletes its local copy: retire that copy only; do not imply deletion of other copies.
+- A gateway or provider is unavailable: try permitted alternative sources where policy allows; preserve source failures and do not treat one gateway as the archive.
+- Transfer is interrupted: preserve partial progress and resume/restart safely; never expose partial bytes as complete and verified.
+- Timeout occurs after a store/retrieve request: resolve operation outcome by reference before retrying.
+- Recovery finds only a derivative: do not silently substitute it for the original; record its identity and relationship separately.
+- Migration changes bytes: create a derivative artifact and transformation record; preserve original identity/history.
+- Migration preserves bytes but changes storage location: retain artifact identity and record new copy/operation lineage.
+- Integrity references conflict: preserve the competing references and provenance; do not use majority vote to select one.
+- All known copies become unavailable: report current loss of retrievability and recovery status; do not erase the historical Core admission or claim guaranteed survival.
+- A successful retrieval occurs: report success only for that scope and time; do not guarantee future availability.
+- Preservation target is not met because of cost or operator loss: disclose the gap and policy deviation; do not fabricate copies or lower verification standards silently.
+
+## 61. Required conformance cases
+
+An implementation conforming to this contract must demonstrate at least:
+
+| Case | Expected behavior |
+|---|---|
+| Provider returns storage receipt | Copy may be declared; no current retrieval or integrity claim follows. |
+| Copy observed, not checked | Observation and integrity remain separate. |
+| Complete artifact retrieved and digest matches | Retrieval complete and integrity match are separately recorded with scope/time. |
+| Complete artifact retrieved but digest mismatches | Retrieval and integrity outcomes remain distinct; mismatch is visible. |
+| Only part of an artifact is retrieved | Partial state and exact ranges/components are reported. |
+| Package has missing components | Completeness and retrieval scope disclose omissions. |
+| Old successful retrieval | Historical success retained; current status reflects freshness policy. |
+| Same operator uses multiple provider brands | Independence assessment identifies common control where evidenced. |
+| Shared cloud/infrastructure dependency | Correlation is disclosed; provider count is not treated as independent-copy count. |
+| Unknown beneficial ownership | Independence remains uncertain rather than assumed. |
+| One operator deletes its copy | Only its copy state changes; independent copies are unaffected. |
+| Primary provider unavailable | Alternative retrieval paths can be attempted without a mandatory central gateway. |
+| Transfer interrupted | Partial operation retained; resume/restart does not imply completion. |
+| Retry after ambiguous timeout | Operation reference is checked to avoid duplicate or contradictory records. |
+| Recovery from another copy | Recovered bytes are checked against the applicable reference; new copy and lineage recorded. |
+| Recovery only finds a derivative | Derivative remains distinct; it does not replace the original silently. |
+| Migration moves identical bytes | Artifact identity remains; new copy and migration history recorded. |
+| Migration changes bytes | New derivative identity and transformation lineage are recorded. |
+| Integrity reference is disputed | Competing evidence remains; no majority-vote replacement. |
+| All known copies unavailable | Current retrievability is reported honestly; historical archive record remains. |
+| Successful check followed by later loss | Earlier check remains historical evidence; later loss updates current assessment. |
+| Index shows stale healthy state | Client exposes stale projection; canonical D-04 observations remain authoritative. |
+| Preservation tier target missed | Gap and reason are reported; no fabricated compliance claim. |
+
+## 62. Traceability
+
+This contract primarily supports:
+
+- **STR-001:** independence from a single provider, network, gateway, or retrieval path.
+- **STR-002:** distinction between storage claims/identifiers and verified current retrievability.
+- **STR-003:** copy, operator, integrity-check, and retrieval observations with freshness and uncertainty.
+- **STR-004:** effective independence based on ownership, infrastructure, jurisdiction, and dependencies.
+- **STR-005:** interruption-tolerant transfer and safe resumption/restart without accepting incomplete or corrupted data.
+- **STR-006:** migration/recovery preserving identity, provenance, metadata, and historical relationships.
+- **STR-007:** continuity planning, reporting of gaps, and no absolute availability promise.
+- **ARCH-001 / ARCH-004 / ARCH-005:** distinction between registry and preserved files, orthogonal status, and append-preserving history.
+- **ART-003 / ART-005:** derivative lineage and explicit missing/external/restricted components.
+- **IDV-001–IDV-004:** exact artifact identity, integrity reference, provenance, and scoped verification.
+- **PRT-001 / PRT-002 / PRT-005 / PRT-006:** no mandatory central service, open interfaces, partial-failure tolerance, and independent conformance.
+- **IDX-003 / IDX-004:** discovery exposes preservation, availability, verification, freshness, and known limitations separately.
+- **SEC-001 / SEC-003 / SEC-005 / SEC-006:** untrusted participants, scoped authorization, disclosure boundaries, and honest failure handling.
+- **ECO-001–ECO-004:** sustainability, funding constraints, and transparent preservation gaps.
+
+No new requirement identifiers are introduced. Any additional requirements suggested by detailed failure analysis must first be reconciled against the existing requirements matrix.
+
+## 63. Open design and technical decisions
+
+The following remain open and must be evaluated against the requirements:
+
+- preservation tier definitions and their service objectives;
+- minimum and target copy counts, if any, and how independence is measured;
+- copy-check and retrieval-test frequency by tier and risk;
+- freshness windows and expiration rules for derived status;
+- provider/node discovery and alternative-source selection;
+- replication scheduling and prioritization;
+- recovery escalation and resource allocation;
+- treatment of encrypted, restricted, or legally constrained preservation copies;
+- storage-network and transport adapters;
+- content addressing and integrity algorithm choices;
+- resumable transfer and chunk-verification approach;
+- independent operator attestations and audit mechanisms;
+- migration verification and metadata-conversion policy;
+- long-term cost reporting and preservation sustainability thresholds.
+
+No particular storage network, provider, gateway, consensus system, digest algorithm, or transport is selected by this contract.
+
+## 64. Status and limitations
+
+This contract defines the semantic requirements for preservation and retrieval records and operations. It does not prove that Tessera currently has independent copies, functioning replication, periodic verification, or tested recovery procedures. Those claims require implementation evidence and operational observations.
+
+The contract's strongest promise is disciplined honesty: Tessera can report what was declared, observed, checked, and recently retrieved within a stated scope and time window. It cannot guarantee that every copy will survive every future event.
+
+The next contract family should address **Discovery & Indexing**, ensuring that search and presentation layers expose these canonical records accurately without becoming authorities over identity, admission, preservation, rights, or verification.
