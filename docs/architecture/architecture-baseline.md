@@ -2141,3 +2141,367 @@ Any selected storage/retrieval architecture must demonstrate:
 - Conventional object-storage integrity example: [Amazon S3 object integrity](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html).
 
 No live network benchmarking, provider reliability audit, legal assessment, cost model, node deployment, or integration test was performed in this pack.
+
+## 20. Protocol Compatibility & Independent Operator Architecture Decision Pack
+
+**Status:** Comparative architecture assessment and recommended design direction. This pack refines Contract 6, Sections 12–17, and OTD-004/OTD-008. Recommendations establish semantic defaults and interoperability constraints; they do not select a wire format, transport, peer-discovery stack, consensus mechanism, identity provider, or deployment topology.
+
+### 20.1 Scope and governing boundary
+
+This pack addresses how independently operated implementations can recognize compatible participants, exchange portable records and evidence, coordinate bounded operations, and evolve without requiring the official Hub or a first-party network service.
+
+It does not define a complete wire protocol or authorize implementation. It must be read with:
+- Section 12, First Product Architecture;
+- Section 13, First-Release Workflow & Component Mapping;
+- Section 15, Canonical Data & Identity Decision Pack;
+- Section 16, Integrity & Trust Decision Pack;
+- Section 17, Domain API & Client Interaction Decision Pack;
+- Section 18, Canonical Persistence & Index Architecture Decision Pack;
+- Section 19, Artifact Storage, Retrieval & Preservation Architecture Decision Pack;
+- Contract 6 — Protocol & Decentralized Coordination.
+
+**Governing recommendation:** define an open, versioned protocol as a set of interoperable semantics and conformance requirements over the existing canonical domain contracts. Keep transport bindings, client APIs, artifact-transfer mechanisms, and implementation versions separate. Independent implementations may adopt only the roles and profiles they can actually support.
+
+The protocol is not a global database, universal identity authority, or consensus layer. It coordinates exchange; domain owners remain authoritative for their own records and decisions.
+
+### 20.2 Five version dimensions that must not be conflated
+
+Tessera must represent and evolve these dimensions independently:
+
+| Version dimension | What it governs | Change examples | Compatibility consequence |
+|---|---|---|---|
+| Protocol specification version | Shared interaction semantics, negotiation, message behavior, and normative rules | New interaction, changed conflict semantics, revised negotiation rules | May require protocol compatibility negotiation; breaking semantic changes require an explicit protocol major boundary |
+| Canonical record/schema version | Meaning and structure of a domain-owned record or evidence object | New optional field, revised required field, changed field meaning | Must preserve historical interpretation; schema migration does not automatically imply a protocol major change |
+| Artifact/package format version | Layout and interpretation of model files, manifests, package indexes, and transfer containers | New packaging profile, chunk map, manifest encoding | Must be declared and validated independently of protocol version |
+| Capability/profile version | A named optional feature set or role-specific conformance profile | Retrieval-resume profile, index snapshot profile, evidence exchange profile | Negotiated only when required by an operation; unsupported optional profiles must not block unrelated base functions |
+| Implementation version | A particular client, node, Hub, CLI, or service build | Bug fix, runtime upgrade, implementation release | Informational and diagnostic; it is not evidence of protocol conformance or trustworthiness |
+
+A single implementation release may support multiple protocol versions, record schemas, and profiles. A protocol version must not be used as a proxy for every underlying schema or package version.
+
+**Recommended version expression:** each exchanged object or capability declares the version namespace and value to which it belongs. Version identifiers must be unambiguous and machine-comparable. A SemVer-like major/minor/patch convention is a reasonable candidate for published protocol specifications, but its exact rules and syntax remain open until a normative protocol specification is written.
+
+### 20.3 Compatibility policy and evolution rules
+
+Adopt the following compatibility defaults:
+
+1. **Backward compatibility by default:** additive optional capabilities and fields are preferred when they do not alter existing meanings.
+2. **No silent reinterpretation:** changing the meaning, scope, unit, authority, or validation semantics of an existing field is breaking even if its serialized type remains unchanged.
+3. **Unknown optional fields:** readers should preserve unknown fields when safely possible and when the record format permits round-trip preservation. They must not invent semantics for them.
+4. **Unknown critical fields or extensions:** reject or quarantine the affected operation/object when ignoring the unknown element could change security, authority, integrity, permission, or correctness. Report the unsupported element explicitly.
+5. **Extension namespaces:** extensions must be namespaced, documented, collision-resistant, and explicit about whether they are advisory or critical. An extension must not silently override a canonical field or domain-owned decision.
+6. **Explicit capability negotiation:** a participant must not infer support merely because an endpoint responds or because a peer advertises a newer version.
+7. **Deprecation before removal:** publish rationale, affected versions/profiles, migration guidance, and a support/retirement window. Avoid indefinite support promises that cannot be funded.
+8. **Breaking changes:** require a documented reason, migration path, compatibility statement, test fixtures, and retained historical specification. A breaking change must not rewrite the interpretation of old canonical records.
+9. **No mandatory flag-day upgrade:** where feasible, old and new implementations should coexist during a defined transition. If safe coexistence is impossible, the incompatibility and its operational consequences must be explicit.
+10. **No compatibility by guesswork:** unsupported or ambiguous behavior returns an explicit unsupported/incompatible outcome rather than silently falling back to a weaker security or integrity mode.
+
+Protocol governance determines the published normative specification through the applicable governance process. Local operators may decline a version or capability, but must not misrepresent a local restriction as a universal protocol rule.
+
+### 20.4 Negotiation and capability model
+
+A participant/service description should be able to declare, at minimum:
+- supported protocol version range or explicit supported versions;
+- supported role/profile identifiers and their versions;
+- supported record/schema families where relevant;
+- supported artifact/package and retrieval profiles where relevant;
+- optional operations and feature capabilities;
+- security and authorization requirements for protected operations;
+- resource limits and relevant operational constraints;
+- implementation identifier/version for diagnostics;
+- endpoint references and the time/context of the announcement.
+
+Negotiation should follow these rules:
+
+- Select only a mutually supported protocol version and the minimum required capability set for the requested operation.
+- Negotiate optional profiles independently; failure to negotiate an unrelated profile must not disable base discovery or local verification.
+- Bind the negotiated result to the session or operation context so that later messages cannot silently change the negotiated semantics.
+- Reject downgrade attempts that remove a required security or integrity property. Where downgrade is permitted for compatibility, disclose the reduced capability explicitly.
+- Treat advertised capabilities as claims. A successful operation and conformance evidence provide stronger, scoped evidence than an announcement.
+- Allow local policy to impose stricter limits than the protocol minimum, while reporting the resulting denial or restriction accurately.
+
+The exact negotiation handshake and encoding are open technical decisions. No particular transport handshake or cryptographic identity mechanism is selected.
+
+### 20.5 Independent operator roles and minimum viable participation
+
+The network should support role-specific operation rather than requiring every participant to run a monolithic full node.
+
+| Logical operator role | Primary responsibility | Minimum independent capability | Must not implicitly control |
+|---|---|---|---|
+| Archive operator/curator | Maintain its own archive records and admission decisions within its authority | Publish portable records and decision evidence; expose export/reconciliation paths | Other archives' admission decisions or independent copies |
+| Storage operator | Retain its own artifact copies and report scoped storage observations | Accept/store, enumerate own references, inspect, retrieve, and report evidence within declared capabilities | Canonical artifact identity or global preservation status |
+| Retrieval operator | Serve artifact bytes or coordinate retrieval from supported sources | Return exact requested scope, transfer status, and source information; support integrity verification by receivers | The canonical integrity reference or permission to redistribute |
+| Index operator | Build and serve its own discovery projection | Ingest portable records, preserve source/freshness references, export and rebuild its index | Canonical records, archive admission, or other indexes' rankings |
+| Verifier | Independently inspect records, manifests, evidence, signatures, and artifact bytes | Perform declared local checks and report method, scope, inputs, and limitations | Publisher identity, rights, or universal trust decisions |
+| Gateway/relay | Provide optional connectivity, routing, or protocol translation | Disclose its role, limits, dependencies, and any transformations | Exclusive access, canonical authority, or an unqualified end-to-end verification claim |
+| Publisher/client | Publish claims or consume discovery/retrieval services | Use documented interfaces and preserve attribution and request scope | Archive admission or other operators' local policies |
+
+One operator may implement multiple roles, but role separation and authority boundaries remain in force. A participant is not required to implement every role to be useful or conformant to a narrower profile.
+
+**Recommended first-release operator posture:** support independent index, verifier, storage/retrieval, and compatible client operation as separable capabilities. A complete peer-to-peer replication node is not a prerequisite for Hub/CLI use or local verification.
+
+### 20.6 Participant identity, endpoint metadata, and discovery
+
+Participant identity, service identity, endpoint location, and operational control are separate concepts.
+
+A participant/service announcement should carry or reference:
+- stable participant and service identifiers, where assigned;
+- declared role(s) and supported profiles;
+- endpoint URI(s), protocol binding, and endpoint purpose;
+- supported versions and capability declarations;
+- operator-controlled status and scope of the assertion;
+- publication/observation time context and expiry or refresh guidance;
+- evidence references for identity, key control, ownership, or operational claims where available;
+- known dependencies or relationship disclosures when material and supported;
+- privacy and access constraints for non-public endpoints.
+
+Rules:
+1. An endpoint URL is a location, not an identity.
+2. DNS, TLS, certificates, signing keys, account names, and legal entities may contribute evidence but are not interchangeable identity proofs.
+3. A participant may operate several services; a service may move endpoints without changing the logical participant identity if the relevant identity evidence supports continuity.
+4. Key rotation, compromise, ownership change, and service transfer must be represented as scoped, time-aware evidence and not silently overwrite prior assertions.
+5. Announcements expire or become stale according to an explicit freshness policy. Old announcements must not be displayed as current health.
+6. No global reputation score or mandatory real-world identity is introduced by this pack.
+
+**Discovery recommendation:** support multiple independent discovery paths and portable, exportable participant/service directories. Bootstrap lists, public registries, DNS, index announcements, or peer referrals may be useful mechanisms, but none is the sole required authority. A participant should be able to configure or obtain alternative discovery sources and verify the records it receives.
+
+No specific discovery protocol, DHT, registry, naming system, or bootstrap operator is selected.
+
+### 20.7 Portable exchange objects and domain authority
+
+Protocol exchange should carry or reference these logical object classes without changing their ownership:
+
+| Exchange object | Authoritative owner | Receiver behavior |
+|---|---|---|
+| Canonical model/version/artifact records and manifests | D-03 for identity/release records; D-02 for intake/package records; D-01 for archive records, within each defined scope | Validate schema/version and preserve origin, revision, and source references |
+| Evidence, provenance, and verification findings | Owning evidence/verification domain, including D-03 and D-09 by record type | Preserve claim/observation/finding distinctions and method/scope/time context |
+| Preservation copy, retrieval, replication, and migration observations | D-04 for its own operations and observations | Treat remote statements as attributed assertions until independently checked |
+| Index projections and snapshots | Each D-06 index operator | Treat as derived, source-attributed, freshness-qualified views; never canonical truth |
+| Artifact and storage references | Domain/operator that asserts the reference; canonical artifact identity remains separate | Resolve through permitted paths and verify received bytes locally |
+| Protocol/profile/conformance declarations | D-05 for normative specification and conformance definitions; each implementation for its own claims | Validate declared version/profile and distinguish self-assertion from test evidence |
+| Rights, disclosure, and authorization evidence | D-08 and the relevant owning domain/source | Enforce applicable local/domain policy; unknown permission is not permission |
+
+Exchange formats must preserve canonical IDs, digest algorithm and scope, schema/version context, provenance, source attribution, temporal context, and relevant authorization/disclosure constraints. Network-specific identifiers such as CIDs, URLs, provider IDs, deal IDs, endpoint IDs, or transaction references remain references, not replacements for canonical identities.
+
+Large model artifacts and evidence payloads should normally be transferred through the relevant data plane or referenced by portable retrieval descriptors. The protocol must not require every peer to relay full model binaries or all restricted evidence.
+
+### 20.8 Synchronization, reconciliation, and conflict behavior
+
+Tessera should define interoperable exchange and reconciliation semantics without assuming a single globally synchronized state.
+
+Recommended behavior:
+- Exchange records, snapshots, and observations with explicit source, revision, and time context.
+- Permit incremental exchange and full snapshot/export recovery where supported.
+- Treat duplicate delivery as safe and identify repeated operations/messages with stable references.
+- Retain delayed and reordered observations; do not infer that later receipt means later occurrence.
+- Preserve conflicting assertions and their origins. A receiving implementation may create a reconciliation finding but must not silently overwrite either source.
+- Use the owning domain's rules for canonical correction, supersession, and admission decisions.
+- Do not resolve conflicts by peer count, first arrival, endpoint popularity, or majority vote.
+- Permit local operation during partitions where safe, while marking results as partial, stale, or incomplete.
+- Reconcile after reconnection using explicit versions/revisions and conflict handling rather than assuming all peers share one event order.
+- Support export/import and independent rebuild for records and indexes within the relevant disclosure policy.
+
+A split-brain view is a state of conflicting or incomplete knowledge, not permission to invent a global winner. Protocol-level convergence may be appropriate for particular derived data structures in the future, but is not a first-release requirement and must not override canonical domain authority.
+
+### 20.9 Security and abuse-resistance requirements
+
+All remote participants and received content are untrusted by default. Compatibility does not imply trust.
+
+A conforming implementation must address:
+- malformed, oversized, deeply nested, or computationally expensive messages and records;
+- parser and deserialization limits before expensive cryptographic or storage operations;
+- replayed, duplicated, reordered, and cross-context messages;
+- spoofed participant/service announcements and endpoint substitution;
+- compromised or rotated keys and stale identity evidence;
+- Sybil identities, collusion, and false appearance of operator diversity;
+- resource-exhaustion attempts, request floods, expensive queries, and unbounded replication requests;
+- unauthorized retrieval, disclosure, or propagation of restricted records;
+- malicious or substituted artifact chunks and mismatched digest scopes;
+- equivocation, in which a participant presents inconsistent claims to different recipients;
+- downgrade attempts and unsupported-extension ambiguity;
+- gateway or relay transformations that obscure origin or verification boundaries.
+
+Minimum controls:
+1. Bound message size, nesting, parsing work, transfer size, concurrency, and request rate.
+2. Validate structure and declared version before invoking expensive operations.
+3. Authenticate or authorize only to the degree required by the operation; do not require global identity for public read/verification functions without justification.
+4. Bind authorization to operation, resource, scope, and relevant time/expiry.
+5. Preserve origin and delegation context when intermediaries relay requests or evidence.
+6. Use replay/deduplication controls and operation references for state-changing or resource-consuming actions.
+7. Verify artifact bytes locally against the applicable integrity reference, regardless of the peer or gateway used.
+8. Keep security findings and identity evidence scoped; no single key, certificate, or operator announcement proves all trust properties.
+9. Make rate limits and local restrictions explicit without presenting them as protocol-wide policy.
+10. Record failed, denied, malformed, and suspicious interactions at a disclosure-appropriate level without exposing secrets or sensitive user activity.
+
+No mandatory blockchain identity, global PKI hierarchy, universal reputation mechanism, or consensus-based trust score is selected.
+
+### 20.10 Partial connectivity and graceful degradation
+
+The protocol and compatible clients must remain useful under intermittent connectivity and independent service failure.
+
+| Failure condition | Expected behavior |
+|---|---|
+| Official Hub unavailable | Independent clients and indexes continue where their data and endpoints are available; local verification remains possible |
+| One discovery source unavailable | Use alternative configured/discovered sources; disclose incomplete discovery coverage |
+| Index stale or partitioned | Return source and freshness context; do not claim global completeness |
+| Peer unavailable or slow | Retry within bounded policy or use an alternative; distinguish timeout from absence |
+| Protocol version mismatch | Negotiate a supported version or return explicit incompatibility; do not silently downgrade critical protections |
+| Optional profile unsupported | Continue unrelated base operations; report only the unsupported capability |
+| Network partition | Allow safe local work; preserve pending/conflicting states and reconcile later |
+| Partial record/evidence transfer | Identify missing components and retain resumable/repair context where supported |
+| No network / air-gapped environment | Permit local inspection and verification using supplied records, manifests, trust material, and artifacts; disclose freshness limits |
+| Gateway/relay failure | Bypass it where another route exists; do not make it a mandatory trust or availability dependency |
+
+Offline verification can establish only what the available local inputs and trust material support. It must not imply current revocation status, current endpoint health, or fresh preservation availability when those facts require network evidence.
+
+### 20.11 Conformance profiles, test suites, and certification
+
+Conformance should be role- and capability-specific. A single all-or-nothing “Tessera node” badge would obscure meaningful differences between clients, indexes, storage operators, and verifiers.
+
+Recommended profile families:
+- **Base Protocol Participant:** version negotiation, message validation, source attribution, bounded processing, and explicit failure outcomes.
+- **Portable Record Consumer/Producer:** schema/version handling, canonical reference preservation, unknown-field rules, and export/import behavior.
+- **Independent Index:** projection provenance, freshness, snapshot/export, and rebuild behavior.
+- **Storage/Retrieval Operator:** scoped copy references, transfer outcomes, resumability where claimed, and integrity evidence boundaries.
+- **Independent Verifier:** reproducible local checks with explicit method, scope, and limitations.
+- **Archive Operator:** archive-record authority boundaries, admission history, and preservation evidence exchange.
+
+Each profile must publish:
+- normative requirements and supported version range;
+- required versus optional capabilities;
+- machine-readable test vectors and expected outcomes;
+- negative/adversarial cases;
+- known exclusions and unsupported features;
+- test suite version and result provenance.
+
+**Certification recommendation:** conformance must be independently testable and self-asserted profiles must be distinguishable from externally tested results. Third-party certification or attestation may be offered as an optional trust signal, but must not be mandatory for protocol participation or exclusive access to the network. Certification does not confer canonical authority, archive admission, or universal trust.
+
+Test suites and fixtures should be openly available and runnable without a proprietary official service. Independent implementations must be able to test against fixtures and one another.
+
+### 20.12 Protocol change process and implementation lifecycle
+
+Normative protocol changes should include:
+- a public proposal and stable change identifier;
+- the problem, scope, and affected domains/requirements;
+- security, privacy, rights, and operational impact assessment;
+- compatibility classification and migration guidance;
+- updated schemas/specifications and conformance fixtures;
+- review and decision provenance under the applicable governance process;
+- publication of the final version and historical versions;
+- a deprecation/retirement statement where relevant.
+
+This pack does not choose a voting mechanism, token role, DAO, foundation structure, or final governance composition. It requires only that the normative process be open, versioned, reviewable, and independent of one implementation's release cadence.
+
+Implementations should publish supported protocol/profile versions and known limitations. An implementation release must not silently change protocol semantics without updating its conformance declaration.
+
+### 20.13 First-release recommendation and staged adoption
+
+**Recommended architecture direction:**
+
+1. Treat Contract 6 and the canonical domain contracts as the semantic foundation; do not invent a parallel set of canonical records inside the protocol.
+2. Define separate version identifiers for protocol specifications, record schemas, artifact/package formats, capability profiles, and implementations.
+3. Adopt additive compatibility by default, explicit handling of unknown critical extensions, and documented breaking-change/migration rules.
+4. Define a minimal negotiation/capability declaration sufficient for clients and independent operators to identify supported operations.
+5. Support role-specific independent operation; do not require every participant to run a full node or implement every role.
+6. Make participant/service announcements attributed, time-qualified, freshness-aware, and explicitly non-authoritative.
+7. Support multiple independent discovery sources and portable exports; no mandatory first-party bootstrap or registry.
+8. Exchange canonical records, evidence references, index projections, and artifact/storage references while preserving domain ownership and source context.
+9. Use bounded, incremental exchange and reconciliation semantics; no global instantaneous consistency or global consensus requirement.
+10. Require local artifact verification and explicit disclosure of stale/partial/offline knowledge.
+11. Publish open role-specific conformance profiles, fixtures, and adversarial test cases; keep third-party certification optional.
+12. Keep protocol semantics independent of HTTP API versioning and transport selection. Existing Section 17 HTTP/JSON recommendation remains a first external API candidate, not the wire-protocol decision for all peer communication.
+13. Defer full P2P synchronization, DHT/peer-routing selection, global shared-state replication, consensus, mandatory event brokers, blockchain identity, and token-gated participation.
+
+This is a design recommendation and staged adoption direction, not approval to implement a specific network stack or claim that a decentralized network currently operates.
+
+### 20.14 Open technical decisions
+
+The following remain open for later evidence-based comparison:
+- normative protocol version syntax and release lifecycle;
+- exact negotiation message and downgrade-protection design;
+- canonical wire/message encoding and schema composition;
+- extension namespace and criticality conventions;
+- participant/service identifier and endpoint-description formats;
+- discovery source, bootstrap, peer referral, and routing mechanisms;
+- identity/key evidence and endpoint binding mechanisms;
+- record synchronization, snapshot, cursor, and reconciliation formats;
+- event/notification transport and replay protection;
+- artifact transfer and resumability profiles;
+- authorization and delegated capability representation across operators;
+- operator independence evidence and shared-failure-domain assessment;
+- profile-specific resource limits and conformance thresholds;
+- optional certification/attestation governance and assurance levels;
+- protocol support windows and retirement policy.
+
+No transport, message encoding, peer-discovery technology, consensus system, global identity mechanism, or implementation framework is selected.
+
+### 20.15 Conformance and adversarial cases
+
+Any future protocol implementation and independent operator ecosystem must demonstrate:
+
+1. Protocol, record-schema, artifact-format, capability-profile, and implementation versions are represented independently.
+2. A client can negotiate a mutually supported protocol version without assuming that the newest version is supported.
+3. An unsupported optional capability does not block unrelated base protocol operations.
+4. A downgrade that removes a required security/integrity property is rejected or explicitly surfaced.
+5. Unknown optional fields survive safe round-trip exchange where the format permits.
+6. Unknown critical fields/extensions are not silently ignored.
+7. A field's meaning cannot be changed under an additive-compatible version declaration.
+8. A deprecated version has visible status and migration guidance.
+9. A client can distinguish a self-asserted conformance profile from independently tested evidence.
+10. A storage-only operator can participate without implementing archive admission, indexing, or governance roles.
+11. An independent index can be exported and rebuilt without the official Hub.
+12. A verifier can inspect supplied artifacts and evidence offline and state the limits of stale trust/revocation information.
+13. An endpoint change does not silently change participant identity or erase prior identity evidence.
+14. An expired/stale service announcement is not presented as current availability.
+15. A peer announcement is not promoted automatically into canonical identity, preservation, or integrity evidence.
+16. A receiver preserves source, revision, scope, and time context for exchanged records and observations.
+17. Duplicate and reordered messages do not create duplicate canonical operations or erase history.
+18. Conflicting observations remain attributable and visible; peer count and first-arrival order do not decide canonical truth.
+19. A network partition permits safe local progress while exposing incomplete or conflicting knowledge.
+20. Reconnection and reconciliation preserve delayed observations and do not assume a global event order.
+21. A malicious peer cannot use oversized or deeply nested messages to bypass resource limits.
+22. Replay or cross-context reuse of an operation request is detected or safely deduplicated.
+23. A Sybil cluster is not represented as independent operator diversity solely by its number of identities.
+24. A gateway/relay cannot make an unverified transformation appear to be an end-to-end verified result.
+25. Unauthorized requests do not disclose restricted record existence or evidence beyond permitted scope.
+26. Artifact chunks returned by different peers are assembled and checked against the exact applicable integrity scope.
+27. A peer's successful response is not confused with completed retrieval, preservation, or verification.
+28. An unavailable discovery source does not make other independent sources unusable.
+29. The protocol remains usable without a mandatory official Hub, registry, gateway, or first-party bootstrap service.
+30. Independent implementations can run the conformance suite without proprietary SDKs or exclusive official infrastructure.
+31. A protocol upgrade does not silently reinterpret previously recorded canonical records or evidence.
+32. A local operator policy restriction is reported as local policy, not misrepresented as a universal protocol prohibition.
+
+### 20.16 Relationship to existing requirements and decisions
+
+This pack refines, but does not replace:
+- PRT-001 through PRT-006: independent operation, open semantics, authority separation, compatibility, partial connectivity, and conformance;
+- IDX-001 through IDX-005: independent indexes, provenance, freshness, export/rebuild, and index integrity;
+- SEC-001 through SEC-010: authorization, disclosure, untrusted inputs, abuse resistance, and evidence handling;
+- IDV-001 through IDV-007: identity, provenance, signatures, verification, and key lifecycle;
+- STR-001 through STR-009: storage/retrieval independence, replication evidence, and continuity;
+- UX-001 through UX-006: equivalent Hub/CLI semantics, independent verification, and user-facing uncertainty;
+- EVD-001 through EVD-008: source attribution, temporal context, conflict, and evidence lineage.
+
+It also preserves the existing decisions that:
+- canonical IDs, byte digests, CIDs, and provider locations are distinct;
+- canonical record authority remains with the owning domain;
+- corrections and conflicts preserve history;
+- index projections are rebuildable and non-authoritative;
+- D-04 storage adapters remain replaceable;
+- local verification does not require the official Hub when sufficient local inputs are available;
+- protocol participation does not imply global consensus or universal trust.
+
+No new requirement identifiers are introduced in this pack. OTD-004 and OTD-008 remain open at the technology-selection level; their semantic constraints and recommended compatibility posture are now more precisely bounded.
+
+### 20.17 Primary references and evidence boundary
+
+The design direction is consistent with the general principles found in:
+- RFC 9110, HTTP Semantics, for explicit protocol semantics and version-independent method behavior at the HTTP boundary;
+- RFC 9457, Problem Details for HTTP APIs, for machine-readable error reporting at the API boundary;
+- OpenAPI Specification, for describing HTTP API surfaces independently of domain authority;
+- AsyncAPI Specification, for describing message-driven interfaces without mandating a broker;
+- RFC 8785, JSON Canonicalization Scheme, RFC 8949, CBOR, and JSON Schema 2020-12, as candidate record/serialization technologies already identified in Section 15;
+- The Update Framework (TUF), as a reference for explicit roles, versioning, expiry, and rollback protection—not as a complete Tessera protocol;
+- in-toto and DSSE, as reference approaches for attributable evidence and attestations—not as a finalized protocol envelope.
+
+These references are candidates or conceptual references, not a selection of the Tessera wire protocol or implementation stack. No interoperability test, peer-network deployment, live discovery experiment, security audit, load test, or independent operator assessment was performed in this pack.
