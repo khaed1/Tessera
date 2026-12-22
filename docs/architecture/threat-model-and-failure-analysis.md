@@ -758,7 +758,7 @@ The following priorities are recommended for design attention. They are not a st
 
 ## 9. Reconciliation of threat-derived requirements
 
-The proposed additions from the initial threat review have now been reconciled against the requirements baseline. Ten new requirement identifiers were added. ART-006 was merged into the existing ART-003 requirement to avoid duplicate obligations.
+The proposed additions from the initial threat review have now been reconciled against the requirements baseline. Eleven new requirement identifiers were added. ART-006 was merged into the existing ART-003 requirement to avoid duplicate obligations.
 
 | Original proposal | Reconciliation | Reason |
 |---|---|---|
