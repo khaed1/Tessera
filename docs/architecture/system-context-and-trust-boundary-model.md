@@ -398,18 +398,14 @@ No centralized trust authority, global reputation score, mandatory real-world id
 
 ## 13. Next work
 
-The next architecture artifact should be a **Domain Responsibility & Interface Map**. It should define, for each logical domain:
+The Domain Responsibility & Interface Map and Threat Model & Failure Analysis have been produced. This context model should now be used as a consistency reference while reviewing:
 
-- owned data and records;
-- commands and queries it may expose;
-- events or observations it may publish;
-- authority required for each operation;
-- validation performed at ingress and egress;
-- error and uncertainty semantics;
-- dependencies on other domains;
-- interfaces that must remain portable or independently implementable.
+- whether each actor's authority matches the domain ownership and interface contracts;
+- whether rights, privacy, and disclosure boundaries remain distinct from retention and preservation;
+- whether any first-party service has accidentally become a mandatory trust or availability dependency;
+- whether the trust assumptions are realistic for the first product and for later independent network operation.
 
-After that, a dedicated threat model can turn the scenarios in this document into attacker goals, assets, attack paths, mitigations, residual risks, and verification cases.
+The next evidence-dependent step is reconciliation with actual implementation repositories, deployed contracts, and operational workflows when those sources are available.
 
 ## 14. Status and limitations
 
