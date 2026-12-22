@@ -796,3 +796,196 @@ Only after these foundations are sufficiently clear should the work move to API/
 ### 14.8 Decision status and evidence limitation
 
 This section establishes sequencing, scope, comparison criteria, and evidence expectations. It does not select technologies or establish implementation status. Existing OTD entries remain open until an explicit, evidence-backed decision is recorded. The current architecture repository does not by itself establish which application components, deployed contracts, or operational services already exist; those must be inspected separately before a decision depends on them.
+
+
+## 15. Canonical Data & Identity Decision Pack — Comparative Assessment
+
+**Status:** Comparative architecture assessment and recommended direction. The recommendations below are proposed design defaults, not final technology selections or implementation approval. They refine OTD-001, OTD-002, and relevant parts of OTD-010.
+
+### 15.1 Decision questions
+
+This pack addresses four related but separate questions:
+
+1. How should Tessera identify logical records such as models, versions, artifacts, manifests, and evidence?
+2. How should Tessera identify and verify exact file bytes independently of storage location?
+3. How should a record refer to content that may be retrieved from different providers or networks?
+4. How should canonical metadata and manifests be represented, validated, versioned, and made reproducibly hashable or signable?
+
+These questions must not be collapsed into one identifier or one serialization format.
+
+### 15.2 Identifier classes that must remain distinct
+
+| Identifier/reference class | What it identifies | Required stability |
+|---|---|---|
+| Model Record ID | A continuing model lineage | Stable across renames, hosting changes, and releases |
+| Model Version / Release ID | A distinct version or release subject | Stable for that release identity; different releases remain distinct even if labels match |
+| Artifact Record ID | A logical artifact subject in Tessera's identity graph | Stable across relocation, mirroring, and provider changes |
+| Manifest Revision ID | One immutable description of a package/release scope | New revision for material content or scope changes |
+| Evidence / Claim / Decision ID | An attributable assertion, observation, finding, or decision | Stable for its recorded historical subject |
+| Content Fingerprint | Exact bytes under a named digest method and scope | Recomputed from bytes; method and scope are explicit |
+| Content Address / Retrieval Reference | A way to locate or request content through a specific addressing ecosystem | Replaceable and potentially provider/network-specific |
+| Acquisition / Occurrence ID | A particular receipt or observation of bytes from a source | Distinct for each materially distinct acquisition context |
+
+An identifier for a logical record MUST NOT be substituted for a byte fingerprint, and a content address MUST NOT silently become the only identity of the record it locates.
+
+### 15.3 Logical record identifier options
+
+| Option | Strengths | Limitations for Tessera | Assessment |
+|---|---|---|---|
+| Content-derived identifier for every record | Naturally binds identifier to a particular representation; useful for immutable content objects and deduplication | A model identity is not a fixed byte object; metadata corrections or new evidence change representation; identity becomes coupled to canonicalization and hash choices; does not naturally represent mutable lineage | Reject as the universal record-ID model; retain for immutable content representations where useful |
+| Opaque random identifier (UUIDv4-class) | Can be generated independently without a central allocator; does not intentionally disclose creation time; widely understood and supported | Does not encode type or meaning; uniqueness is probabilistic; sorting by creation time requires separate time fields | Strong candidate for logical record identities |
+| Time-ordered opaque identifier (UUIDv7-class) | Independently generated; sortable by embedded time; standardized; can help index locality | Exposes approximate creation time; clocks and generation behavior affect ordering; ordering is not proof of causal order or authority | Useful operational candidate, but its time disclosure must be justified |
+| Human-readable names or publisher labels | Convenient for display and search | Mutable, ambiguous, duplicated, localized, and controlled by external parties | Descriptive aliases only; never canonical identity |
+| Sequential database IDs | Simple within one authority and compact | Central allocator/deployment coupling; poor fit for independent creation and export/import across operators | Not suitable as the portable canonical identity |
+
+**Recommended direction:** use opaque, independently generated record identifiers for logical records, with record type and schema/contract context represented separately. Keep publisher labels, names, aliases, and external platform identifiers as attributed references rather than primary identity.
+
+UUIDv4-class and UUIDv7-class identifiers remain candidates for comparison. UUIDv7 is standardized as a time-ordered UUID in RFC 9562, but its timestamp characteristic creates a privacy trade-off; UUIDv4-class random identifiers avoid intentionally embedding creation time. Neither is selected in this pack. The decision should consider language/runtime support, collision handling, indexing behavior, privacy, and offline generation.
+
+### 15.4 Artifact identity and content addressing options
+
+| Option | Strengths | Limitations | Assessment |
+|---|---|---|---|
+| Raw digest as the sole Artifact Record ID | Directly tied to bytes; simple verification and deduplication | Cannot represent distinct acquisition/provenance contexts; couples record identity to digest algorithm; does not identify model/version role; a digest alone is not authenticity or rights evidence | Reject as the sole artifact-record identity |
+| Opaque Artifact Record ID plus one or more fingerprint assertions | Separates logical identity from byte verification; supports multiple algorithms and later cryptographic migration; retains provenance and occurrence history | Requires explicit linking and conflict rules; duplicate byte objects may have multiple logical records | Recommended canonical model |
+| Content-addressed identifier such as CID as the sole Artifact Record ID | Useful for content-addressed retrieval and self-describing content references; avoids location-specific addressing | Ecosystem-specific representation and processing choices; chunking/DAG layout can affect identifiers; couples canonical identity to addressing/content representation; does not replace source/acquisition records | Support as an optional content-address/retrieval reference, not as universal canonical identity |
+| Provider URL or storage key | Directly usable for retrieval from a known service | Mutable, provider-specific, may expire or disappear, and can point to substituted bytes | Retrieval location only; never canonical identity |
+
+**Recommended direction:** an Artifact Record has an opaque stable record ID and one or more attributed Content Fingerprint Assertions. Each fingerprint assertion states the exact byte scope, digest method/parameters, source or verifier, time context, and finding status. A particular IPFS CID, OCI digest reference, URL, object key, or other provider/network address is stored separately as a content-address or retrieval reference.
+
+This preserves Tessera's provider independence and allows the same bytes to be referenced by multiple addressing systems without merging their acquisition histories or publisher claims.
+
+### 15.5 Content fingerprint and addressing considerations
+
+The architecture should support algorithm agility and multiple fingerprint assertions over time. It should not assume that one digest remains the only acceptable method for the entire preservation lifetime.
+
+A fingerprint record must distinguish:
+- the exact byte subject and whether it refers to a whole file, a package, a block, or another explicitly defined scope;
+- the digest method and parameters;
+- the digest value;
+- who produced or verified the assertion;
+- when and under what tool/context it was produced;
+- whether the assertion is publisher-declared, independently recomputed, disputed, stale, or otherwise qualified.
+
+A CID is a structured content address containing information such as a multihash and codec. It is not necessarily interchangeable with a plain digest of the original whole file. IPFS documentation also describes how chunking and DAG processing choices can affect the resulting CID. Therefore, Tessera must not compare a CID string to a raw file digest as if they were the same representation.
+
+**Candidate use:** study CIDv1 and OCI-style content descriptors as interoperability patterns. Do not make either IPFS or OCI a mandatory Tessera dependency. OCI descriptors are useful precedent for carrying media type, digest, and byte size together; their container-image manifest model should not be adopted wholesale without proving that it fits model-release packages.
+
+### 15.6 Metadata and manifest representation options
+
+| Option | Strengths | Limitations for Tessera | Assessment |
+|---|---|---|---|
+| JSON with a published schema | Human-readable, broad tooling, straightforward HTTP/CLI integration, accessible to independent implementations | Requires explicit schema/version rules; ordinary JSON serialization is not automatically byte-deterministic; numbers and Unicode handling need defined constraints | Strong first-release candidate |
+| JSON + JSON Schema | Adds a standard validation vocabulary and reusable schema tooling while preserving JSON accessibility | Schema validation cannot prove truth, rights, authenticity, completeness, or semantic consistency by itself | Recommended validation approach if JSON is selected |
+| JSON + JCS canonicalization | Defines a repeatable canonical JSON representation suitable for hashing/signing; keeps ordinary JSON as the exchange representation | Constrained I-JSON/ECMAScript number model; does not normalize Unicode; requires strict implementation conformance and explicit rules for unsupported values | Strong candidate for deterministic metadata representation |
+| Deterministic CBOR | Compact binary representation; RFC 8949 defines deterministic encoding requirements suitable for reproducible encoding when profile rules are fixed | Less directly inspectable by humans; tooling and debugging can be less familiar; a Tessera-specific profile and interoperability tests would still be required | Credible alternative if size, binary transport, or constrained environments justify it |
+| Bespoke binary format | Can be optimized for a narrow workload | Creates specification, tooling, migration, and interoperability burden; difficult to justify before evidence of a standards gap | Do not pursue for the first release |
+| Adopt an ecosystem-specific manifest unchanged | Can improve compatibility with a particular ecosystem | May encode assumptions about containers, model hosting, storage, or execution that do not cover Tessera's archive, evidence, rights, and historical registry semantics | Reuse proven patterns and adapters; do not outsource Tessera's canonical semantics to one ecosystem |
+
+**Recommended direction for comparative testing:** start with JSON as the candidate exchange representation, a versioned JSON Schema for structural validation, and JCS as a candidate deterministic representation for cryptographic operations. Keep deterministic CBOR as the principal alternative to test, not as an automatic rejection.
+
+This is not yet a final selection. Before adoption, test representative Tessera records, including multilingual metadata, large manifests, unknown/partial fields, exact number handling, schema evolution, canonicalization across independent implementations, and signature/hash reproducibility.
+
+Important limitation: JCS provides deterministic representation under its defined JSON constraints; it does not establish that two semantically equivalent records are identical if they differ in application-level meaning, nor does it normalize Unicode strings. Tessera must define semantic normalization and validation rules separately, without silently changing source text.
+
+### 15.7 Manifest structure: recommended semantic pattern
+
+Tessera's manifest should remain a Tessera-owned semantic contract, even if it borrows proven descriptor patterns from OCI or content-addressed ecosystems.
+
+At minimum, each immutable manifest revision should identify:
+- manifest record ID and revision;
+- exact model/version/release scope;
+- author/source and whether the manifest is declared, captured, inspected, or assembled;
+- component descriptors with role, requirement status, presence status, and source context;
+- artifact record references where resolved;
+- optional fingerprint assertions and retrieval/content-address references;
+- explicit external dependencies, missing components, restricted components, and unknowns;
+- parent/superseding manifest revision where applicable;
+- schema/contract version and relevant processing/inspection context.
+
+Each component descriptor should keep separate:
+1. the logical Artifact Record reference;
+2. one or more byte fingerprint assertions;
+3. optional content-address and retrieval references;
+4. the component's role and relationship to the release;
+5. its declared/observed presence and verification state.
+
+A manifest describes a package scope. A Completeness Assessment is a separate finding against a particular manifest revision, scope, and assessment method. Structural validity of a manifest does not prove completeness or usability.
+
+### 15.8 Record immutability, revision, and signatures
+
+Recommended baseline rules:
+
+1. Logical record IDs remain stable for the lifetime of the record.
+2. Material changes to a manifest, claim, or policy-bearing record create a new immutable revision or linked record; they do not silently alter previously published bytes.
+3. A current view may point to the preferred revision, but historical revisions remain addressable and attributable.
+4. Corrections and supersession are explicit relationships with source, reason, and time context.
+5. Cryptographic signatures, where used, bind to a defined immutable representation and identify the exact schema/canonicalization/signature context.
+6. A signature proves control of the relevant signing key over the signed representation within its cryptographic scope; it does not alone prove real-world identity, legal authority, truth, rights, or safety.
+7. Key rotation, compromise, revocation, and algorithm migration add new evidence and findings; they do not rewrite the historical signature event.
+8. Unknown fields and extension handling must be explicit. Implementations must not silently discard security-relevant fields and then report successful verification of the original record.
+
+### 15.9 Candidate standards and patterns for evaluation
+
+The following are candidates or reference patterns, not approved dependencies:
+
+- **RFC 9562 UUIDs:** standardized opaque identifier family, including random and time-ordered variants.
+- **RFC 8785 JCS:** deterministic JSON representation for cryptographic hashing/signing under its defined constraints.
+- **RFC 8949 CBOR:** binary data representation with deterministic encoding rules.
+- **JSON Schema 2020-12:** structural validation of JSON record shapes.
+- **IPFS CIDv1 / Multiformats:** self-describing content-address references; optional interoperability target.
+- **OCI content descriptors:** useful precedent for associating media type, digest, and byte size; not a complete Tessera model manifest.
+
+These standards solve different problems. No one of them supplies the complete Tessera identity, provenance, rights, archive, or completeness model.
+
+### 15.10 Recommended direction and remaining open choices
+
+**Recommended architecture direction:**
+- Opaque stable IDs for logical records.
+- Separate, attributable fingerprint assertions for exact bytes.
+- Separate content-address and provider retrieval references.
+- Versioned, immutable manifest revisions with explicit component descriptors.
+- Separate completeness assessments.
+- A portable human-readable metadata representation as the first candidate, with deterministic canonicalization for cryptographic operations.
+- Algorithm and format agility, with explicit schema/contract versions and migration lineage.
+
+**Still open for evidence-backed selection:**
+- UUIDv4-class versus UUIDv7-class or another interoperable opaque identifier.
+- Whether artifact record IDs are generated by intake operators, registrars, or any conforming participant, and how duplicate/conflicting registration is reconciled.
+- Initial digest algorithm(s), future migration policy, and exact byte-scope conventions.
+- JSON/JCS profile versus deterministic CBOR profile, including cross-language conformance.
+- Whether an OCI-inspired descriptor subset is sufficient or a dedicated Tessera descriptor schema is required.
+- Exact manifest revision, extension, unknown-field, and compatibility rules.
+- Signature envelope and key lifecycle choices, handled jointly with the Integrity & Trust Decision Pack.
+
+### 15.11 Conformance cases required before adoption
+
+Any selected approach must pass at least these cases:
+
+1. Same model name from two unrelated publishers does not collapse model identities.
+2. Same version label from different releases remains distinguishable.
+3. Identical bytes acquired from two sources may share a verified fingerprint while preserving separate occurrence and provenance records.
+4. A filename, URL, gateway, or provider change does not change the artifact record identity.
+5. A byte change produces a different fingerprint result and cannot silently mutate the historical artifact subject.
+6. A derivative receives its own artifact identity and explicit lineage.
+7. Different manifest revisions remain independently addressable and verifiable.
+8. Unknown or external components are not interpreted as absent or included.
+9. Two independent implementations produce the same deterministic representation for the same conforming record.
+10. Unsupported numeric values, duplicate keys, malformed encodings, and ambiguous canonicalization are rejected or handled by explicit rules.
+11. Unicode strings are preserved and semantic normalization is not applied silently.
+12. A schema-valid record with false or unsupported claims is not presented as fact merely because validation passed.
+13. A signature over a prior manifest revision does not validate a materially changed revision.
+14. A content address from one storage ecosystem can coexist with other retrieval references without changing canonical identity.
+15. A record export can be imported by an independent implementation while preserving IDs, revisions, source attribution, and unknown states.
+
+### 15.12 Sources and scope of external standards review
+
+The comparative observations above use the following primary specifications and project documentation:
+- RFC 9562 defines UUID formats, including UUIDv7 and UUIDv4.
+- RFC 8785 defines JCS and its constraints for deterministic JSON representation.
+- RFC 8949 defines CBOR and deterministic encoding requirements.
+- JSON Schema's official specification site identifies 2020-12 as the current specification version.
+- IPFS specifications define CIDv1 as a self-describing content address using multicodec and multihash; IPFS documentation distinguishes CIDs from raw file hashes and describes content-addressing behavior.
+- OCI Image Specification describes content descriptors containing media type, digest, and byte size.
+
+These sources establish what the standards describe, not that they are automatically the right choices for Tessera. No implementation, interoperability benchmark, security audit, or production-scale test has been performed as part of this assessment.
