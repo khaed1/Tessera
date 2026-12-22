@@ -724,26 +724,17 @@ No database, graph technology, event-sourcing architecture, identifier standard,
 
 ## 12. Recommended next work
 
-The next step is to refine the highest-risk lifecycle contracts into domain interface specifications and acceptance criteria.
+The six initial domain contracts now cover artifact identity and manifests, evidence and provenance, archive admission, preservation and retrieval, discovery and indexing, and protocol coordination. Do not expand this contract set automatically.
 
-Recommended order:
+The next review should focus on lifecycle consistency at the points where state changes carry authority or user-visible consequences:
 
-1. **Artifact identity and manifest contract:** model/version/artifact relationships, component completeness, derivatives, and source capture.
-2. **Evidence and provenance contract:** claims, evidence lineage, verification findings, time context, disputes, and corrections.
-3. **Archive admission contract:** Core Model Collection vs Historical Registry, decision authority, rationale, and historical reassessment.
-4. **Preservation and retrieval contract:** copy observations, independence, freshness, integrity, partial outcomes, and recovery.
-5. **Rights and disclosure contract:** retention vs access vs download vs redistribution vs execution.
-6. **Protocol record exchange contract:** portable references, versioning, conflict semantics, and independent verification.
+1. rights/disclosure changes after Core admission;
+2. publisher-key compromise, revocation, and identity transitions;
+3. copy degradation, recovery, and preservation-health reassessment;
+4. conflicting or delayed observations across independent participants;
+5. first-product workflows that cross intake, identity, archive, storage, discovery, and client domains.
 
-Each contract should include:
-- canonical input/output concepts;
-- authority and authorization checks;
-- success, partial, conflict, unknown, denied, and failure outcomes;
-- state-transition rules;
-- invariants and negative cases;
-- requirement IDs and acceptance tests.
-
-Technology comparison should follow, not precede, this contract work.
+Any remaining ambiguity should be recorded as a narrowly scoped open decision. Technology comparison follows only when the relevant semantic and operational constraints are clear.
 
 ## 13. Status and limitations
 
