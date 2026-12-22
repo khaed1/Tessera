@@ -2922,3 +2922,22 @@ Strategic principles:
 10. Do not treat evidence of contamination or leakage as proof of deliberate manipulation, misconduct, or intent without separate supporting evidence.
 
 These principles do not prescribe a universal contamination-detection method, benchmark policy, acceptable-overlap threshold, or correction formula. They require preservation of the evidence, methodology, uncertainty, and historical impact so that evaluations can be independently interpreted and reassessed over time.
+
+## Data Quality, Representativeness & Bias Verification
+
+Tessera's research record should distinguish the integrity of stored data files from the quality, accuracy, provenance, and representativeness of the data they contain. A dataset may be preserved without alteration yet still be incomplete, misleading, systematically biased, or unsuitable for the claims made from it. The archive should retain the context needed to assess these limitations without presenting preservation as validation.
+
+Strategic principles:
+
+1. Distinguish file integrity from the accuracy, quality, validity, and representativeness of dataset content.
+2. Document dataset sources and, where available, collection, sampling, filtering, cleaning, labeling, transformation, and preprocessing methods.
+3. Record the intended population, phenomenon, domain, or context a dataset is meant to represent, and assess whether available evidence supports that scope.
+4. Document known or plausible sources of bias, including selection, coverage, measurement, labeling, sampling, and classification bias.
+5. Do not treat dataset size, apparent diversity, or broad coverage claims alone as proof of representative quality.
+6. Consider underrepresented populations, communities, languages, regions, and contexts when assessing dataset coverage and limitations, subject to rights, privacy, and lawful access.
+7. Preserve information about missing data, exclusions, sampling limitations, and collection constraints that may materially affect interpretation.
+8. Support independent examination of dataset quality, provenance, and preparation methods, without making any single reviewer or institution the exclusive authority.
+9. Link model evaluations and research conclusions to relevant dataset limitations and known quality concerns.
+10. Do not reduce dataset quality, representativeness, or fairness to a single universal numerical score.
+
+These principles do not establish a universal data-quality taxonomy, fairness definition, sampling standard, or acceptance threshold. They require the archive to preserve available evidence and make limitations, uncertainty, and the scope of supported claims explicit; preservation or integrity verification must not be presented as validation of dataset content.
