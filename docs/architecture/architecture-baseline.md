@@ -2505,3 +2505,291 @@ The design direction is consistent with the general principles found in:
 - in-toto and DSSE, as reference approaches for attributable evidence and attestations—not as a finalized protocol envelope.
 
 These references are candidates or conceptual references, not a selection of the Tessera wire protocol or implementation stack. No interoperability test, peer-network deployment, live discovery experiment, security audit, load test, or independent operator assessment was performed in this pack.
+
+## 21. Deployment Topology, Observability & Operational Service Levels Decision Pack
+
+**Status:** Final planned architecture decision pack before technology comparison. This section defines deployment boundaries, operational responsibilities, observability, recovery expectations, and honest service-level reporting. It does not select hosting vendors, cloud providers, orchestration platforms, monitoring products, database products, or numeric service-level objectives.
+
+**Closure intent:** Sections 12–21, together with the requirements, context, domain, threat, lifecycle, and contract documents, form the architecture baseline for the next technology-comparison stage. Further architecture packs are not planned by default. A narrowly scoped amendment is justified only if a concrete contradiction, missing acceptance constraint, or technology decision blocker is discovered during comparison or validation. The existence of an interesting adjacent topic is not sufficient reason to open another phase.
+
+### 21.1 Scope and governing principles
+
+The purpose of this pack is to translate the accepted logical architecture into a practical operating model without prematurely choosing infrastructure.
+
+The design must preserve these principles:
+
+1. Logical domain ownership does not imply one process, container, service, or deployment per domain.
+2. The first usable Model Hub + CLI release should have a small operational footprint and avoid distributed-system complexity without a demonstrated need.
+3. First-party hosted services may provide convenience and initial coordination, but must not become mandatory trust or availability dependencies for independent compatible operation.
+4. Hub and CLI retain equivalent domain semantics; local verification and portable records remain usable without the official Hub when required inputs are available.
+5. Canonical records, derived indexes, model artifacts, operational telemetry, and backups remain distinct data classes with distinct authority and recovery rules.
+6. Failures are reported at the scope actually affected. A failed interface, index, provider, or deployment unit must not be presented as total network failure.
+7. Service-level statements must be measurable, scoped, time-bounded, and supported by observed evidence. No absolute availability or permanence guarantee is implied.
+8. Security, privacy, rights, and disclosure constraints apply to logs, metrics, traces, backups, incident records, and diagnostics—not only user-facing data stores.
+
+### 21.2 Deployment units and recommended first-release topology
+
+**Recommended first-release deployment grouping:**
+
+| Deployment unit | Responsibilities that may be colocated | Required boundary |
+|---|---|---|
+| User clients | Hub web application and CLI distribution | Clients do not own canonical records or bypass domain authorization. CLI retains local inspection and verification capabilities. |
+| First-party application unit | Domain/application orchestration; intake workflows; identity/evidence operations; archive curation; API adapters; authorization enforcement | Logical domain ownership remains explicit. Internal module boundaries and domain interfaces remain testable. No shared unrestricted mutation of another domain's records. |
+| Canonical persistence unit | Transactional canonical operational records and append-preserving history | Only owning domain operations can make authoritative changes. Backup/export and recovery are independently testable. |
+| Discovery/index unit | Search and browse projections, snapshots, freshness and coverage state | Derived and replaceable. Rebuildable from eligible canonical sources; its outage does not destroy canonical records. |
+| Artifact transfer and preservation unit | D-04 coordinator, storage/retrieval adapters, transfer workers, integrity checks, preservation observations | Provider-specific operations are isolated. Large artifacts are not routed through ordinary metadata/API paths. Local verification remains independent. |
+| Operational support unit | Metrics, logs, traces, alerting, incident records, backup orchestration | Must not become a source of canonical domain truth. Telemetry disclosure and retention are controlled. |
+
+These are logical deployment groupings, not a mandate for six separate servers or services. In a first deployment, the application, canonical persistence, and index may be hosted with a small number of managed components, provided their data and authority boundaries are maintained. The D-04 transfer workers may be separate when long-running transfers, resource isolation, or provider credentials justify it.
+
+**Recommended topology progression:**
+
+- **Initial usable release:** one modest first-party application deployment, transactional canonical persistence, a replaceable search/index component, and separately managed artifact-transfer/storage adapters. Hub and CLI use the same application/domain contracts. A local verification path is available independently.
+- **Early operational growth:** isolate resource-intensive intake inspection and artifact transfer; add independent index and storage operators; introduce redundancy only where measured availability, recovery, or isolation requirements justify it.
+- **Network expansion:** allow independent operators to run compatible archive, index, storage/retrieval, and verifier roles. First-party endpoints become one set of optional endpoints among others.
+- **Long-term ecosystem:** multiple operators and implementations can interoperate through the protocol and published conformance profiles. This does not require every operator to run every role or synchronize all state globally.
+
+Do not begin with mandatory microservices, Kubernetes, a message broker, a distributed database, multi-region active-active writes, or a full P2P mesh. Each adds operational failure modes and should be justified by measured need.
+
+### 21.3 Deployment boundaries, trust zones, and secrets
+
+Deployment boundaries should follow risk and operational characteristics, not merely the twelve logical domain names.
+
+Recommended separation:
+- Public client/API ingress from internal persistence and administrative operations.
+- Untrusted intake parsing and package inspection from privileged application control and canonical persistence.
+- Large artifact transfer workers from ordinary request-serving capacity.
+- Storage-provider credentials from archive-curation and protocol-governance authority.
+- Index/search infrastructure from canonical write paths.
+- Operational administration from public user and operator interfaces.
+- Production secrets from development/test environments and build pipelines.
+
+Minimum controls:
+1. Apply least privilege to processes, service identities, credentials, and operator roles.
+2. Scope provider credentials to the required storage operation and target; rotate and revoke them through an auditable process.
+3. Do not expose database administration, worker control, internal metrics, or debug endpoints publicly by default.
+4. Treat uploaded archives, manifests, metadata, remote records, and provider responses as untrusted input.
+5. Keep parsing and inspection bounded by file size, nesting, CPU, memory, time, concurrency, and decompression limits.
+6. Separate secret material from logs, traces, crash reports, and diagnostic exports.
+7. Make deployment configuration and security-relevant changes attributable and reviewable.
+8. Ensure that a compromise of a convenience service does not grant universal authority over independent operators or copies.
+
+No specific container, VM, hardware isolation, secrets manager, identity provider, or network segmentation product is selected.
+
+### 21.4 Operational ownership and responsibility
+
+Operational responsibilities must be explicit even when one organization initially performs several roles.
+
+| Responsibility | Accountable operational role | Required evidence |
+|---|---|---|
+| Application deployment and release | Application operator | Release identity, configuration/version, deployment result, rollback record |
+| Canonical persistence and recovery | Persistence operator under owning-domain controls | Backup status, restore tests, transaction/recovery evidence, integrity checks |
+| Index freshness and rebuild | Index operator | Source watermark/revision, lag, coverage, rebuild generation and omissions |
+| Artifact transfer and provider integration | D-04 operator/adapter owner | Operation references, provider response, transfer status, verification outcome |
+| Preservation monitoring and recovery | Preservation operator, with archive-level reporting by D-01 | Copy observations, integrity/retrieval checks, degradation and recovery history |
+| Security incident handling | Designated security response authority | Scope, timeline, evidence preservation, containment and remediation record |
+| Protocol compatibility | D-05 specification/conformance maintainers; each implementation operator for its own support | Supported versions/profiles, test suite version, known limitations |
+| User support and status communication | Product/service operator | User-visible incident/status statements with scope and timestamps |
+
+A role assignment does not grant ownership of records outside that role. The first-party organization may initially operate several components, but its operational convenience must not be represented as decentralized independence.
+
+### 21.5 Observability model
+
+Observability must answer four questions:
+- Is the component functioning?
+- Which workflow or operation is affected?
+- What evidence supports the reported status?
+- What user, artifact, provider, or privacy scope may be exposed by the diagnostic data?
+
+Use three complementary telemetry classes:
+
+**Metrics**
+- Request/operation volume, success, partial, pending, conflict, denied, timeout, and failure rates.
+- Latency distributions by operation class, not only aggregate request latency.
+- Queue depth, age of oldest pending operation, worker saturation, and retry rates.
+- Intake parsing resource use and rejected/limited input counts.
+- Canonical persistence health, transaction failures, backup age, and restore-test status.
+- Index freshness lag, coverage, rebuild status, and source unavailability.
+- Artifact transfer throughput, completion/partial rates, retry counts, integrity mismatches, and provider-specific failures.
+- Preservation observation age, retrieval-check outcomes, copy diversity evidence, and unresolved recovery gaps.
+- Security events such as repeated authorization failures, malformed input, rate limiting, and suspected replay/abuse.
+
+**Structured logs**
+- Operation reference, component/domain, outcome, error class, source/provider reference where disclosure permits, and relevant timing.
+- Record or artifact references only where operationally necessary and policy-permitted.
+- No passwords, tokens, private keys, signed authorization material, raw restricted artifact content, or unnecessary personal data.
+- Explicit redaction and retention rules; logs are not a shadow archive of private evidence.
+
+**Distributed traces/correlation**
+- Correlate a workflow across client, application, domain operation, worker, and provider adapter using opaque correlation/operation references.
+- Preserve causal links for retries and asynchronous work.
+- Do not treat trace ordering as canonical event ordering or proof of a domain state transition.
+- Prevent trace attributes from leaking secrets, restricted identifiers, or sensitive user behavior.
+
+Telemetry must be useful even if the primary observability vendor is unavailable. Exportable operational records and documented metric meanings should avoid lock-in to one monitoring service.
+
+### 21.6 Health, readiness, and status semantics
+
+Do not reduce the entire system to a single green/red health indicator.
+
+Expose separate health dimensions:
+- **Process health:** the process is running and responsive.
+- **Readiness:** the component can safely accept the class of work it claims to support.
+- **Dependency health:** required dependencies are reachable or an explicitly supported degraded mode is active.
+- **Workflow health:** critical user workflows are completing within their measured expectations.
+- **Data freshness:** indexes, observations, and cached views are current enough for their stated purpose.
+- **Preservation health:** evidence-backed state of copies, integrity checks, retrieval checks, and unresolved gaps.
+- **Protocol compatibility:** supported versions/profiles and current conformance status for the implementation.
+- **Security posture:** known material incidents, unsupported components, and unresolved high-severity findings where disclosure is appropriate.
+
+A component may be process-healthy while a workflow is degraded. A service may be unavailable while independent copies, indexes, or verifiers remain operational. User-facing status must identify the affected scope and avoid implying global network state from one operator's view.
+
+Health endpoints should not disclose sensitive configuration, dependency credentials, internal topology, or detailed vulnerability information.
+
+### 21.7 Service-level objectives and honest availability reporting
+
+**Recommendation:** establish service-level indicators and collect baseline measurements before committing to numeric service-level objectives or service-level agreements.
+
+Initial indicator families:
+
+| Service/workflow | Candidate indicator | Important qualification |
+|---|---|---|
+| Hub/API access | Successful authorized requests and latency by operation class | Exclude or separately classify user errors, denied requests, and unsupported operations |
+| CLI/local verification | Completion of local checks and reproducibility across supported environments | Must distinguish checks possible offline from checks requiring fresh external evidence |
+| Intake | Submission acceptance, validation completion, and pending-case age | Upload receipt is not validation or archive admission |
+| Canonical record operations | Availability and correctness of authoritative reads/writes | Index availability is not a substitute for canonical record availability |
+| Discovery | Query success, freshness lag, coverage, and partial-source rate | Search results are index-specific, not globally complete |
+| Artifact retrieval | Complete retrieval rate, latency/throughput, and integrity-verification success | Report by artifact size/class and source; a provider response is not verified download |
+| Preservation | Age and outcome of integrity/retrieval observations; known copy gaps and recovery time | No finite observation proves permanent availability |
+| Protocol interoperability | Conformance suite results and supported-version coverage | Self-asserted support is not independent certification |
+
+Rules:
+1. Define each indicator's measurement boundary, denominator, exclusions, and data source.
+2. Publish the observation period and measurement vantage point.
+3. Separate first-party service objectives from network/ecosystem observations.
+4. Report partial, stale, restricted, and unknown outcomes instead of excluding them in a way that makes reliability appear better than it is.
+5. Do not promise global availability, permanent preservation, zero data loss, censorship resistance in every jurisdiction, or universal retrieval.
+6. Set numeric targets only after representative workload, user expectations, provider dependencies, budget, and operational capacity are measured.
+7. A service-level objective is an operational target, not a guarantee that independent operators or external networks meet the same target.
+8. Any public commitment must identify the responsible operator and the remedy/limitations if the target is missed.
+
+No uptime percentage, RPO, RTO, retrieval latency, retention duration, or durability SLA is finalized here.
+
+### 21.8 Backup, restore, disaster recovery, and continuity
+
+Backup and recovery must follow data authority and data class.
+
+| Data class | Recovery approach | Required validation |
+|---|---|---|
+| Canonical records and append-preserving history | Encrypted, access-controlled backups plus portable exports where permitted | Restore into an isolated environment; validate record integrity, history, ownership, and revision continuity |
+| Index projections and search state | Rebuild from eligible canonical sources; snapshots may reduce recovery time | Rebuild test, source coverage report, freshness/watermark verification |
+| Artifact bytes | Independent preservation copies and provider-neutral retrieval paths; backups are additional evidence, not the only preservation plan | Retrieve and verify exact bytes against canonical integrity references |
+| Adapter/provider coordination state | Back up operational references and pending operation state; reconstruct from provider evidence where possible | Reconcile in-flight/ambiguous operations without duplicate charges or false completion |
+| Configuration and deployment definitions | Versioned, reviewed, reproducible configuration and release artifacts | Restore a known deployment and verify secret separation |
+| Secrets and credentials | Separate encrypted recovery and rotation procedures with restricted custody | Controlled recovery exercise and post-recovery rotation where appropriate |
+| Logs, metrics, and traces | Retain according to operational/security purpose and disclosure policy | Verify retention, access control, and deletion/expiry behavior |
+
+Recovery rules:
+- Define recovery objectives separately for each data class and workflow; do not assume one RPO/RTO fits everything.
+- Test restoration, not merely backup creation.
+- Preserve canonical record history and evidence lineage through recovery.
+- Treat stale or missing provider state as unknown until reconciled.
+- Do not replay an uncertain external operation blindly; query or inspect its authoritative operation/provider reference first.
+- Recovered artifact copies are not integrity-checked until verification completes.
+- Keep disaster-recovery credentials and procedures independent enough to remain usable when the primary deployment is compromised or unavailable.
+- Document the limits of recovery where all independent copies or required keys have been lost.
+
+### 21.9 Incident response, change management, and capacity
+
+Operational procedures should cover:
+- service degradation and dependency outages;
+- suspected compromise of credentials, signing keys, or operator endpoints;
+- malformed or malicious intake and resource exhaustion;
+- data corruption, integrity mismatch, and preservation-copy loss;
+- unauthorized disclosure or access-control failure;
+- incompatible release or protocol-version deployment;
+- backup failure and unsuccessful restore;
+- provider exit, price change, or retrieval-path degradation.
+
+For each incident class, define detection signals, containment authority, evidence preservation, user/operator communication, recovery validation, and post-incident correction. Incident response must not introduce an unbounded emergency authority over canonical archive records or independent copies.
+
+Changes to application, schemas, protocol profiles, storage adapters, and operational configuration should be separately identifiable. Use staged rollout and rollback where safe. A rollback must not silently roll back canonical history or erase already observed external side effects. Database/schema migrations require tested forward and recovery procedures; some migrations may be forward-only and must say so.
+
+Capacity planning should measure:
+- model/artifact size distributions and archive growth;
+- upload/download bandwidth and egress costs;
+- concurrent intake and inspection resource use;
+- storage and index growth;
+- retrieval demand and hot/cold access patterns;
+- replication, integrity-check, and repair workload;
+- backup size, restore time, and retention cost;
+- operator support and incident-response burden.
+
+Apply quotas and admission controls to protect shared resources, but distinguish local service limits from protocol-wide eligibility or archive-admission policy.
+
+### 21.10 First-release operational acceptance criteria
+
+Before calling the first release operationally ready, demonstrate at minimum:
+
+1. Hub and CLI use equivalent domain outcomes for the five first-release workflows.
+2. Local artifact verification works without the official Hub when the required artifact, manifest, integrity reference, and trust material are locally available.
+3. Loss of the first-party index does not destroy canonical records and an eligible index can be rebuilt.
+4. Loss of one storage provider is visible and does not invalidate independent copies or canonical artifact identity.
+5. Long-running intake, transfer, and preservation operations survive client disconnection and can be reconciled after restart.
+6. A timeout after an external side effect does not trigger blind duplicate execution.
+7. Partial, stale, conflicting, denied, unavailable, and integrity-failure outcomes remain distinguishable in telemetry and user-facing status.
+8. Resource limits are enforced on untrusted intake and remote protocol messages.
+9. Logs, metrics, traces, backups, and incident exports do not expose secrets or restricted content beyond their authorized purpose.
+10. Canonical records can be restored from backup and validated without relying on the search index.
+11. Artifact recovery is followed by local integrity verification before it is reported as verified.
+12. At least one documented degraded-mode exercise covers an unavailable Hub or index and one covers an unavailable storage/retrieval provider.
+13. Backup restoration and operational credential recovery have been exercised, not merely documented.
+14. Service indicators can be measured and their scope, exclusions, and freshness are documented.
+15. Public status language does not imply global network health or permanent availability from first-party monitoring alone.
+16. Independent operators can understand the published operational and compatibility requirements without access to private first-party infrastructure.
+
+These are architecture acceptance criteria. They are not evidence that the current implementation already passes them.
+
+### 21.11 Open technical decisions retained for the technology-comparison stage
+
+The following choices should be compared after the complete workflow and operational constraints are considered:
+- initial hosting model and deployment provider, including self-managed versus managed components;
+- process/container/VM packaging and isolation approach;
+- application runtime and deployment/release mechanism;
+- canonical database product and backup/restore tooling;
+- index/search product and rebuild strategy;
+- worker/queue execution mechanism for long-running tasks, without assuming a mandatory broker;
+- metrics/logging/tracing standards and observability stack;
+- secrets management, access control, and operational identity mechanisms;
+- backup encryption, custody, retention, and recovery tooling;
+- artifact transfer workers and storage-adapter deployment model;
+- health/readiness/status endpoint conventions;
+- staged rollout, migration, rollback, and incident tooling;
+- measured initial service objectives and capacity/cost thresholds.
+
+These are implementation decisions, not reasons to create another strategic architecture phase. Each comparison must trace back to the workflows, requirements, threat cases, domain contracts, and this operational pack.
+
+### 21.12 Final architecture baseline closure criteria
+
+The architecture baseline is ready to move into technology comparison when the following are true:
+
+- The first-release scope and five essential workflows are explicit.
+- Domain ownership, trust boundaries, and cross-domain contracts are defined.
+- Canonical identities, records, evidence, integrity, provenance, and lifecycle distinctions are explicit.
+- Storage, retrieval, preservation, and migration semantics are defined independently of providers.
+- Hub/CLI/API semantics and local verification boundaries are defined.
+- Protocol compatibility and independent operator roles are bounded without prematurely choosing a network stack.
+- Threats, failure modes, recovery principles, and disclosure constraints are documented.
+- Deployment groupings and operational acceptance criteria are clear enough to compare implementation options.
+- Remaining technical decisions are visible in the OTD/open-decision lists and can be evaluated against shared criteria.
+- No unresolved strategic contradiction prevents a technology choice.
+
+**What happens next is not another architecture pack.** The next activity is a consolidated technology comparison against the existing OTD register and the criteria in Section 14. The comparison should group dependent choices, identify hard gates, present viable alternatives and trade-offs, recommend a coherent first-release stack, and leave only evidence-dependent choices open. It must not turn every implementation detail into a new architecture phase.
+
+A narrowly scoped architecture amendment may be made only if technology comparison reveals a concrete semantic gap or contradiction that cannot be resolved within the existing decisions. Otherwise, the architecture-design phase is closed.
+
+### 21.13 Status and limitations
+
+This pack defines a recommended operational architecture and acceptance baseline. It is not a deployment plan, vendor selection, production readiness review, business continuity certification, security audit, capacity test, or proof of service availability.
+
+No hosting provider, database, search engine, orchestration platform, monitoring product, numeric SLO/SLA, RPO/RTO, or production topology has been selected. No deployment, backup restoration, failover exercise, load test, or incident-response exercise was performed in this pack.
