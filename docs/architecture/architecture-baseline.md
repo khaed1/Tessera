@@ -670,3 +670,129 @@ The next technical-design step should compare options against these criteria and
 ### 13.11 Scope and evidence limitation
 
 This mapping is a proposed first-release design derived from the architecture baseline, requirements taxonomy, domain responsibility map, logical data model, and six canonical contracts. It is not evidence that these components or workflows have been implemented. Mapping to existing contracts, deployed systems, repositories, or operational services requires inspection of those implementation sources separately.
+
+
+## 14. Technical Decision Preparation
+
+**Status:** Decision sequencing and comparison framework. No technology, vendor, protocol, database, cryptographic algorithm, or deployment topology is selected by this section.
+
+### 14.1 Decision principles
+
+1. Compare options against the five first-release workflows and their failure cases, not against feature lists or popularity.
+2. Resolve foundational data and trust semantics before selecting infrastructure that would encode them.
+3. Prefer portable, inspectable, replaceable standards and components where they satisfy the requirements; avoid bespoke mechanisms without a demonstrated gap.
+4. Keep the first deployment operationally small while preserving logical ownership and independent operation boundaries.
+5. Treat security, privacy, resource bounds, exportability, and failure recovery as pass/fail constraints where applicable, not optional scoring bonuses.
+6. Do not select a technology solely because it is already familiar, available on one chain, or convenient for the first hosted deployment.
+7. A decision may be deferred when the first release can preserve a clean interface and the evidence needed to choose is not yet available.
+
+### 14.2 Recommended decision sequence
+
+| Sequence | Decision group | Existing OTD links | Why this order | First-release disposition |
+|---|---|---|---|---|
+| 0 | Product boundary and acceptance constraints | Architecture Baseline §12–13; requirements priorities | Establishes what the first release must prove and what it explicitly does not promise | Baseline established; refine measurable acceptance tests during design |
+| 1 | Canonical identity, record, metadata, and manifest representation | OTD-001, OTD-002, OTD-010 | Every workflow depends on stable references, exact scopes, portable records, and preserved history | Foundational; compare first |
+| 2 | Integrity, signatures, publisher evidence, and key lifecycle | OTD-005, with OTD-006 dependencies | Retrieval, release verification, and long-term evidence depend on clear trust and verification boundaries | Foundational semantics; compare interoperable formats and lifecycle approaches |
+| 3 | Domain interface and client/API interaction model | OTD-008 in part; Architecture Baseline §13.10 | Hub and CLI need equivalent semantics, explicit outcomes, and portable operations before infrastructure is bound to clients | First-release decision; keep transport and protocol versioning distinct |
+| 4 | Authentication, authorization, capabilities, and disclosure enforcement | OTD-006 | Must protect intake, retrieval, curation, and restricted evidence without creating one mandatory central gate | First-release decision; compare after operation and authority boundaries are fixed |
+| 5 | Intake inspection, package handling, and admission workflow | OTD-009 | Depends on canonical manifests, identity, safe parsing, rights representation, and authority boundaries | First-release behavior required; implementation may remain human-operated and bounded |
+| 6 | Canonical record persistence and index/search implementation | OTD-002, OTD-007 | Persistence must preserve canonical semantics; index must remain a replaceable projection | First-release decision; compare separately rather than selecting one database for both by default |
+| 7 | Artifact storage, retrieval adapters, and preservation operations | OTD-003 | Depends on artifact identity, manifests, integrity references, and operation semantics | Basic first-release capability; advanced replication strategy may be staged |
+| 8 | Portable protocol references and compatibility/conformance | OTD-004, OTD-008 | Depends on stable records and interfaces; full network coordination is not required to launch | Minimal first-release portability; full peer coordination is P2 |
+| 9 | Deployment topology, observability, and operational service levels | OTD-003 and operational requirements; not a single existing OTD | Requires workflow, security, and provider boundaries to be understood | Decide only to the level needed for a credible first release; validate with operational evidence |
+
+This sequence is a dependency order, not a requirement to complete every decision in a strictly serial process. Some comparisons can proceed in parallel once their input contracts are stable.
+
+### 14.3 First-release decision scope
+
+**Must be resolved before implementation choices are committed:**
+- Stable and portable model, version, artifact, and derivative references.
+- Canonical record, manifest, evidence, and history representation requirements.
+- Exact integrity scope and the distinction between integrity, authenticity, provenance, rights, and preservation.
+- Shared operation semantics for Hub and CLI, including partial, pending, conflict, denied, and ambiguous outcomes.
+- Authentication and authorization boundaries for state-changing and restricted operations.
+- Safe intake and package inspection requirements.
+- Separation of canonical records from replaceable index projections.
+- Retrieval references and local verification independent of the official Hub.
+- Export, recovery, and migration expectations sufficient to avoid irreversible lock-in.
+
+**May be implemented simply at first, without weakening the contract:**
+- A hosted default index and a limited set of first-party application components.
+- Human-operated archive curation.
+- A small number of storage/retrieval adapters.
+- Basic preservation coordination and transparent status reporting.
+- A documented portable interface before broad independent peer discovery exists.
+
+**Must not become first-release prerequisites:**
+- Global peer discovery, universal P2P synchronization, or network-wide consensus.
+- A DAO, token issuance, token voting, or a proprietary economic coordination mechanism.
+- Model execution hosting or an execution marketplace.
+- A custom cryptographic scheme, custom identity network, or custom storage network.
+- Full federation across every possible index and provider.
+
+### 14.4 Comparison criteria and hard gates
+
+Each candidate option should be assessed against the following common criteria:
+
+| Criterion | Required question | Gate |
+|---|---|---|
+| Correctness and scope | Can it represent exact model/version/artifact scope and avoid conflating status dimensions? | Hard gate |
+| Portability and interoperability | Can independent clients and operators consume/export the records without the official Hub? | Hard gate for canonical formats and critical interfaces |
+| Security and privacy | Does it support scoped authorization, safe handling of hostile inputs, and disclosure boundaries? | Hard gate |
+| Integrity and provenance | Can verification be performed independently, with attributable evidence and explicit limitations? | Hard gate |
+| Failure behavior | Are partial operations, timeouts, conflicts, stale observations, and recovery represented honestly? | Hard gate |
+| Replaceability | Can an index, provider, or hosted component be replaced without changing canonical identity? | Hard gate for replaceable infrastructure |
+| Operational burden | Can a small team deploy, monitor, update, and recover it reliably? | Weighted comparison |
+| Maturity and maintenance | Is it maintained, documented, auditable, and supported by a credible ecosystem? | Weighted comparison |
+| Performance and scale | Does it meet demonstrated first-release workloads without premature complexity? | Weighted comparison |
+| Cost and sustainability | Are direct, indirect, migration, and long-term operating costs understandable? | Weighted comparison |
+| Licensing and governance | Are licenses, dependencies, control surfaces, and exit paths acceptable? | Hard gate where incompatible; otherwise weighted |
+| Long-term preservation | Can records and verification evidence remain interpretable through upgrades and provider changes? | Hard gate for canonical evidence; weighted for infrastructure |
+
+An option that fails a relevant hard gate should not be rescued by a high aggregate score. Weighted scoring is useful only among candidates that satisfy the non-negotiable requirements. Unknowns must be recorded as unknowns, not assigned optimistic scores.
+
+### 14.5 Evidence required before final selection
+
+For each decision, prepare a short decision record containing:
+
+1. The precise decision question and scope.
+2. Requirements, workflows, threat scenarios, and failure cases that constrain it.
+3. A small candidate set, including a standards-based or simpler alternative where credible.
+4. Evidence from official specifications, maintenance history, security advisories/audits, compatibility tests, and independent implementations where relevant.
+5. A small proof-of-concept or conformance test only where documentation cannot settle a material question.
+6. Migration, export, replacement, and rollback implications.
+7. Operational and economic costs, including ongoing maintenance.
+8. Decision, rejected alternatives, assumptions, unresolved risks, and conditions that would trigger reconsideration.
+
+A proof of concept demonstrates a bounded property; it does not establish production security, long-term availability, or full protocol interoperability.
+
+### 14.6 OTD register disposition for the first release
+
+| OTD | Recommended treatment now |
+|---|---|
+| OTD-001 — Identity formats | Bring into the first foundational comparison |
+| OTD-002 — Metadata, manifest, portable record formats | Bring into the first foundational comparison |
+| OTD-003 — Storage, replication, retrieval | Compare basic adapter and retrieval requirements now; defer advanced replication economics and topology until workload/continuity evidence exists |
+| OTD-004 — Peer discovery and coordination | Define the minimum portable boundary only; defer full peer coordination |
+| OTD-005 — Integrity, signature, attestation, long-term evidence | Bring verification semantics and interoperable evidence formats into foundational comparison |
+| OTD-006 — Authentication, authorization, capability, key lifecycle | Resolve first-release operation boundaries and compare suitable mechanisms |
+| OTD-007 — Index federation, synchronization, export | Decide replaceable index and export requirements; defer broad federation |
+| OTD-008 — Protocol versioning and conformance | Define interface/version compatibility needed by first clients; defer full network protocol governance |
+| OTD-009 — Intake validation and admission workflow | Resolve first-release workflow and safe inspection requirements; do not treat as a database/technology choice |
+| OTD-010 — Evidence schema and temporal/conflict semantics | Resolve the canonical evidence requirements before implementation-specific schema selection |
+| OTD-011 — Execution integration | Defer; outside first-release core |
+| OTD-012 — Governance mechanisms and institutional/legal structure | Keep policy and authority records representable; defer governance machinery |
+| OTD-013 — Preservation funding and incentives | Capture cost/continuity evidence when available; defer incentive mechanism selection |
+| OTD-014 — Dataset scope and preservation | Keep out of first-release binary-preservation scope unless a separately justified narrow requirement emerges |
+
+### 14.7 Immediate next work
+
+The next useful technical comparison should begin with a compact **Canonical Data & Identity Decision Pack** covering OTD-001, OTD-002, and the relevant parts of OTD-010. It should define evaluation questions and compare plausible standards/formats without prematurely designing a database.
+
+In parallel, prepare the **Integrity & Trust Decision Pack** for OTD-005 and the security-relevant dependencies of OTD-006. Do not select a cryptographic algorithm or identity provider until exact verification and key-lifecycle requirements are mapped.
+
+Only after these foundations are sufficiently clear should the work move to API/client architecture, persistence/indexing, and storage/retrieval options.
+
+### 14.8 Decision status and evidence limitation
+
+This section establishes sequencing, scope, comparison criteria, and evidence expectations. It does not select technologies or establish implementation status. Existing OTD entries remain open until an explicit, evidence-backed decision is recorded. The current architecture repository does not by itself establish which application components, deployed contracts, or operational services already exist; those must be inspected separately before a decision depends on them.
