@@ -2998,3 +2998,22 @@ Strategic principles:
 10. Do not infer that a stable name, endpoint, or version label guarantees stable weights, behavior, or output; equally, do not claim an underlying model change solely from output variation without sufficient evidence.
 
 These principles do not establish a universal behavioral-drift benchmark, testing cadence, change threshold, or method for identifying undisclosed provider-side substitutions. They complement model output reproducibility, runtime independence, and evaluation history by preserving a qualified longitudinal record of observed behavior and service evolution.
+
+## Model Capability Claims & Independent Verification
+
+Tessera should preserve and contextualize claims about model capabilities, including claims made by publishers, developers, service providers, and independent evaluators. Such claims can influence research, purchasing, deployment, and public understanding, but they are not equivalent to demonstrated capability. Tessera should make the distinction visible without becoming an exclusive certification authority.
+
+Strategic principles:
+
+1. Preserve material capability claims with their original source, wording or faithful description, publication context, and date, linking each claim to the relevant model, version, artifact, or hosted service where identifiable.
+2. Distinguish publisher or provider claims, independently tested capabilities, independently replicated findings, community reports, and capabilities that remain unverified or disputed.
+3. Link each test or supporting observation to the exact model or service identity and version, and to the relevant prompts, tools, settings, datasets, environment, and conditions where available.
+4. Support independent scrutiny of claims about reasoning, coding, mathematics, multilingual performance, tool use, and other capabilities, without presuming that any fixed list exhausts the dimensions of model capability.
+5. Do not treat a single benchmark, demonstration, curated example, or self-reported result as sufficient proof of broad or general capability. Preserve the scope and limitations of what was actually tested.
+6. Distinguish theoretical or advertised capability from observed task performance, reliability across repeated or varied conditions, and suitability in a particular real-world context.
+7. Preserve failed, mixed, inconclusive, and contradictory results alongside positive findings, with their methods and conditions; do not silently discard unfavorable evidence or convert uncertainty into a definitive verdict.
+8. Make clear when a claim cannot be independently assessed because the model, weights, service configuration, test data, or other necessary evidence is inaccessible.
+9. Avoid presenting a capability claim as verified merely because it is repeated by multiple sources that rely on the same original announcement, demonstration, or dataset.
+10. Tessera may organize evidence and report the state of verification, but must not claim exclusive authority to certify a model's capabilities or imply that archive inclusion, a listing, or a verification label guarantees performance in every context.
+
+This section focuses on the evidentiary status and communication of capability claims. It complements the existing Model Evaluation and Benchmark History and Scientific Independence and Reproducible Evaluation principles; it does not duplicate their evaluation-record requirements or establish a universal capability taxonomy, certification program, benchmark, scoring system, or verification threshold.
