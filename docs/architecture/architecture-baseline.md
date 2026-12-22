@@ -1244,3 +1244,285 @@ The comparative assessment draws on:
 - The Update Framework specification for role-scoped trust, threshold signatures, metadata expiry, rollback protection, and root-key rotation.
 
 These references establish available mechanisms and their documented assumptions. They do not establish that Tessera has implemented them, that any single profile is suitable without testing, or that the existing Sepolia contracts implement these semantics. No cryptographic implementation, contract audit, deployment verification, or security test was performed as part of this assessment.
+
+
+## 17. Domain API & Client Interaction Decision Pack — Comparative Assessment
+
+**Status:** Comparative architecture assessment and recommended direction. The recommendations are proposed design defaults, not final API schemas, transport selections, or implementation approval. This pack refines the API/interaction work implied by OTD-004, OTD-006, OTD-007, and OTD-008, and the existing domain/interface contracts.
+
+### 17.1 First distinction: domain contracts are not network APIs
+
+Tessera must keep two layers conceptually separate:
+
+1. **Domain/application interfaces:** define operations, inputs, outputs, ownership, authorization, invariants, state transitions, and failure semantics between logical domains.
+2. **External/client interfaces:** expose selected capabilities to Hub, CLI, independent clients, operators, and compatible implementations over a transport.
+
+A domain interface may initially be an in-process interface in one deployable application. Exposing it over a network does not change the domain's ownership or authority. Conversely, a network endpoint does not become authoritative merely because it hosts or proxies a domain operation.
+
+**Recommended direction:** define technology-neutral domain operation contracts first. Implement them initially within a small number of deployment units. Add network adapters at explicit trust boundaries. Do not define domain ownership in terms of REST endpoints, gRPC services, queues, repositories, or microservices.
+
+### 17.2 Interaction styles within and between domains
+
+| Interaction style | Strengths | Limitations | Assessment |
+|---|---|---|---|
+| Direct synchronous command/query interface | Simple control flow; easy to reason about in a small deployment; straightforward local testing | Tight runtime coupling; long-running operations can exceed request lifetimes; careless cross-domain calls can blur ownership | Recommended default for local application/domain calls, with strict contracts and bounded work |
+| Asynchronous operation with status/result resource | Handles long-running intake, inspection, replication, and recovery; client can disconnect and resume; makes pending/partial states explicit | Requires durable operation tracking, status retention, and retry/reconciliation rules | Recommended for long-running or externally dependent workflows |
+| Domain events / notifications | Decouples observers; supports indexing, monitoring, audit projections, and delayed consumers | Delivery may be duplicated, delayed, reordered, or missed; consumers can become stale; events must not become competing canonical authority | Use selectively as notifications/evidence of state changes, with source references and reconciliation |
+| Shared database access across domains | Initially convenient | Bypasses ownership and authorization boundaries; couples schema and migration; allows silent mutation | Reject as a cross-domain integration contract |
+| Synchronous distributed calls between many small services | Independent deployment and scaling when justified | Adds network failure, timeouts, distributed tracing, versioning, and operational burden to ordinary domain interactions | Do not adopt for the first release absent measured deployment or isolation requirements |
+
+### 17.3 Network API style options
+
+| Option | Strengths | Limitations for Tessera | Assessment |
+|---|---|---|---|
+| HTTP resource-oriented API (REST-style) with JSON | Broad client support; easy use from browsers, CLI, scripts, and independent implementations; works with standard HTTP semantics, caching, conditional requests, and streaming | Requires discipline in resource/action modeling; large or complex workflows may need explicit operation resources; JSON schemas alone do not define domain truth | Strong first-release default |
+| gRPC / Protocol Buffers | Strong typed service contracts and generated clients; efficient binary messages; unary and streaming RPCs; deadlines and cancellation support | Browser interoperability generally requires additional infrastructure or gRPC-Web; generated-code/toolchain burden; binary payloads less inspectable; HTTP/2 and streaming operational considerations | Keep as a possible specialized/internal or future high-throughput interface, not the default public API |
+| GraphQL | Flexible client-selected read projections; useful for aggregating related data into tailored views | Adds schema/resolver complexity; authorization and cost controls must apply per field/path; partial-data errors can complicate domain outcome semantics; mutations do not remove the need for explicit operation contracts | Not recommended as the canonical write interface or first-release API |
+| JSON-RPC | Simple request/response method model; usable over several transports; can suit local tools | Less aligned with standard HTTP resource semantics and conditional requests; method catalogs can become a bespoke RPC surface; tooling and caching semantics need additional design | Viable alternative, but no demonstrated advantage over HTTP resource/action patterns |
+| Message broker / event-stream API | Useful for high-volume asynchronous integrations and independent consumers | Introduces broker operations, delivery semantics, retention, replay, access control, and eventual consistency concerns; can become an accidental central dependency | Defer broker dependency; keep event contracts transport-neutral and add broker adapters only when needed |
+
+**Recommended direction:** use HTTP semantics with a resource-oriented API and JSON representations as the first external API candidate. Describe it with OpenAPI. This is a candidate architecture, not a final route or schema design.
+
+Use explicit operation resources for work that is accepted but not complete. Use direct streaming or resumable transfer mechanisms for large artifacts rather than encoding model binaries inside ordinary JSON API responses.
+
+### 17.4 API description and contract documentation options
+
+- **OpenAPI:** strong candidate for describing HTTP endpoints, request/response schemas, authentication mechanisms, and machine-readable API capabilities. Current official specification versions include the 3.1 and 3.2 lines. Select a supported version only after confirming toolchain compatibility.
+- **Protocol Buffers service definitions:** appropriate if gRPC is selected for a specific interface; do not make Protobuf the canonical model-record format merely because it describes RPC messages.
+- **AsyncAPI:** candidate for documenting event-driven interfaces independently of a specific broker or transport. It does not require adopting Kafka, RabbitMQ, or any broker.
+- **Handwritten prose alone:** necessary for explaining authority, invariants, and failure semantics, but insufficient as the only machine-readable contract for independent clients.
+
+**Recommended direction:** keep normative domain semantics in technology-neutral contract documentation and schemas; use OpenAPI for the first HTTP surface. Add AsyncAPI only when a real event interface is defined. Avoid generating canonical domain semantics solely from framework annotations or code.
+
+### 17.5 Hub, CLI, and independent client interaction model
+
+The Hub and CLI must be different user experiences over equivalent domain capabilities, not separate implementations of business rules.
+
+**Recommended logical model:**
+
+1. **Domain/application capability layer:** owns workflow orchestration and invokes the authoritative domain interfaces.
+2. **Client-facing adapters:** Hub adapter, CLI adapter, and any future independent client adapter.
+3. **Remote API adapter:** exposes authorized capabilities over a documented network boundary.
+4. **Local capability path:** supports local artifact inspection, byte-integrity verification, manifest validation, and evidence-bundle verification without requiring the official Hub.
+5. **Provider adapters:** isolate storage, identity, index, and external-service specifics behind replaceable interfaces.
+
+The same command or workflow semantics should be reused by Hub and CLI wherever the capability is available. Client presentation, authentication UX, and local preferences may differ; canonical validation, authorization, integrity, and provenance rules must not.
+
+The CLI must not be merely a thin wrapper that requires the official Hub for all meaningful operations. It should support:
+- remote operations against a compatible API endpoint;
+- local verification and inspection without that endpoint;
+- explicit selection of compatible index or retrieval sources where supported;
+- stable machine-readable output for scripts and agents;
+- clear distinction between local-only results and remote authoritative outcomes.
+
+### 17.6 Request context and operation envelope
+
+A state-changing request should carry the applicable subset of:
+
+- operation reference / idempotency key;
+- operation type and target canonical record references;
+- actor and client identity context;
+- authentication evidence reference and authorization scope;
+- expected record revision or preconditions;
+- request purpose and policy/contract version where relevant;
+- correlation/trace reference;
+- client deadline or bounded wait preference;
+- explicit requested side-effect scope.
+
+The operation reference identifies the attempted operation, not the target record. Reusing the same operation reference with materially different request content must be rejected or handled by an explicit conflict rule.
+
+**Recommended direction:** define a common technology-neutral operation context. Map it to HTTP headers and body fields in the HTTP adapter, rather than allowing each endpoint to invent different retry, actor, or precondition semantics.
+
+### 17.7 Outcomes, errors, and partial success
+
+All interfaces must preserve the existing domain outcome distinctions. At minimum:
+
+- completed successfully;
+- accepted/pending;
+- partially completed, with completed and incomplete sub-operations identified;
+- conflict with current canonical state or preconditions;
+- denied by authorization or policy;
+- invalid input or failed validation;
+- unavailable dependency;
+- timeout/unknown completion status;
+- failed with a known failure boundary;
+- unverifiable or incomplete evidence where verification is the operation.
+
+An HTTP status code or gRPC status is only the transport-level summary. The response must carry domain-level outcome details and relevant operation/record references. Clients must not infer that a timeout means the operation did not execute.
+
+For HTTP APIs, RFC 9457 Problem Details is a strong candidate for a consistent machine-readable error envelope. Domain-specific problem types can extend it without replacing the common structure. Partial success and accepted asynchronous work should not be misrepresented as generic errors or generic success.
+
+### 17.8 Retry, idempotency, concurrency, and ambiguous outcomes
+
+**Recommended baseline:**
+- Queries are repeatable and do not mutate canonical state.
+- State-changing operations use explicit operation references where duplicate execution would matter.
+- The owning domain defines the idempotency scope, retention, and replay behavior.
+- A repeated operation reference with the same request returns the known operation/result; a different request under the same reference is a conflict.
+- Clients query operation status or the authoritative owner after an ambiguous timeout before retrying.
+- Preconditions include an expected record revision/version where concurrent updates could overwrite one another.
+- Conditional HTTP requests such as ETag/If-Match are candidates for mapping those preconditions at the network boundary.
+- Retries use bounded backoff and respect deadlines, rate limits, and retryability classifications.
+- A retry must not create a second admission, duplicate preservation obligation, or duplicate external charge merely because the first response was lost.
+
+HTTP's method idempotency semantics are useful but do not replace application-level operation references for complex workflows. A nominally idempotent transport method can still trigger separately recorded events or external side effects.
+
+### 17.9 Long-running operations and artifact transfer
+
+Separate control-plane workflow from artifact data transfer.
+
+**Control plane** handles:
+- submission and validation requests;
+- operation acceptance and status;
+- authorization and policy checks;
+- manifest/evidence references;
+- retrieval planning and provider selection;
+- completion findings and durable history.
+
+**Data plane** handles:
+- large artifact upload/download;
+- streaming and resumable transfer;
+- chunk/range transfer where supported;
+- provider-specific transfer authorization and expiry;
+- local digest computation and post-transfer verification.
+
+A successful upload transport is not a successful release submission. A successful download transport is not a successful integrity verification.
+
+For long-running operations, the first response should distinguish accepted from completed and return a stable operation reference. The client can poll or resume later. Notifications or callbacks may be added, but polling/status retrieval must remain available so clients are not forced to maintain a persistent connection.
+
+### 17.10 Events, webhooks, and subscriptions
+
+Events are useful for informing indexes, monitoring tools, and independent operators that something changed. They are not a replacement for canonical reads from the owning domain.
+
+**Recommended event envelope fields:**
+- event ID and event type;
+- source domain and source canonical record reference;
+- source record revision or operation reference;
+- event schema/version;
+- event time assertion and observed/publication time where distinct;
+- correlation/causation references;
+- minimal disclosure-safe payload or a reference to the authoritative record;
+- integrity/authenticity evidence where required by the trust profile.
+
+Consumers must tolerate duplicates, delay, reordering, and gaps. They should be able to reconcile from authoritative records or exported snapshots. Events should not be treated as globally ordered or exactly-once delivery unless a specific transport and scope can prove the relevant guarantee.
+
+For the first release:
+- no mandatory message broker;
+- no requirement for permanent client subscriptions;
+- use status polling and limited webhooks/notifications only where a concrete workflow benefits;
+- preserve exportable event/history records and reconciliation paths.
+
+### 17.11 Authentication, authorization, and trust boundaries
+
+- Authentication establishes a credential or actor context; authorization is evaluated by the domain that owns the requested action.
+- A client gateway may perform preliminary checks, but it must not bypass or replace the owning domain's authorization decision.
+- Authorization must be scoped to operation, subject, role/capability, and relevant context.
+- Delegated credentials and service-to-service calls must preserve the initiating actor and delegation chain where applicable.
+- A client must not gain authority merely because it can call an internal interface or reach a network endpoint.
+- External API errors and logs must avoid disclosing secrets, private metadata, or existence of restricted records beyond the caller's permission.
+- Local verification operations should clearly state which checks need no network and which require external trust material or fresh evidence.
+
+No identity provider, authorization framework, API gateway, or token format is selected here.
+
+### 17.12 API and contract versioning
+
+Tessera must version distinct things separately:
+- canonical record schema;
+- domain operation contract;
+- external API surface;
+- event schema;
+- protocol specification;
+- client implementation.
+
+A change to an HTTP route does not necessarily change the canonical record schema; a new record field does not necessarily require a new protocol major version.
+
+**Recommended compatibility policy:**
+- additive, backward-compatible changes are preferred;
+- unknown optional fields are preserved where the data model permits and are not silently interpreted as known semantics;
+- removal or reinterpretation of fields is breaking and requires a documented migration path;
+- clients negotiate or declare supported contract/API versions where needed;
+- deprecated versions have an explicit support window and migration guidance;
+- independent conformance fixtures test old/new client and server combinations;
+- protocol compatibility must not depend on the official Hub's release cadence.
+
+### 17.13 Pagination, filtering, and query semantics
+
+Discovery and evidence APIs should define:
+- stable pagination behavior and continuation references;
+- explicit sort order and tie-breaking;
+- filter semantics and allowed query complexity;
+- freshness and source attribution for index-derived results;
+- distinction between no result, unavailable source, restricted result, and incomplete query;
+- bounded response size and resource limits;
+- snapshot/consistency context where pagination spans changing data.
+
+A cursor must not imply a global immutable snapshot unless the index explicitly provides one. Index query results remain derived views and must expose source/freshness limitations.
+
+### 17.14 First-release recommendation
+
+**Recommended first-release interaction architecture:**
+
+1. Technology-neutral domain contracts with explicit command/query boundaries and record ownership.
+2. A small deployment topology; logical domains may be modules in one application.
+3. HTTP resource-oriented API with JSON as the first external API candidate.
+4. OpenAPI description for the public/compatible HTTP surface.
+5. RFC 9457 Problem Details-compatible machine-readable error structure, extended with Tessera domain outcome details.
+6. Explicit operation resources for long-running workflows.
+7. HTTP conditional requests and application-level operation references for concurrency and safe retries.
+8. Direct/resumable artifact transfer paths separated from metadata/control APIs.
+9. Shared Hub/CLI application semantics, with local verification paths independent of the Hub.
+10. Event contracts documented independently; no broker dependency until justified by measured needs.
+
+**Explicitly deferred:** gRPC as the default public API, GraphQL as the canonical interface, mandatory event broker, microservice decomposition, global event ordering, exactly-once delivery claims, permanent streaming connections, and Hub-only CLI operation.
+
+### 17.15 Open decisions requiring later evidence
+
+- Exact HTTP resource/action model and route conventions.
+- Whether the HTTP API is hosted by one first-party service initially or exposed through multiple compatible operators.
+- Exact OpenAPI version based on tooling support and schema dialect compatibility.
+- Request/response schema composition and generated-client policy.
+- Operation resource lifecycle, status retention, and cancellation semantics.
+- Idempotency-key format, scope, retention, and replay response rules.
+- ETag/version precondition mapping and conflict response conventions.
+- Artifact transfer protocol and resumability profile.
+- Authentication, authorization, delegated capability, and token choices.
+- Webhook/event delivery, signing, replay protection, and reconciliation format.
+- API discovery, endpoint selection, and independent operator trust.
+- Rate limits, quotas, abuse controls, and public service-level commitments.
+- Whether any specific high-throughput or streaming boundary justifies gRPC or another transport.
+
+### 17.16 Conformance and failure cases
+
+Any selected interface model must demonstrate:
+
+1. Hub and CLI produce equivalent canonical outcomes for equivalent authorized requests.
+2. Local artifact verification succeeds without contacting the official Hub when all required local inputs are available.
+3. A domain cannot mutate another domain's canonical record by writing its local copy or projection.
+4. An unauthorized request is rejected by the owning domain even when it reaches the application through an internal caller.
+5. A timeout after a state-changing request can be reconciled without duplicate admission or duplicate external side effects.
+6. Reusing an operation reference with different request content is detected.
+7. A stale expected revision produces a conflict rather than silently overwriting newer state.
+8. A long-running operation remains discoverable after client disconnection or process restart.
+9. Partial completion identifies successful and unsuccessful sub-operations and their current states.
+10. An unavailable provider is distinguishable from invalid content or failed verification.
+11. A successful upload does not imply release acceptance; a successful download does not imply integrity success.
+12. Event consumers tolerate duplicate, delayed, reordered, and missing notifications and can reconcile from authoritative state.
+13. API/schema evolution preserves old-client behavior or returns explicit compatibility errors.
+14. Pagination under concurrent index updates does not silently claim snapshot consistency.
+15. Large artifacts are transferred without requiring JSON/base64 embedding in ordinary metadata responses.
+16. Error responses are machine-readable, disclosure-safe, and do not leak sensitive internal details.
+17. Independent clients can discover and use the documented API without proprietary SDKs.
+18. A compatible independent implementation can operate without depending on the official Hub or its deployment topology.
+19. Rate limits, request-size limits, parsing limits, and cancellation do not permit trivial resource exhaustion.
+20. Transport-level success/failure is not confused with domain-level completion, authorization, or verification.
+
+### 17.17 Primary standards and references
+
+- OpenAPI Specification 3.1.2 and 3.2.x: language-agnostic descriptions for HTTP APIs and machine-readable tooling.
+- RFC 9110: HTTP semantics, including method semantics, conditional requests, and idempotent methods.
+- RFC 9457: Problem Details for HTTP APIs.
+- gRPC official guides: RPC, deadlines, streaming, and performance trade-offs.
+- GraphQL Specification: schema/query execution and partial-data error behavior.
+- AsyncAPI Specification 3.0: protocol-agnostic descriptions for message-driven APIs.
+
+These references describe available standards and their intended scope. They do not establish a final Tessera API design or justify adopting their associated runtime infrastructure. No API implementation, load test, interoperability test, or deployment assessment was performed in this decision pack.
