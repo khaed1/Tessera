@@ -2960,3 +2960,22 @@ Strategic principles:
 10. Do not allow Tessera's preservation role or a contributor record to create rights that the contributor, publisher, or Tessera does not otherwise possess.
 
 These principles do not establish a universal consent model, legal ownership determination, or blanket permission to preserve or redistribute datasets. They guide careful documentation and respect for contributors and rights holders, with access and use remaining subject to the applicable evidence, permissions, restrictions, and law.
+
+## Training Data Provenance & Model Lineage
+
+Tessera should preserve evidence-backed relationships between models and the datasets, data sources, and processing stages reported or shown to have contributed to their development. Training-data provenance is often incomplete, confidential, disputed, or unavailable; records must communicate what is known and how it is known without implying comprehensive visibility or inferring training use from superficial similarity alone.
+
+Strategic principles:
+
+1. Document datasets and data sources that are confirmed, officially disclosed, or otherwise supported by reliable evidence as having been used in a model's training or development.
+2. Distinguish confirmed use, publisher disclosure, third-party reporting, evidence-based inference, plausible possibility, disputed claims, and unknown sources.
+3. Link training-data records to the relevant model identity and version, and to training, continued-pretraining, fine-tuning, or other development stages where evidence permits.
+4. Preserve available information about dataset aggregation, filtering, deduplication, labeling, transformation, and other material processing before use in training.
+5. Maintain navigable relationships among models, dataset versions, dataset components, and their documented source origins, while retaining the evidence and uncertainty behind each relationship.
+6. Record when training sources or their underlying materials cannot be reconstructed because they are unavailable, confidential, access-restricted, or subject to legal or contractual limits.
+7. Do not treat similarity between model outputs and dataset content, memorization signals, or benchmark overlap alone as conclusive proof that a particular dataset was used for training.
+8. Support corrections and reassessments of training-data provenance while preserving prior claims, their sources, chronology, and reasons for revision.
+9. Respect the rights, privacy, licenses, consent conditions, and access restrictions applicable to datasets and their contributors when recording or exposing provenance information.
+10. Do not claim that Tessera has identified all training data for a model unless the available evidence genuinely supports that level of completeness; make unknowns and coverage limitations explicit.
+
+These principles do not establish a universal training-data disclosure requirement, provenance format, or method for proving dataset use. They guide a qualified, evidence-linked record of model and dataset lineage, building on the archive's existing model-completeness, external-dependency, dataset-quality, and contributor-rights principles without conflating them.
