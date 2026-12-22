@@ -3017,3 +3017,22 @@ Strategic principles:
 10. Tessera may organize evidence and report the state of verification, but must not claim exclusive authority to certify a model's capabilities or imply that archive inclusion, a listing, or a verification label guarantees performance in every context.
 
 This section focuses on the evidentiary status and communication of capability claims. It complements the existing Model Evaluation and Benchmark History and Scientific Independence and Reproducible Evaluation principles; it does not duplicate their evaluation-record requirements or establish a universal capability taxonomy, certification program, benchmark, scoring system, or verification threshold.
+
+## Model Efficiency & Resource Consumption Transparency
+
+Tessera should support evidence-based understanding of the resources required to train, fine-tune, evaluate, and run models. Capability and benchmark results alone do not describe the practical accessibility or operational cost of a model. Resource measurements must be tied to their conditions and presented without implying that unlike environments are directly comparable.
+
+Strategic principles:
+
+1. Preserve reliable measurements or well-qualified estimates of memory use, compute requirements, energy consumption, and other material resource demands when available.
+2. Link each measurement to the exact model identity, version or artifact, task, workload, hardware, software, runtime, precision, configuration, and operating conditions where known.
+3. Distinguish minimum stated requirements, observed peak or typical consumption, and the resources actually allocated during a particular test or deployment.
+4. Record latency, throughput, and other relevant performance measures with workload characteristics, batch size, concurrency, context length, and measurement methodology where available.
+5. Distinguish training, fine-tuning, evaluation, and inference costs; do not assume that efficiency in one stage predicts efficiency in another.
+6. Compare models only under sufficiently described and relevant conditions. Disclose hardware, software, workload, and methodological differences that materially affect results.
+7. Preserve the trade-offs among capability, output quality, reliability, latency, throughput, memory, compute, and energy rather than reducing efficiency to a single score.
+8. Make measurement uncertainty, missing information, estimation methods, and known limitations explicit; do not present estimates as direct measurements.
+9. Support understanding of deployment accessibility across different hardware and resource constraints, without implying that a model is practically runnable on a device merely because its files can be downloaded.
+10. Do not treat lower resource consumption or lower operating cost alone as proof of superior model quality, safety, or overall value.
+
+This section applies resource transparency to individual models and their workloads. It complements the broader Resource Efficiency and Environmental Sustainability principles, which address Tessera's infrastructure and operational footprint, and does not prescribe a benchmark, energy-accounting method, hardware baseline, efficiency score, or universal comparison standard.
