@@ -2558,3 +2558,27 @@ The strategic principles are:
 - **Keep tool integrity distinct from evidence integrity:** A trusted or reproducible tool does not prove the authenticity or truth of its input. Conversely, intact evidence does not prove that the tool used to process it behaved correctly. Tool integrity, artifact integrity, provenance, and factual accuracy remain separate assessments.
 
 These principles establish evidence processing tool integrity as a strategic requirement. They do not select a specific software bill of materials format, build-attestation standard, reproducible-build system, sandbox, execution environment, code-signing scheme, verification framework, toolchain, or mandatory number of independent implementations. Those details remain open for later protocol, security, archival, and operational design.
+
+
+## Long-Term Evidence Interpretation and Reassessment
+
+Tessera must preserve not only evidence and its integrity, but also the ability to interpret and reassess that evidence as scientific knowledge, technical methods, cryptographic assumptions, standards, and historical understanding evolve. A conclusion that was reasonable under the evidence and methods available at one time may later require qualification, correction, or replacement. Reassessment must add to the historical record rather than silently rewrite it.
+
+The strategic principles are:
+
+- **Preserve original evidence and prior assessments:** Retain the underlying evidence, the assessments made from it, and the available supporting context. A later interpretation must not overwrite the original evidence or erase the fact that an earlier assessment was made.
+- **Allow reassessment over time:** Support new examination of historical evidence using improved tools, updated standards, additional sources, and later-developed knowledge, subject to applicable rights, privacy, and practical constraints.
+- **Separate historical knowledge from later knowledge:** Record what was known, reasonably available, or considered at the time of an earlier assessment, and distinguish it from information discovered later. Do not judge historical decisions as though later knowledge had necessarily been available then.
+- **Version interpretations and conclusions:** Treat material assessments and interpretations as time- and context-bound records. Link each revision to its author or responsible process, evidence, method, assumptions, and rationale to the extent available and appropriate.
+- **Distinguish changed interpretation from changed evidence:** Make clear whether a conclusion changed because the evidence itself changed, new evidence became available, a method improved, an assumption failed, or the same evidence was interpreted differently.
+- **Preserve disagreement and uncertainty:** Retain materially different interpretations and unresolved questions where supported. Do not force artificial consensus or reduce competing assessments to a single unqualified historical conclusion.
+- **Revisit conclusions when assumptions weaken:** Support identifying historical conclusions affected by obsolete standards, compromised tools, broken cryptographic assumptions, newly discovered vulnerabilities, or revised scientific understanding. Record the scope and basis of any reassessment.
+- **No retroactive rewriting:** A new assessment may supersede or qualify an earlier one for current use, but it must not silently change what the archive recorded or represented at an earlier time. Preserve the sequence and rationale of assessments.
+- **Independent reassessment:** Enable qualified independent parties to inspect available evidence and conduct their own assessment without requiring authorization from the original assessor or the institution that recorded the earlier conclusion.
+- **Preserve methods and limitations:** Retain the methodology, tools, versions, parameters, assumptions, known limitations, and relevant context for each material assessment where available. A conclusion without its method and limitations must not be presented as fully reproducible.
+- **Distinguish reassessment from endorsement:** Updating an assessment does not imply that Tessera endorses the underlying model, publisher, license, claim, or use. The scope of each conclusion must remain explicit.
+- **Communicate current status and historical status:** Present the latest supported assessment alongside relevant earlier assessments and their dates, so users can understand both the current view and how it developed.
+- **Prioritize material reassessment:** Reassessment effort should be proportionate to the importance of the affected evidence, the consequences of relying on it, and the credibility of new information. The absence of reassessment must not be misrepresented as confirmation that an old conclusion remains valid.
+- **Preserve the limits of historical verification:** Some evidence may become impossible to verify fully as algorithms, tools, sources, or contextual knowledge disappear. Record what can still be checked, what relies on historical attestations, and what is no longer independently verifiable.
+
+These principles establish long-term evidence interpretation and reassessment as strategic requirements. They do not select a universal reassessment schedule, review authority, confidence scale, adjudication process, evidence ontology, or specific technical mechanism for versioning assessments. Those details remain open for later archival, research, governance, and protocol design.
