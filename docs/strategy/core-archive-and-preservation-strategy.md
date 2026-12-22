@@ -2714,3 +2714,22 @@ Strategic principles:
 
 These principles do not require Tessera to copy every external dataset or service response, and do not establish a universal right to preserve or redistribute third-party data. Where preservation is restricted or impossible, the archive should make the resulting evidentiary and reproducibility limitations explicit.
 
+## Experimental Context & Methodology Preservation
+
+Tessera's long-term research record must preserve not only models, data, execution environments, and outputs, but also the experimental context and methodology needed to understand what was tested, why it was tested, and what conclusions the evidence can support.
+
+Strategic principles:
+
+1. Preserve the objectives, research questions, and relevant context of experiments and evaluations.
+2. Document methodologies, protocols, procedures, and material execution steps.
+3. Record hypotheses, assumptions, limitations, and criteria used to define success, failure, or inconclusive outcomes.
+4. Document sample selection, sampling methods, exclusions, and relevant dataset characteristics where available.
+5. Preserve material methodology changes made during an experiment, including when and why they occurred.
+6. Distinguish hypotheses and analyses specified in advance from exploratory analyses or interpretations developed after observing results.
+7. Preserve negative, null, inconclusive, and contradictory findings alongside positive results where available.
+8. Link conclusions and claims to the evidence, analyses, and methodological choices that support them.
+9. Retain historical versions of methodologies and protocols when they are revised; do not silently overwrite prior procedures.
+10. Do not treat completeness of documentation as proof that a methodology is valid, unbiased, or sufficient to support a conclusion.
+
+These principles do not prescribe a universal research protocol, reporting template, or quality score. The record should make methodological gaps and limits visible rather than implying that undocumented details are known.
+
