@@ -27,7 +27,7 @@ It turns the logical entities and domain responsibilities into contracts that in
 - how corrections and history are retained;
 - invariants that implementations must preserve.
 
-The first five contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, **Archive Admission**, **Preservation & Retrieval**, and **Discovery & Indexing**. The remaining contract families are ordered for subsequent specification.
+The six contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, **Archive Admission**, **Preservation & Retrieval**, **Discovery & Indexing**, and **Protocol & Decentralized Coordination**. This completes the initial domain-contract pass; further documents should be created only where the architecture review identifies a material gap.
 
 This document deliberately does not select identifier syntax, serialization, schema language, database, event store, API style, transport, storage network, digest algorithm, signature format, consensus mechanism, or deployment architecture.
 
@@ -2732,4 +2732,116 @@ This contract defines the semantic responsibilities and guarantees of discovery 
 
 The key guarantee is bounded authority: an index may help users find records and explain its own view, but canonical identity, archive admission, preservation, integrity, provenance, rights, disclosure, and execution remain owned by their respective domains.
 
-The next contract family should address **Protocol & Decentralized Coordination**, defining how independent participants exchange records, coordinate discovery and preservation activity, handle partitions and conflicts, and remain interoperable without a mandatory central service.
+This contract completes the initial domain-contract pass. The next step is an architecture-wide review of consistency, gaps, dependencies, and unresolved decisions—not another automatic expansion of the document set.
+
+
+# Contract 6 — Protocol & Decentralized Coordination
+
+## 82. Purpose and boundary
+
+This contract defines the minimum shared rules that allow independent Tessera-compatible participants to exchange references and observations, discover one another, and coordinate permitted network activity without depending on a Tessera-operated central server or mandatory gateway.
+
+It specifies protocol responsibilities and semantic boundaries, not a complete wire protocol. Message encoding, transport, peer-discovery technology, cryptographic suite, consensus mechanism, and network topology remain open technical decisions.
+
+The protocol coordinates exchange; it does not become the authority for the records being exchanged.
+
+## 83. Core invariants
+
+1. Core network functions must remain usable without a mandatory first-party service (PRT-001).
+2. Protocol behavior and data-exchange semantics must be openly specified and independently implementable (PRT-002).
+3. Protocol rules, institutional policy, application behavior, and local operator policy remain separate (PRT-003).
+4. Compatibility is preserved by default where feasible; breaking changes are explicit, versioned, justified, and historically documented (PRT-004).
+5. Participants tolerate intermittent connectivity, partial failure, delayed or reordered messages, and independent outages; global instantaneous consistency is not assumed (PRT-005).
+6. Conformance must be testable without exclusive reliance on an official implementation or proprietary tool (PRT-006).
+7. A peer's announcement is an attributed claim or observation, not proof of identity, integrity, preservation, availability, rights, or correctness.
+8. No participant, peer count, index, gateway, or first-party operator becomes a universal source of truth.
+9. Protocol participation does not grant authority to change canonical records owned by D-01 through D-12.
+10. Local operators may apply local resource, safety, and access policies, provided they do not misrepresent those policies as universal protocol rules.
+
+## 84. Participants, exchanged information, and authority
+
+Protocol participants may include independent archive operators, storage/retrieval operators, index operators, publishers, clients, researchers, and other compatible services. A participant may implement more than one role, but its authority remains role- and operation-specific.
+
+The protocol may carry or reference:
+- protocol version and capability declarations;
+- participant and service endpoint references;
+- canonical record identifiers and portable record references;
+- model, version, artifact, and release announcements;
+- index/source announcements and freshness metadata;
+- preservation-copy and retrieval observations;
+- integrity/provenance evidence references;
+- replication or retrieval requests and scoped responses;
+- correction, conflict, and withdrawal notices;
+- conformance and compatibility declarations.
+
+Exchanged messages MUST preserve origin attribution, scope, relevant time context, and available integrity/provenance references. A receiving participant may validate message structure and record its own observation, but must not silently promote a remote assertion into a canonical finding.
+
+**Authority remains with domain owners:**
+- D-03 owns canonical identity and publisher/release verification records.
+- D-04 owns copy, retrieval, and preservation-operation observations.
+- D-06 owns each index's projections, ranking, and freshness.
+- D-08 owns authorization and disclosure constraints.
+- D-09 owns evidence lineage and epistemic assessments.
+- D-01 owns archive admission and archive-record decisions.
+- D-11 owns governance and institutional policy records.
+- D-05 owns protocol semantics, versions, and conformance definitions—not the records exchanged under them.
+
+## 85. Minimum protocol interaction semantics
+
+A conforming protocol design must define interoperable semantics for the following interaction classes:
+
+| Interaction | Minimum expected behavior |
+|---|---|
+| Capability/version exchange | Participants declare supported protocol versions and capabilities; unsupported features are explicit. |
+| Participant/service announcement | Announcement is attributed, time-qualified, and treated as a claim until assessed. |
+| Record/reference exchange | Canonical identifiers and source references are preserved; receiving a reference does not imply receiving the underlying artifact. |
+| Record/observation synchronization | Updates retain origin, version, and ordering context where available; delayed or duplicate delivery is safe. |
+| Retrieval/replication coordination | Requests identify exact artifact scope and permitted action; responses distinguish accepted, pending, partial, complete, failed, and unsupported outcomes. |
+| Correction/conflict exchange | Conflicting assertions and corrections remain attributable and historically inspectable; no silent overwrite or global majority rule. |
+| Conformance discovery | Implementations can identify the protocol profile and applicable conformance requirements they claim to support. |
+
+Messages should be bounded and validated before expensive processing. Implementations must define resource limits, request correlation, duplicate/replay handling, and safe behavior for malformed or unsupported messages. Protocol messages should reference large artifacts or evidence where practical rather than requiring every participant to relay entire payloads.
+
+## 86. Failure, consistency, and version behavior
+
+The protocol must define behavior for:
+- delayed, duplicated, reordered, or replayed messages;
+- network partitions and peers that disappear or return with stale state;
+- conflicting announcements or observations;
+- partial transfers and ambiguous timeouts;
+- incompatible protocol versions or unsupported capabilities;
+- malicious peers, malformed payloads, request floods, and resource exhaustion;
+- unavailable discovery services, gateways, or individual indexes.
+
+Required semantics:
+- distinguish message receipt from validation, acceptance, and completion of the requested operation;
+- make retries safe through stable operation/request references or equivalent deduplication semantics;
+- retain source and time context when reconciling delayed observations;
+- expose conflicts rather than resolving them by peer count or first-arrival order alone;
+- permit local progress during partitions where safe, while making incomplete knowledge explicit;
+- avoid claiming that a participant's view is globally complete;
+- support explicit version negotiation and documented unsupported behavior;
+- preserve historical protocol and message interpretation context when versions evolve.
+
+Protocol evolution must identify compatibility expectations, migration paths, and the status of deprecated behavior. A breaking change must not silently reinterpret previously recorded canonical data.
+
+## 87. Operations, conformance, and limitations
+
+D-05 is responsible for the protocol-level operations and specifications, including:
+- `NegotiateProtocolVersion`;
+- `AdvertiseCapabilities`;
+- `AnnounceParticipantOrService`;
+- `ExchangeRecordReferences`;
+- `ExchangeScopedObservations`;
+- `CoordinateRetrievalOrReplication`;
+- `ExchangeCorrectionOrConflictNotice`;
+- `ValidateProtocolMessage`;
+- `GetConformanceProfile`.
+
+These names define semantic operation classes, not final API or wire names. Domain operations remain executed and authorized by their owning domains; D-05 does not become a proxy with universal authority.
+
+A conformance suite must at minimum test independent implementations, version negotiation, malformed and oversized messages, duplicate/replayed requests, delayed and reordered updates, partition/reconnection behavior, conflicting observations, partial transfer, unavailable peers, and operation outcomes that remain ambiguous after timeout.
+
+**Traceability:** PRT-001 through PRT-006; SEC-001 and SEC-006; IDX-004; UX-002 and UX-003; IDV-005; GOV-001 and GOV-006.
+
+No new requirement identifiers are introduced. This contract does not select a transport, peer-discovery method, consensus system, message encoding, cryptographic algorithm, or topology. It does not claim that a functioning decentralized network currently exists; that requires implementation and independent conformance evidence.
