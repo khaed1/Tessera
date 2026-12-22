@@ -2828,3 +2828,22 @@ Strategic principles:
 
 These principles do not establish a universal authorship standard, legal determination process, or definitive priority adjudication mechanism. Attribution claims should communicate their evidentiary basis, uncertainty, and unresolved disputes.
 
+## Technical Failures & Negative History Preservation
+
+Tessera's historical record should preserve meaningful technical and research failures, discontinued projects, defects, and abandoned approaches alongside successful work. Negative history can be essential to understanding the development of the field, the limits of past technologies, and the reasons later systems took different directions.
+
+Strategic principles:
+
+1. Preserve historical records of technical and research failures when they provide meaningful explanatory, scientific, or technical value.
+2. Document project discontinuation, cancellation, or changes in direction where reliable evidence and relevant context are available.
+3. Preserve relevant bug reports, vulnerability records, incident analyses, fixes, and lessons learned, subject to appropriate security and disclosure constraints.
+4. Distinguish demonstrated failures and verified defects from allegations, hypotheses, disputed explanations, and retrospective interpretations.
+5. Do not silently remove or suppress negative historical records solely because they may be reputationally unfavorable to an institution, project, or individual.
+6. Preserve the technical, organizational, economic, and historical context necessary to understand the conditions that contributed to a failure, where evidence is available.
+7. Link fixes, revisions, and successor systems to the documented problems they were intended to address, without assuming that the problems were fully resolved.
+8. Identify recurring failure patterns across projects or generations where supported by evidence, while avoiding unsupported generalizations.
+9. Respect privacy, intellectual property, legal obligations, and responsible security disclosure when preserving or making failure records accessible.
+10. Do not treat technical or research failure alone as proof that a project lacks historical, scientific, or educational significance.
+
+These principles do not require unrestricted publication of exploit details, confidential information, or unverified allegations. They require preserving an accurate, contextualized, and appropriately qualified historical record within applicable legal, ethical, and security constraints.
+
