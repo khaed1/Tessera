@@ -2809,3 +2809,22 @@ Strategic principles:
 
 These principles do not require exhaustive preservation of every model or establish a fixed taxonomy of technological eras. They guide a transparent, revisable historical collection whose scope and gaps remain visible.
 
+## Historical Attribution & Contribution Provenance
+
+Tessera's historical record should document the origins and development of ideas, research, and technical contributions with care, including contributions by individuals, teams, independent researchers, and open communities that may be obscured by institutional prominence or incomplete historical records. Attribution should remain evidence-based, revisable, and distinct from legal ownership or endorsement.
+
+Strategic principles:
+
+1. Document the sources of ideas, research, and technical contributions where reliable evidence is available.
+2. Distinguish authorship, direct contribution, influence, inspiration, adaptation, and subsequent development rather than treating them as interchangeable.
+3. Do not reduce collective contributions to the name of the most prominent individual or institution.
+4. Preserve records of individual and collective contributions together with the sources and context supporting attribution.
+5. Make disputes about priority, authorship, contribution, and intellectual property visible, including the evidence and positions of relevant parties where available.
+6. Do not treat official statements, institutional prestige, publication venue, or popularity alone as sufficient proof of historical priority or contribution.
+7. Support corrections and reassessments of attribution while retaining prior records, their sources, and the reasons for change.
+8. Make reasonable efforts to represent independent researchers, developers, and communities whose contributions may be less institutionally documented or visible.
+9. Keep historical attribution distinct from legal ownership, licensing authority, and permission to use, preserve, or redistribute materials.
+10. Do not give Tessera exclusive authority to determine historical credit, authorship, or priority; preserve evidence and competing accounts so they can be independently examined.
+
+These principles do not establish a universal authorship standard, legal determination process, or definitive priority adjudication mechanism. Attribution claims should communicate their evidentiary basis, uncertainty, and unresolved disputes.
+
