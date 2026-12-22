@@ -758,7 +758,7 @@ The following priorities are recommended for design attention. They are not a st
 
 ## 9. Reconciliation of threat-derived requirements
 
-The proposed additions from the initial threat review have now been reconciled against the requirements baseline. Ten new requirement identifiers were added. Two proposals were merged into existing requirements to avoid duplicate obligations.
+The proposed additions from the initial threat review have now been reconciled against the requirements baseline. Ten new requirement identifiers were added. ART-006 was merged into the existing ART-003 requirement to avoid duplicate obligations.
 
 | Original proposal | Reconciliation | Reason |
 |---|---|---|
@@ -774,7 +774,6 @@ The proposed additions from the initial threat review have now been reconciled a
 | ECO-005 | Added as ECO-005 | Makes material continuity dependencies and unfunded obligations reportable. |
 | EXE-006 | Added as EXE-006 | Makes execution disclosure/provider/artifact/runtime context explicit. |
 | ART-006 | Merged into ART-003 | Existing ART-003 already covers derivative identity; its scope now explicitly includes source-byte identity, migration lineage, and completeness gaps. |
-| STR-008 (copy-state wording) | Added as STR-008; related existing coverage retained | STR-002/003 remain broader integrity and observation requirements; STR-008 gives the four preservation evidence states a dedicated acceptance target. |
 
 The requirements matrix is the authoritative location for the reconciled requirement wording, priority, and verification approach. This threat model retains the reconciliation rationale and threat linkage. No implementation or control effectiveness is implied by adding a requirement.
 
