@@ -838,15 +838,11 @@ No specific cryptographic algorithm, identity provider, consensus mechanism, sto
 
 ## 13. Next work
 
-The next step should be to reconcile the proposed requirements in Section 9 with the existing traceability matrix, then refine the highest-priority domain contracts into:
+The threat-derived requirements in Section 9 have been reconciled with the traceability matrix. The logical data model and six initial domain contracts are also available.
 
-1. canonical logical data entities and their ownership;
-2. lifecycle/state machines for artifact intake, admission, preservation, retrieval, verification, and migration;
-3. authorization points and capability boundaries for each state transition;
-4. failure semantics and recovery invariants;
-5. acceptance tests tied to requirement IDs.
+The next review should validate that the highest-priority threats are addressed by explicit requirements, domain ownership, lifecycle rules, and conformance expectations. Particular attention is needed for untrusted-input isolation, authorization boundaries, privacy leakage, rights disputes, and correlated preservation failure.
 
-Only after those are stable should the project compare implementation and protocol technologies against the resulting constraints.
+Technology selection should follow this consistency review and first-product scope definition, not precede them.
 
 ## 14. Status and limitations
 
