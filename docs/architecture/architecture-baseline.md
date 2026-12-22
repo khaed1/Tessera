@@ -1526,3 +1526,308 @@ Any selected interface model must demonstrate:
 - AsyncAPI Specification 3.0: protocol-agnostic descriptions for message-driven APIs.
 
 These references describe available standards and their intended scope. They do not establish a final Tessera API design or justify adopting their associated runtime infrastructure. No API implementation, load test, interoperability test, or deployment assessment was performed in this decision pack.
+
+
+## 18. Canonical Persistence & Index Architecture Decision Pack
+
+**Status:** Comparative architecture assessment and recommended direction. This pack defines persistence and indexing requirements and recommends implementation patterns. It does not select a database product, search engine, cloud provider, storage network, or final physical schema.
+
+### 18.1 Scope and governing separation
+
+Tessera must distinguish three separate data responsibilities:
+
+1. **Canonical record persistence:** durable, attributable, versioned records and decisions owned by their respective logical domains.
+2. **Discovery/index persistence:** replaceable derived projections, query structures, ranking data, and snapshots.
+3. **Artifact storage:** model files and other large binary artifacts, addressed by artifact identity and integrity references, not by database row identity.
+
+These responsibilities may share infrastructure initially, but MUST remain separate in authority, interfaces, lifecycle, export, and recovery. A shared database deployment does not create shared domain authority. A search index does not become canonical because it is faster or more complete. A blob/object store does not establish artifact identity or preservation status merely because it contains bytes.
+
+### 18.2 Canonical record persistence patterns
+
+| Pattern | Strengths | Limitations | Assessment |
+|---|---|---|---|
+| Relational transactional database | Transactions, constraints, explicit relationships, mature query and migration practices, concurrency control, and clear ownership boundaries | Schema migrations require discipline; append-preserving history needs explicit modeling; horizontal distribution and independent replication require additional design | Strong first-release operational persistence candidate |
+| Document database | Flexible nested records; natural fit for JSON-shaped objects and evolving metadata | Cross-record invariants and relationships can be harder to enforce; transaction and query behavior vary; schema flexibility can conceal inconsistent records | Possible for selected bounded document workloads, not the default canonical system |
+| Append-only event/record log | Preserves history and attribution; supports replay and derived projections; useful for evidence and decision lineage | Replay and projection versioning add complexity; current-state queries need materialization; event sourcing everywhere is operationally expensive | Adopt append-preserving record semantics; do not require a universal event-sourced architecture |
+| Git-like versioned storage | Human-readable diffs and history; useful for public specifications, reviewable policy, and some static record collections | Poor default for high-volume concurrent operational writes, access control, and large structured query workloads; repository history is not automatically domain authorization | Useful for selected public artifacts and governance/specification workflows, not the universal operational store |
+| Content-addressed record/blob storage | Integrity-addressed retrieval and deduplication potential; portable immutable objects | Content address proves byte identity only; mutable references, authorization, discovery, and retention still need explicit mechanisms | Use as a complementary immutable-object/reference pattern where justified, not as the entire persistence model |
+| Blockchain / replicated consensus state | Shared ordering and independently verifiable inclusion under specific consensus assumptions | Cost, throughput, privacy, upgrade, governance, and data-size constraints; inclusion does not prove truth, rights, or preservation of external bytes | Not the default canonical record database; use only for narrowly justified protocol functions after separate assessment |
+
+**Recommended direction:** a transactional persistence layer for operational canonical records, combined with append-preserving immutable assertions/decisions and explicit revision/history links. This is a logical pattern, not a commitment to PostgreSQL or another product.
+
+Do not apply full event sourcing to every domain by default. Preserve historical facts and decisions where they matter; use current-state projections/materialized views for efficient operations, with traceable links to their source records.
+
+### 18.3 Canonical record storage model
+
+The persistence design should distinguish:
+
+- stable logical record identity;
+- record type and owning domain;
+- immutable revision or assertion identity where applicable;
+- current preferred/current operational view;
+- source, actor, and authority evidence;
+- asserted time, observed time, and recorded time where materially distinct;
+- references to related canonical records;
+- disclosure classification and access constraints;
+- schema/contract version;
+- correction, dispute, supersession, and predecessor relationships;
+- integrity metadata for the stored record representation where required.
+
+**Recommended rules:**
+
+1. A domain writes only record families it owns, under its authorization and validation rules.
+2. Cross-domain references use stable canonical identifiers, not database-local primary keys exposed as global identities.
+3. Material historical assertions and decisions are append-preserving. A correction creates a linked correction/supersession record rather than silently rewriting history.
+4. Operational indexes such as current status, latest revision, or preferred record may be updated transactionally, but must remain reconstructable from retained canonical history or explicitly documented source records.
+5. A database transaction boundary must not be presented as a global transaction across independent domains or operators.
+6. External provider IDs, URLs, object keys, and index document IDs remain references/locations, not canonical identity.
+7. Unknown, incomplete, disputed, restricted, stale, and unavailable values remain explicit states; they must not be converted into empty defaults or positive assertions.
+8. Canonical record export must preserve identity, relationships, revision history, provenance, and disclosure restrictions.
+
+### 18.4 Authority and deployment topology
+
+The logical authority model must survive changes in deployment:
+
+- Each canonical record family has one logical owning domain.
+- The first release may operate a limited first-party persistence deployment for the domains it operates.
+- This first-party deployment is an initial operator of those capabilities, not a permanent global authority over all independent participants.
+- Independent compatible operators must be able to maintain records within their own authority and publish/replicate portable references or evidence according to protocol rules.
+- Replication of a record does not transfer its authorship or authority.
+- A mirror, cache, backup, or index must disclose whether it is the source, an authorized replica, or a derived projection.
+- A disagreement between independent records must remain attributable and representable; the system must not silently pick a winner because one copy is hosted by Tessera.
+- Protocol-level rules for shared ordering, conflict handling, or cross-operator acceptance remain separate decisions under D-05/OTD-004 and OTD-008.
+
+Do not design one universal database whose availability or administrative control is required for the whole network to operate.
+
+### 18.5 Persistence transaction and consistency requirements
+
+**Recommended first-release behavior:**
+
+- Enforce atomicity for a single domain's local state transition where the underlying persistence mechanism supports it.
+- Validate preconditions and expected record revisions before material updates.
+- Keep the canonical write and its required history/operation record in the same local transaction where feasible.
+- Treat cross-domain workflows as coordinated operations with explicit pending, completed, partial, conflict, and failed states—not as one assumed distributed ACID transaction.
+- Use durable operation records or an equivalent recovery mechanism for workflows that cross external providers or long-running processes.
+- Use idempotency references to reconcile retries and ambiguous outcomes.
+- Use an outbox or equivalent reliable handoff pattern when a committed canonical change must trigger asynchronous indexing/notification; consumers must still tolerate duplicate delivery.
+- Make eventual consistency explicit for projections and independent replicas.
+- Do not promise global instantaneous consistency or a universal total order across domains/operators.
+
+A successful database commit proves only the local persistence operation under that store's assumptions. It does not prove that an index was updated, a remote replica exists, a file is retrievable, or another operator accepted the record.
+
+### 18.6 Index architecture patterns
+
+| Pattern | Strengths | Limitations | Assessment |
+|---|---|---|---|
+| Query canonical transactional store directly | Fewer moving parts; avoids projection lag for simple bounded queries | Search and ranking workloads can interfere with writes; complex multilingual/full-text discovery may be limited; remote federation is difficult | Suitable for basic administrative and exact-reference queries, not the sole discovery architecture |
+| Separate derived search index | Search-specific indexing, ranking, filtering, multilingual analysis, and independent scaling; rebuildable from source records | Eventual consistency; projection lag and poisoning risks; requires source/freshness attribution and rebuild tooling | Recommended first-release discovery pattern |
+| Materialized relational read models | Good for structured browse/filter views and predictable queries; relatively simple operations | Less capable for advanced full-text/relevance search; schema and refresh management remain necessary | Useful complementary read model |
+| Federated independent indexes | Supports operator diversity, alternate ranking policies, independent coverage, and discovery without one official index | Results differ in freshness, coverage, identity matching, and trust; cross-index deduplication and pagination are difficult | Long-term target; start with exportable and replaceable indexes |
+| Peer-to-peer distributed search | Potentially reduces dependence on central discovery operators | Harder abuse resistance, privacy, consistency, quality control, and operational reliability; requires protocol coordination | Defer broad P2P search until network participation justifies it |
+
+**Recommended direction:** separate discovery index from canonical persistence. Use the canonical store for authoritative record reads and writes; use one or more derived indexes for search and browse. Keep simple exact-ID and administrative queries available through the owning domain where useful.
+
+The first release can operate a default first-party index, but clients and independent operators must not be forced to treat it as the only valid discovery source.
+
+### 18.7 Index projection contract
+
+Every index projection should retain, as applicable:
+
+- source canonical record ID and record type;
+- source owner/domain and source revision;
+- source observation or ingestion context;
+- index identity and operator;
+- projection schema/version;
+- indexed fields and transformation/ranking profile;
+- indexing time and source freshness information;
+- known omissions, unavailable sources, and restricted fields;
+- links or resolvable references to inspect the authoritative source where permitted.
+
+An index MUST NOT silently invent canonical facts or promote a derived classification into a source-domain assertion. Transformations and ranking may be index-specific, but their provenance and material limitations must be inspectable.
+
+Search results must distinguish at least:
+- no match in this index;
+- source not indexed or coverage unknown;
+- source unavailable during indexing;
+- result stale relative to known source state;
+- record restricted or partially disclosed;
+- conflicting source assertions;
+- canonical record exists but artifact availability is unknown;
+- index entry exists but archive admission is absent or unknown.
+
+An index result is a query result relative to that index's coverage, freshness, and ranking context—not a complete statement about Tessera or the wider ecosystem.
+
+### 18.8 Index updates, snapshots, and recovery
+
+**Recommended lifecycle:**
+
+1. A canonical owner commits a new record/revision or a correction.
+2. A durable change notification or reconciliation process makes the change available to the indexer.
+3. The indexer validates source identity, schema version, authorization/disclosure eligibility, and source revision.
+4. It updates the derived projection while retaining source references and indexing provenance.
+5. The index records freshness/lag and any rejected or unprocessed items.
+6. Periodic reconciliation compares source revisions with indexed revisions.
+7. A rebuild can create a new index generation from eligible exported/source records.
+8. The operator validates the new generation before switching query traffic.
+9. The prior generation remains available for rollback or investigation according to retention policy.
+
+A snapshot must identify its scope, source coverage, generation, creation time, schema/profile version, and known omissions. Snapshot existence does not prove complete coverage or current freshness.
+
+**Recommended safety rule:** build a new index generation separately and switch it into service only after validation. Do not destroy the last usable index generation before the replacement is accepted.
+
+### 18.9 Export, portability, and independent rebuild
+
+Export is a first-class capability, not an emergency-only backup.
+
+Canonical export should support:
+- record identities and types;
+- complete retained revisions and correction/supersession links within the authorized export scope;
+- provenance and evidence references;
+- manifest and completeness information;
+- archive admission and preservation history;
+- disclosure labels and access restrictions;
+- schema/contract versions and migration guidance;
+- integrity metadata and an export-level inventory/check manifest;
+- explicit unavailable, omitted, or restricted components.
+
+Index export should support:
+- index identity/operator and profile;
+- source coverage and source revision references;
+- projection schema/version;
+- ranking/transformation metadata where practical;
+- snapshot and freshness context;
+- known omissions and restrictions;
+- a rebuild recipe or documented source requirements.
+
+Exporting an index does not substitute for exporting canonical records. Exporting record metadata does not imply that the corresponding model binaries are included or redistributable.
+
+An independent implementation should be able to import eligible canonical exports, preserve their provenance and history, construct its own index, and produce a documented comparison of imported coverage and rejected/incompatible records.
+
+### 18.10 Backup, disaster recovery, and retention
+
+Distinguish:
+- **backup:** recovery copy of a particular persistence deployment;
+- **replica:** independently operated copy intended to improve continuity;
+- **export:** portable representation for migration or independent operation;
+- **index snapshot:** recoverable derived search generation;
+- **artifact preservation copy:** a copy of the model artifact under D-04's evidence model.
+
+Recommended requirements:
+- backups must be encrypted and access-controlled according to data classification;
+- backup restore must be tested, not merely reported as successful by a backup job;
+- recovery must preserve record identities, revisions, and correction lineage;
+- restoration must not roll back accepted history without explicit reconciliation;
+- independent replicas must not be counted as independent merely because they use different names or endpoints under shared control;
+- backup retention and deletion policies must respect rights, privacy, and legal constraints without creating a general administrative ability to erase independent preserved copies;
+- recovery point and recovery time objectives must be stated only after operational and economic evidence exists.
+
+Do not treat a backup in the same account, region, operator, or administrative control domain as sufficient proof of independence.
+
+### 18.11 Data partitioning, tenancy, and disclosure
+
+The physical design must not presume all records are public. It must support public, restricted, private, and selectively disclosed information according to D-08 policy and the relevant record contract.
+
+**Recommended principles:**
+- partitioning is an operational optimization, not an authority boundary;
+- tenant or operator isolation must be explicit where private or delegated data exists;
+- authorization is enforced before protected fields are returned or projected;
+- indexes receive only fields they are permitted to process and disclose;
+- logs and analytics avoid copying sensitive payloads unnecessarily;
+- exports preserve disclosure labels and do not silently widen access;
+- public index projections must not leak restricted metadata through counts, autocomplete, facets, error differences, or timing where material;
+- deletion, withdrawal, correction, and restricted visibility are separate operations with distinct semantics and retained evidence as applicable.
+
+### 18.12 Schema evolution and data migration
+
+Canonical record schemas, physical database schemas, index projection schemas, and export formats must be versioned separately.
+
+Recommended approach:
+- use explicit schema versions and validation at ingress;
+- prefer additive compatible fields and explicit semantic evolution;
+- preserve unknown optional data when safe and meaningful;
+- reject or quarantine unsupported critical semantics rather than silently discarding them;
+- define deterministic migrations with provenance, source version, destination version, tool/version, and outcome;
+- retain source records or migration evidence where a transformation could lose meaning;
+- support staged rollout where old and new readers coexist;
+- rebuild derived indexes from canonical sources after projection/schema changes;
+- test export/import across supported versions;
+- do not use a database migration as an excuse to rewrite immutable historical assertions.
+
+The physical schema must not become the only specification of canonical meaning.
+
+### 18.13 First-release recommendation
+
+**Recommended first-release architecture:**
+
+1. Use a transactional persistence mechanism for canonical operational records, with explicit domain ownership and append-preserving history.
+2. Model immutable assertions, decisions, and material revisions as separately identifiable records with lineage; maintain efficient current-state views without erasing history.
+3. Keep large model artifacts outside the canonical metadata database, under the separate D-04 storage/retrieval architecture.
+4. Use a separate, replaceable derived index for discovery and browse/search workloads.
+5. Support simple authoritative lookup by canonical ID through the owning domain.
+6. Make indexing asynchronous where useful; expose source revision, freshness, and incomplete processing.
+7. Provide durable export and independent index rebuild from eligible canonical records.
+8. Use generation-based index rebuild and safe cutover/rollback.
+9. Keep the initial deployment operationally small; a shared database engine or deployment may host multiple logical domains only if ownership and access boundaries remain enforceable.
+10. Make first-party persistence and indexing replaceable by compatible operators over time; do not encode their provider-specific IDs as canonical identities.
+
+**Not recommended for the first release:** universal event sourcing, a mandatory blockchain database, a single search engine as canonical authority, mandatory global consensus, a mandatory distributed database cluster, or a P2P search network.
+
+### 18.14 Open technical decisions
+
+The following remain open and must be compared against actual data volume, query shape, operational skills, security, licensing, and deployment evidence:
+
+- relational database product and supported version;
+- physical schema strategy: normalized tables, JSON columns, or a carefully bounded hybrid;
+- transaction isolation and concurrency strategy;
+- record revision and operation-log implementation details;
+- index/search engine and multilingual analysis support;
+- index update transport and reconciliation cadence;
+- event/outbox implementation details;
+- canonical export serialization and packaging profile, coordinated with OTD-002;
+- record-level integrity/signature coverage and export verification profile;
+- backup encryption, key custody, retention, and tested recovery targets;
+- multi-operator replication and conflict semantics;
+- access-control implementation, field-level disclosure, and tenant isolation;
+- migration tooling and supported compatibility windows;
+- operational topology and cost model.
+
+This pack recommends architectural patterns only. It does not select PostgreSQL, SQLite, MongoDB, Elasticsearch/OpenSearch, Redis, Kafka, IPFS, a blockchain, or any other implementation technology.
+
+### 18.15 Conformance and failure cases
+
+Any selected persistence/index design must demonstrate:
+
+1. A domain cannot modify another domain's authoritative record by direct database access or index mutation.
+2. A database-local identifier is not mistaken for canonical model, version, or artifact identity.
+3. Material correction creates traceable history and does not silently erase the prior assertion.
+4. A committed canonical record remains discoverable by authoritative ID even if the search index is unavailable.
+5. Search-index loss does not destroy canonical records or artifact bytes.
+6. A full index rebuild from eligible source records preserves source references and reports omissions.
+7. An exported canonical record set can be imported by an independent implementation without requiring the official Hub.
+8. Export preserves revisions, provenance, disclosure labels, and correction/supersession links.
+9. A stale index entry is identified as stale where source freshness is known.
+10. A missing index entry is not presented as proof that a canonical record does not exist.
+11. Conflicting source assertions remain attributable and are not silently collapsed into one truth.
+12. Duplicate or reordered change notifications do not corrupt the projection.
+13. A missed notification is repaired by reconciliation.
+14. A failed index generation can be rolled back without losing the last usable generation.
+15. A partial import/export identifies completed, omitted, restricted, and failed records.
+16. A database restore does not silently discard newer accepted history or correction lineage.
+17. A cross-domain workflow interrupted between commits is represented as pending/partial and can be reconciled.
+18. Restricted fields do not leak through public search results, facets, autocomplete, exports, or error responses.
+19. Schema evolution preserves old records or returns explicit incompatibility outcomes.
+20. Artifact bytes, canonical metadata, index documents, backups, and replicas remain separately identifiable and independently verifiable.
+21. A first-party database or index outage does not imply that independent compatible operators have lost their own records or indexes.
+22. Recovery and replica independence claims are tested against shared operator, account, region, and administrative failure domains.
+
+### 18.16 Relationship to existing decisions and references
+
+This pack operationalizes existing requirements and contracts rather than replacing them:
+
+- Canonical Data & Identity Decision Pack: stable logical identity, manifest revision, portable record formats, and evidence separation.
+- Canonical Data Contracts: record-specific ownership, append-preserving corrections, partial knowledge, export, and source attribution.
+- Logical Data Model: Index Projection and query snapshot are derived records owned by D-06.
+- Domain Responsibility Map: D-06 owns index-specific structures, snapshots, query behavior, and freshness—not the canonical facts it indexes.
+- Requirements: ARCH-006, IDX-001, IDX-002, IDX-003, IDX-005, PRT-005, PRT-006, and related SEC/EVD requirements.
+
+The next architecture work should address artifact storage, retrieval, replication, and preservation adapters (OTD-003), while keeping canonical persistence and index design independent from any one storage network or provider.
