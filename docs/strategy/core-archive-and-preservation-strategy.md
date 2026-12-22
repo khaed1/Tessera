@@ -2656,3 +2656,42 @@ The strategic principles are:
 - **Respect security, licensing, and resource boundaries:** Execution environment preservation and reconstruction must account for software licenses, model licenses, hardware access, security risks, privacy, and resource constraints. Preserving execution instructions does not itself grant rights to obtain, run, modify, or redistribute restricted components.
 
 These principles establish long-term model runtime and execution environment independence as strategic requirements while maintaining a clear separation between model preservation and model execution. They do not select a specific runtime, container format, virtual machine, emulator, hardware abstraction layer, accelerator vendor, cloud provider, benchmark, or execution service architecture. Those details remain open for later technical, security, legal, and economic design.
+
+## Long-Term Model Runtime & Execution Environment Independence
+
+Tessera's long-term preservation strategy must distinguish preserving a model and its components from retaining the ability to execute it. A model may remain intact while the runtime, libraries, drivers, kernels, operating systems, compilers, hardware architectures, or external services required to run it become unavailable or incompatible.
+
+Strategic principles:
+
+1. Document the runtime environments, software dependencies, versions, configurations, and execution requirements associated with each preserved model release.
+2. Preserve relevant compatibility information for CPU architectures, GPUs, accelerators, drivers, operating systems, and runtime frameworks where available.
+3. Avoid exclusive dependence on a single compute provider, runtime, library, hardware vendor, or proprietary execution service.
+4. Support independent and replaceable runtime implementations where technically feasible, without assuming that alternatives are behaviorally identical.
+5. Record material differences observed across hardware and runtime environments.
+6. Distinguish execution of an original model artifact from execution of a converted, rebuilt, quantized, or otherwise modified derivative.
+7. Preserve sufficient information to reconstruct or approximate historical execution environments where legally and technically possible.
+8. Identify closed, unavailable, undocumented, or non-replaceable dependencies and make their implications visible.
+9. Do not treat successful execution as proof that historical behavior or outputs have been reproduced.
+10. Keep the Core Archive's preservation mission independent from commercial model-execution services and their revenue.
+
+These principles do not select a runtime, hardware platform, container format, compatibility standard, or execution provider. They also do not promise that every historical model will remain executable indefinitely.
+
+## Long-Term Model Output Reproducibility
+
+Tessera must distinguish the ability to execute a model from the ability to reproduce the outputs or scientific and technical results previously obtained from it. Identical model files may produce different results under different hardware, libraries, numerical precision, generation settings, random sources, operation ordering, runtime versions, kernels, or external data and services.
+
+Strategic principles:
+
+1. Preserve generation, inference, evaluation, and other execution settings that materially affect results.
+2. Record random seeds and relevant sources or mechanisms of randomness where available, while documenting when exact control is unavailable.
+3. Record relevant hardware, software, library, runtime, kernel, precision, and configuration details associated with each result.
+4. Distinguish exact reproduction from approximate reproduction and functional or behavioral reproduction; state which meaning is claimed.
+5. Document known sources of variation and uncertainty rather than hiding them behind a general reproducibility claim.
+6. Bind each recorded result to the exact model identity and release, execution environment, inputs, settings, and test conditions relevant to interpreting it.
+7. Preserve historical outputs and evaluation results even when later reproduction is impossible or only partial.
+8. Support independent reproduction attempts and comparison of results from different environments and implementations.
+9. Do not infer general behavioral equivalence from matching outputs in a single test or limited set of experiments.
+10. Distinguish reproducibility of a result from the scientific or factual validity of that result.
+
+These principles do not mandate a particular benchmark, determinism guarantee, random-number generator, experiment-tracking format, or numerical tolerance. Reproducibility claims must remain bounded by the evidence and conditions actually preserved.
+
