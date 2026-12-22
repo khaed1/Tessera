@@ -307,16 +307,18 @@ This baseline does not decide:
 
 These decisions must be made only after requirements, threat models, operational constraints, and trade-offs are documented.
 
-## 10. Next architecture work products
+## 10. Current architecture review stage
 
-The next documents should be developed in this order:
+The initial architecture baseline artifacts have been produced: requirements taxonomy and traceability, system context and trust boundaries, domain responsibility and interfaces, threat and failure analysis, logical data model and lifecycle states, and six domain contracts.
 
-1. **Requirements Taxonomy and Traceability Matrix:** extract atomic, testable requirements from the accepted strategy and link each requirement to its source principle, logical domain, priority, verification approach, and unresolved decisions.
-2. **System Context and Trust-Boundary Model:** identify external actors, data flows, trust assumptions, sensitive assets, and authority boundaries.
-3. **Domain Responsibility and Interface Map:** define domain ownership, inputs, outputs, and dependencies without prematurely selecting deployment units.
-4. **Threat Model and Failure Analysis:** translate decentralization, security, privacy, evidence, and continuity principles into concrete threat scenarios.
-5. **Architecture Decision Records:** evaluate specific technical choices only when the preceding artifacts establish the relevant constraints.
-6. **Phased Architecture Roadmap:** distinguish first-product requirements from later network and execution capabilities while preserving the long-term direction.
+The next work is **cross-document consistency and gap resolution**, not another document-generation sequence. It should:
+1. reconcile requirement wording, threat traceability, and domain ownership;
+2. resolve material authority, rights, disclosure, and non-deletion ambiguities;
+3. separate first-product requirements from long-term network and execution capabilities;
+4. identify which open technical decisions are sufficiently constrained for comparative evaluation;
+5. reconcile the architecture with implementation repositories, deployed contracts, and operational evidence when those sources are available.
+
+No technology or deployment choice should be made merely to fill a document section.
 
 ## 11. Baseline status
 
