@@ -3093,3 +3093,22 @@ Additional strategic principles:
 This inclusive-access extension complements the practical usability principles above. Together, they address both the technical path to using a model and whether people with different skills, devices, languages, and accessibility needs can realistically follow that path. They do not mandate a particular interface, accessibility standard, onboarding design, language set, or implementation technology.
 
 This section complements public archive access and decentralized distribution, model runtime preservation, resource transparency, and the long-term execution direction. It focuses on the practical path from obtaining a model to being able to use it, without committing Tessera to operate a universal runtime, provide support for every environment, or guarantee that every preserved model remains practically usable indefinitely. Specific usability metrics, support levels, compatibility matrices, onboarding flows, and execution integrations remain open for later design.
+
+## Model Release Authenticity & Publisher Verification
+
+Tessera should preserve evidence that helps users independently assess whether a model artifact corresponds to a particular release and whether its claimed publisher or source is authentic. File integrity, release identity, publisher attribution, authorization to publish, licensing status, and model behavior are distinct claims; evidence for one must not be presented as proof of the others.
+
+Strategic principles:
+
+1. Preserve available release evidence linking model artifacts to a named release, version, publisher, and publication context, including source references and observation dates.
+2. Distinguish a file's cryptographic integrity from the authenticity of its publisher attribution and from the claim that the publisher authorized that particular release.
+3. Preserve publisher signatures, signed release metadata, attestations, checksums, and other relevant publication evidence where available, together with the context needed to interpret and verify them independently.
+4. Support verification through independent tools and sources rather than requiring trust in the download platform, publisher website, or Tessera interface alone.
+5. Record relevant changes in publisher identity and signing credentials, including key rotation, expiration, revocation, compromise disclosures, and uncertainty about historical authorization where evidence exists.
+6. Do not treat a valid signature or matching checksum as proof that a model is safe, unbiased, correctly licensed, high quality, or trustworthy in behavior.
+7. Preserve historical release evidence when a publisher changes ownership, loses access to an account or signing key, removes a release, or becomes unavailable; distinguish contemporaneous evidence from later reconstruction.
+8. Make missing, conflicting, expired, revoked, or unverifiable publication evidence visible, and avoid silently upgrading an uncertain attribution into a verified one.
+9. Distinguish publisher-released artifacts from derivatives, mirrors, repackaged files, and artifacts whose release relationship cannot be established; link each to its own identity and provenance.
+10. Tessera may collect, preserve, and present evidence about release authenticity, but must not claim exclusive authority to determine publisher identity or make its own listing or endorsement a substitute for independent verification.
+
+This principle complements file integrity verification, model identity, software supply-chain provenance, cryptographic evidence preservation, and independent archive verification. It focuses on the evidentiary relationship between a publisher's claimed release and the artifact obtained by a user. It does not prescribe a signature format, key-management system, publisher registry, certification authority, or universal verification threshold.
