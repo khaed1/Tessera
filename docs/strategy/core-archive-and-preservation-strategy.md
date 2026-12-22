@@ -2695,3 +2695,22 @@ Strategic principles:
 
 These principles do not mandate a particular benchmark, determinism guarantee, random-number generator, experiment-tracking format, or numerical tolerance. Reproducibility claims must remain bounded by the evidence and conditions actually preserved.
 
+## External Data & Dependency Preservation
+
+Tessera's preservation and reproducibility efforts must account for external datasets, reference files, APIs, databases, and services that materially influence model execution, evaluation, or research results. Preserving a model and its runtime is insufficient when the inputs and external dependencies required to understand or reproduce an experiment have changed or disappeared.
+
+Strategic principles:
+
+1. Document external data sources, dataset versions, acquisition dates, and relevant provenance.
+2. Associate each experiment or result with the actual inputs used, or with precise references and identifiers sufficient to distinguish them, rather than relying only on a dataset name.
+3. Preserve copies of relevant inputs when legally, ethically, and technically permissible, with privacy and access restrictions respected.
+4. Explicitly document inputs that cannot be preserved, the reasons for that limitation, and its impact on interpretation and reproducibility.
+5. Record dependencies on external APIs, databases, and services, including known versions, configurations, access conditions, and observable behavior where available.
+6. Distinguish original data from cleaned, filtered, transformed, annotated, or otherwise derived datasets.
+7. Preserve the preprocessing, filtering, transformation, and preparation steps that materially affect results, including relevant tools and versions.
+8. Preserve integrity identifiers and references for datasets and inputs, without treating integrity evidence as proof that their contents are accurate, representative, lawful, or unbiased.
+9. Never silently replace a historical dataset or external dependency with a newer or supposedly equivalent version; document substitutions and their limitations.
+10. Respect data licenses, intellectual property, privacy, confidentiality, and other applicable restrictions when preserving, accessing, or redistributing external inputs.
+
+These principles do not require Tessera to copy every external dataset or service response, and do not establish a universal right to preserve or redistribute third-party data. Where preservation is restricted or impossible, the archive should make the resulting evidentiary and reproducibility limitations explicit.
+
