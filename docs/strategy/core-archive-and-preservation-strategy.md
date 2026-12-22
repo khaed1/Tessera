@@ -2752,3 +2752,22 @@ Strategic principles:
 
 These principles do not establish a universal misconduct taxonomy, investigative procedure, adjudication body, or automated integrity score. Tessera should preserve the record and make the evidence and its limitations inspectable without claiming authority beyond what the evidence supports.
 
+## Scientific Dissent & Minority Research Preservation
+
+Tessera's preservation scope should not be limited to research that conforms to prevailing scientific consensus. Historically important or potentially valuable work may be overlooked, marginalized, or become inaccessible because it challenges dominant interpretations or represents a minority research position. Preservation should support the historical record without confusing inclusion with endorsement.
+
+Strategic principles:
+
+1. Do not make agreement with prevailing scientific consensus the sole criterion for preserving research.
+2. Permit preservation consideration for dissenting findings, hypotheses, critiques, and minority research positions when they meet the applicable preservation criteria.
+3. Distinguish opinions, hypotheses, evidence-supported claims, and findings rather than presenting them as epistemically equivalent.
+4. Record the available evidence, methodological limitations, uncertainty, and substantive criticisms associated with preserved work.
+5. Preserve the historical development of scientific consensus, including earlier hypotheses, disagreements, revisions, and changes in interpretation.
+6. Do not use popularity, institutional prestige, or publisher status alone as measures of scientific value or preservation significance.
+7. Support independent scrutiny of less widely accepted research without requiring endorsement by the original institution or publisher.
+8. Preserve substantive criticism, responses, and competing interpretations with their provenance and chronology.
+9. Make clear that preservation, discoverability, or technical verification does not constitute scientific endorsement or validation.
+10. Respect applicable law, research ethics, intellectual property, privacy, and the rights of authors and affected parties when preserving or providing access to research.
+
+These principles do not require Tessera to treat all claims as equally credible, guarantee preservation of every dissenting work, or establish a separate approval path based solely on contrarian status. Preservation decisions should remain evidence-informed and consistent with the archive's published criteria.
+
