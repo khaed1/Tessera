@@ -2866,3 +2866,22 @@ Strategic principles:
 
 These principles do not establish a universal language taxonomy, a mandatory ranking of languages, or unrestricted rights to preserve or redistribute community data. They guide a more representative archive while keeping claims, permissions, and evidentiary limitations explicit.
 
+## Local Knowledge & Community Context Preservation
+
+Tessera's archive should preserve relevant local, historical, and community context associated with models, datasets, and knowledge claims. Data detached from the communities, places, languages, and circumstances in which it originated can become difficult to interpret and may be misrepresented when reduced to generic labels or decontextualized text.
+
+Strategic principles:
+
+1. Preserve relevant local, historical, social, and cultural context associated with knowledge and data where it is available and appropriate to retain.
+2. Document the origins of local knowledge, including contributing communities and contexts where possible, while respecting privacy, safety, and the wishes and rights of knowledge holders.
+3. Distinguish documented knowledge, established local practices, oral histories, reported traditions, individual interpretations, and contested accounts rather than presenting them as interchangeable.
+4. Account for differences in meaning and practice among regions and communities, including differences that exist within the same language.
+5. Do not treat a model's representation or reproduction of local knowledge as proof that the knowledge is accurate, complete, representative, or endorsed by the relevant community.
+6. Preserve multiple interpretations, disagreements, and changes in local understanding without silently imposing a single authoritative narrative.
+7. Respect the rights, consent conditions, cultural protocols, and access expectations of communities and holders of traditional or locally significant knowledge.
+8. Support appropriate community participation in contextual correction and explanation without granting any single party an unrestricted monopoly over historical or factual interpretation.
+9. Document context lost, altered, generalized, or obscured during data collection, translation, preprocessing, or transformation.
+10. Distinguish preservation and documentation of local knowledge from permission for Tessera or others to reuse, publish, or commercially exploit it.
+
+These principles do not establish that all local or traditional knowledge may be archived or made public. Preservation and access must remain sensitive to applicable rights, consent, privacy, community protocols, and the limits of available evidence.
+
