@@ -2903,3 +2903,22 @@ Strategic principles:
 10. Protect preservation decisions from undue commercial, political, institutional, or funding pressure, and document material influences or conflicts where appropriate.
 
 These principles do not establish a universal diversity score, mandatory quotas, or a fixed taxonomy of knowledge domains and communities. They guide an evidence-informed, transparent, and revisable approach to archive representation while preserving the distinction between representation goals and individual preservation eligibility.
+
+## Dataset Contamination & Evaluation Leakage History
+
+Tessera's research and evaluation record should preserve the history and evidentiary context of dataset contamination, benchmark leakage, and unintended overlap among training, fine-tuning, validation, and test data. Such issues can materially affect reported model capabilities and the interpretation of historical comparisons. Their discovery should update the record without silently erasing earlier results or overstating what the evidence establishes.
+
+Strategic principles:
+
+1. Document identified overlap or contamination among training, fine-tuning, validation, and evaluation datasets where reliable evidence is available.
+2. Preserve the history of detected dataset contamination, benchmark exposure, and evaluation leakage, including subsequent corrections or mitigations.
+3. Record evidence of possible test-set exposure during pretraining, fine-tuning, retrieval, or other development stages, distinguishing the relevant mechanisms where known.
+4. Distinguish confirmed contamination from suspected overlap, indirect evidence, plausible risk, and unresolved questions.
+5. Link evaluation results to the specific dataset versions, benchmark materials, and available data provenance actually used.
+6. Preserve historical evaluation results and their original context even when later evidence reveals limitations or contamination.
+7. Document the known or estimated implications of discovered contamination for prior scores, comparisons, and conclusions, while making uncertainty explicit.
+8. Support reassessment using independent, revised, or appropriately controlled datasets where feasible, without implying that a new evaluation automatically invalidates every earlier result.
+9. Consider contamination and leakage risks in both public and private benchmarks, including risks arising from publication, repeated use, data reuse, and model-development workflows.
+10. Do not treat evidence of contamination or leakage as proof of deliberate manipulation, misconduct, or intent without separate supporting evidence.
+
+These principles do not prescribe a universal contamination-detection method, benchmark policy, acceptable-overlap threshold, or correction formula. They require preservation of the evidence, methodology, uncertainty, and historical impact so that evaluations can be independently interpreted and reassessed over time.
