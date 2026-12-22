@@ -2941,3 +2941,22 @@ Strategic principles:
 10. Do not reduce dataset quality, representativeness, or fairness to a single universal numerical score.
 
 These principles do not establish a universal data-quality taxonomy, fairness definition, sampling standard, or acceptance threshold. They require the archive to preserve available evidence and make limitations, uncertainty, and the scope of supported claims explicit; preservation or integrity verification must not be presented as validation of dataset content.
+
+## Data Contributors' Rights & Recognition
+
+Tessera should preserve the human and community contribution history behind datasets, while keeping attribution, consent, legal rights, and permission to use or redistribute data distinct. Dataset creation may involve original content creators, data collectors, curators, annotators, translators, reviewers, and communities whose contributions are not adequately represented by a publisher or dataset name alone.
+
+Strategic principles:
+
+1. Document dataset sources and identifiable individual, organizational, and community contributions where reliable evidence is available and recording them is appropriate.
+2. Distinguish content creation from collection, aggregation, curation, annotation, translation, validation, licensing, and publication; do not collapse these roles into a single attribution.
+3. Respect applicable copyright, database rights, privacy, consent conditions, contractual terms, community protocols, and other relevant rights or restrictions.
+4. Do not treat public online availability, technical accessibility, or inclusion in another dataset as automatic permission to collect, preserve, process, train on, or commercially use the material.
+5. Preserve known licenses, permissions, restrictions, notices, and their source and version context at the relevant dataset and component level where feasible.
+6. Record material disputes, objections, corrections, and uncertainty concerning dataset origins, contributor attribution, consent, or permitted uses without silently erasing prior records.
+7. Make reasonable efforts to recognize individual and community contributions that may be obscured by institutional or platform-level attribution, while avoiding unsupported identity claims or unnecessary disclosure of personal information.
+8. Distinguish recognition of a contribution from ownership, authorship, licensing authority, consent, or legal permission to use the contributed material.
+9. Present known rights, restrictions, missing information, and unresolved conflicts clearly to users and downstream researchers; do not imply that archival inclusion grants reuse rights.
+10. Do not allow Tessera's preservation role or a contributor record to create rights that the contributor, publisher, or Tessera does not otherwise possess.
+
+These principles do not establish a universal consent model, legal ownership determination, or blanket permission to preserve or redistribute datasets. They guide careful documentation and respect for contributors and rights holders, with access and use remaining subject to the applicable evidence, permissions, restrictions, and law.
