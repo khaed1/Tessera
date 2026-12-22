@@ -1831,3 +1831,313 @@ This pack operationalizes existing requirements and contracts rather than replac
 - Requirements: ARCH-006, IDX-001, IDX-002, IDX-003, IDX-005, PRT-005, PRT-006, and related SEC/EVD requirements.
 
 The next architecture work should address artifact storage, retrieval, replication, and preservation adapters (OTD-003), while keeping canonical persistence and index design independent from any one storage network or provider.
+
+
+## 19. Artifact Storage, Retrieval & Preservation Architecture Decision Pack
+
+**Status:** Comparative architecture assessment and recommended direction. This pack defines storage/retrieval requirements and an integration sequence. It does not select a storage network, provider, commercial plan, replication algorithm, or final durability target.
+
+### 19.1 Scope and non-negotiable distinctions
+
+Tessera must keep the following concepts separate:
+
+1. **Artifact identity:** stable logical identity of an artifact, independent of filename, provider, URL, CID, or storage location.
+2. **Byte integrity:** whether retrieved bytes match a stated fingerprint over a stated scope and algorithm.
+3. **Content address:** a system-specific identifier derived from content or a content structure; it is a reference, not Tessera's canonical artifact identity.
+4. **Storage location/provider reference:** where a copy is asserted to exist or may be retrieved.
+5. **Copy assertion:** a provider/operator claim that it retains a copy.
+6. **Copy observation:** an attributed observation of a copy at a particular time and by a stated method.
+7. **Integrity finding:** evidence that inspected or retrieved bytes match or fail to match a reference.
+8. **Retrieval observation:** evidence that an identified path returned requested bytes at a stated time and under stated conditions.
+9. **Preservation obligation/plan:** intended targets, replication goals, checks, and recovery actions; not proof that targets have been achieved.
+10. **Preservation health:** a time-sensitive assessment derived from evidence, not a permanent property of an artifact.
+
+The existing four states remain mandatory and distinct: **Declared Storage**, **Observed Copy**, **Integrity-Checked Copy**, and **Recently Retrievable Copy**. No single state implies the next. A recent retrieval does not prove long-term retention; a storage proof does not necessarily prove user-facing retrieval; a valid digest does not prove that any copy still exists.
+
+### 19.2 Storage architecture layers
+
+The architecture should separate these capabilities, even when one implementation provides more than one:
+
+- Artifact packaging: immutable artifact files, package structure, manifests, completeness information, and original/derivative relationships.
+- Content addressing and integrity: byte digests, chunk/Merkle structures, content identifiers, and verification.
+- Storage adapters: write, retain, inspect, retrieve, remove own local copy where permitted, and report provider-specific evidence.
+- Routing and discovery: locate possible providers/peers for an artifact reference.
+- Transfer: streaming, range/chunk transfer, resumption, parallel retrieval, and local staging.
+- Replication coordination: select targets, initiate copies, monitor completion, and assess independence.
+- Verification: validate exact bytes, chunks, package structure, and manifest completeness after transfer or migration.
+- Preservation monitoring: schedule checks, record evidence, detect degradation, and initiate recovery.
+- Policy and rights enforcement: determine what may be stored, mirrored, served, or redistributed and under what conditions.
+
+These are logical responsibilities, not a requirement for separate services. A first release may implement several in one application and use a small number of adapters.
+
+### 19.3 Storage and distribution option comparison
+
+| Option | Primary role and strengths | Important limitations / risks | Tessera assessment |
+|---|---|---|---|
+| Operator-managed filesystem or object storage, including S3-compatible systems | Mature operations; predictable direct upload/download; access controls, lifecycle policies, multipart transfer, checksums, and broad tooling | Depends on operator/account/region and commercial continuity; provider durability claims are not Tessera-wide guarantees; lock-in and shared failure domains remain possible | Useful adapter and operational fallback, but never the sole preservation path or authority |
+| IPFS | Open protocols for content addressing, routing, and peer-to-peer transfer; CIDs and block verification support content-addressed retrieval; independent operators can run nodes | IPFS is not itself a storage provider; persistence requires nodes/providers to retain data through pinning; routing does not guarantee a live provider; gateways and pinning services can concentrate control | Strong first decentralized integration candidate, provided Tessera tracks retention, provider control, and retrieval evidence independently |
+| Filecoin | Decentralized storage marketplace with storage providers, deals, collateral/economic terms, and proofs of storage over time; storage and retrieval roles can be distinct | Deal duration/renewal and payment are operational obligations; proof of storage is not identical to convenient retrieval; retrieval availability, latency, and cost need separate measurement; chain/economic dependencies | Strong candidate for a long-duration preservation adapter and storage evidence; not a complete retrieval strategy by itself |
+| Arweave | Network designed around long-term immutable data storage and transaction-based publication; an alternative permanence-oriented model | Immutability and public persistence may conflict with rights, privacy, or correction requirements; data seeding, gateway distribution, indexing, and high-bandwidth access are separate concerns; cost and network assumptions require evaluation | Candidate for carefully scoped public archival objects, not a universal storage backend or a place for every record and payload |
+| BitTorrent | Mature peer-assisted distribution; concurrent downloaders can share verified pieces and reduce origin bandwidth | Distribution protocol, not a retention contract; availability depends on seeders and metadata/peer discovery; no inherent long-term preservation obligation or archival governance | Useful optional transfer/distribution path, especially for popular artifacts; never count a torrent descriptor or swarm announcement as a preserved copy |
+| Direct independent operator nodes and institutional mirrors | Clear operational accountability and potential geographic/administrative diversity; can support local verification and recovery | Requires onboarding, monitoring, capacity planning, funding, and evidence; nominally different nodes may share hidden infrastructure/control | Essential operating model for decentralization; count independence based on evidence, not node count |
+| Other decentralized storage networks | Can add diversity, pricing alternatives, and resilience | Different retrieval semantics, incentives, proof models, maturity, and tooling; integrating many networks too early increases complexity | Keep adapters open; add after evidence of material benefit and successful conformance testing |
+
+**Key distinction:** IPFS, Filecoin, Arweave, BitTorrent, and conventional object storage are not interchangeable products solving the same layer. They can complement one another. Tessera should compare capabilities and failure domains, not rank them as if they were equivalent storage vendors.
+
+### 19.4 Findings from current protocol documentation
+
+- IPFS documentation describes IPFS as protocols for addressing, routing, and transferring data—not as a storage provider. Pinning is the mechanism by which a node or service commits to retaining data against garbage collection. Retrieval still requires finding providers and fetching blocks. [IPFS concepts](https://docs.ipfs.tech/concepts/what-is-ipfs/), [persistence](https://docs.ipfs.tech/concepts/persistence/), [retrieval lifecycle](https://docs.ipfs.tech/concepts/lifecycle/), [how IPFS works](https://docs.ipfs.tech/concepts/how-ipfs-works/).
+- Filecoin documentation distinguishes storage providers from retrieval providers and describes storage deals with terms such as size, price, duration, and collateral. Proofs and deal state are important storage evidence, but retrieval remains a separate concern. [Filecoin storage model](https://github.com/filecoin-project/filecoin-docs/blob/main/getting-started/what-is-filecoin/storage-model.md), [built-in actors](https://docs.filecoin.io/reference/built-in-actors).
+- Arweave documentation distinguishes the base network's storage/permanence role from gateway indexing, caching, seeding, and high-bandwidth distribution responsibilities. Its immutability-oriented model must be assessed separately from access and rights workflows. [Arweave motivation and ecosystem](https://docs.arweave.org/developers/development/motivation), [HTTP API](https://docs.arweave.org/developers/arweave-node-server/http-api).
+- BitTorrent's BEP 3 describes peer-assisted distribution in which peers exchange pieces and verify piece hashes. This supports distribution integrity at piece scope but does not establish a long-term retention commitment. [BEP 3](https://www.bittorrent.org/beps/bep_0003.html).
+- Conventional object-storage APIs can support upload/download checksums and multipart integrity checks, but those checks validate transfer/object integrity within that provider's scope; they do not prove independent replication or long-term availability. [Amazon S3 integrity documentation](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html).
+
+These are descriptions of documented capabilities, not an independent audit of current networks, providers, economics, or service performance.
+
+### 19.5 Provider-neutral adapter contract
+
+Every storage/retrieval adapter should expose equivalent logical operations, even when the underlying network cannot support all of them:
+
+- Prepare an exact artifact/package reference and required integrity scope.
+- Initiate storage and return a durable operation reference plus provider-specific receipt/reference where available.
+- Inspect what the adapter/operator can currently observe about the copy and its retention status.
+- Retrieve the exact requested object or report a typed failure.
+- Resume an interrupted transfer where supported.
+- Verify retrieved bytes locally against the requested digest and package structure; provider claims alone are insufficient.
+- Report attributable deal, pin, receipt, proof, node, or object metadata with scope and freshness.
+- Remove only the adapter/operator's own copy when policy and law permit; this cannot imply deletion of independent copies.
+- Enumerate provider-specific references associated with an artifact where supported.
+- Declare supported operations, size limits, retention semantics, retrieval semantics, and known limitations.
+
+The adapter must not fabricate support for a capability. If an underlying network cannot establish a state, return unknown/not supported rather than a positive assertion.
+
+A provider receipt, CID, deal ID, transaction ID, torrent info hash, URL, or object key is stored as provider-specific evidence/reference, not as Tessera's canonical artifact ID.
+
+### 19.6 Canonical preservation records and evidence
+
+D-04 should own the following logical records or equivalent contract objects:
+
+- preservation obligation/plan and scope;
+- target copy and desired diversity profile;
+- operator/provider identity and control/failure-domain evidence;
+- provider-specific storage reference;
+- copy assertion and issuer;
+- copy observation and observation method/time;
+- storage proof/deal/pin/receipt evidence and exact claim scope;
+- retrieval attempt, source path, result, byte count, and time;
+- integrity verification result, algorithm, digest scope, verifier, and evidence reference;
+- transfer/resumption and migration operations;
+- recovery action and outcome;
+- health assessment, input evidence, freshness, and uncertainty;
+- costs, renewal/expiry obligations, and continuity risks where known.
+
+Historical observations remain attributable. New evidence updates current health assessment but does not erase prior failures or make old evidence appear current.
+
+### 19.7 Replication diversity and independence
+
+Copy count alone is an inadequate resilience metric. Effective independence must consider:
+
+- beneficial ownership and operational control;
+- cloud provider and underlying infrastructure;
+- administrative credentials and account ownership;
+- geographic and jurisdictional concentration;
+- network, power, and facility dependencies;
+- funding source and commercial continuity;
+- shared software, gateway, or coordination dependencies;
+- ability to retrieve without a single provider or gateway;
+- independent verification and repair capability.
+
+A three-node deployment under one operator, one cloud account, and one region is not equivalent to three independent operators. A storage network with many nominal providers may still exhibit concentration in the relevant failure domain.
+
+**Recommended direction:** record independence dimensions and evidence separately. Do not collapse them into a single unqualified redundancy number. Where evidence is missing, mark independence unknown rather than assume diversity.
+
+Preservation tiers may specify different desired copy diversity, check frequency, recovery expectations, and cost envelopes. Exact copy counts, geographic targets, check intervals, and service-level commitments remain open until capacity, cost, and operator evidence exist.
+
+### 19.8 Replication workflow
+
+A provider-neutral workflow should follow this sequence:
+
+1. Resolve the exact canonical artifact and manifest/completeness scope.
+2. Confirm the artifact is eligible for the requested storage, replication, and disclosure operation.
+3. Stage the exact original bytes and verify expected integrity before transfer.
+4. Select candidate targets using policy, cost, capacity, provider capability, and effective-independence evidence.
+5. Initiate copies independently and record operation references and provider receipts.
+6. Observe completion from each target; distinguish accepted, pending, partial, failed, and unknown outcomes.
+7. Where possible, retrieve each completed copy through an independent path and verify exact bytes locally.
+8. Record proof/deal/pin/retention evidence with scope and freshness.
+9. Reconcile target state periodically and after provider/network incidents.
+10. Trigger repair or migration when a copy is lost, stale, unverifiable, or no longer economically/operationally sustainable.
+11. Reassess preservation health without erasing historical failure or overstating current coverage.
+
+A successful write response from a provider is not sufficient to mark a copy integrity-checked or recently retrievable.
+
+### 19.9 Retrieval architecture and user experience
+
+Retrieval should be planned across multiple candidate paths, such as:
+- direct provider/object endpoint;
+- independent HTTP gateway;
+- native network client/peer retrieval;
+- BitTorrent or other peer-assisted distribution where available;
+- independently operated mirror;
+- local cache or previously verified local copy.
+
+A retrieval planner may rank candidate paths by expected availability, latency, cost, integrity-verification support, access policy, and provider diversity. Ranking is a strategy, not a trust decision: all retrieved bytes must be checked against the canonical integrity reference.
+
+The user-facing workflow should:
+- show that retrieval is in progress and from which class of source;
+- support resumption and retry without silently changing artifact identity;
+- distinguish provider unavailable, not found, access denied, timeout, incomplete transfer, and integrity mismatch;
+- permit another path after failure;
+- verify the complete artifact/package locally before reporting successful download;
+- disclose when a gateway, provider, or third party is contacted;
+- avoid implying that one successful download proves future availability.
+
+Do not require users to install a blockchain wallet, run a full node, or understand network-specific terminology for ordinary download workflows. Advanced operator and developer controls can expose those details.
+
+### 19.10 Integrity, chunking, and transfer safety
+
+- Preserve exact original artifact bytes and their whole-artifact digest scope.
+- Chunking, compression, encryption, packaging, or network-specific DAG construction must not silently replace the original artifact identity or fingerprint.
+- Where a network uses chunk/Merkle commitments, record the relationship between the network commitment and original artifact bytes, including codec, chunking, and packaging parameters where required.
+- Verify each chunk/block where supported and verify the reconstructed complete artifact against the canonical whole-artifact fingerprint.
+- A CID or piece hash may commit to a network-specific representation; it must not be assumed to equal a plain digest of the original file.
+- Use bounded resource limits for archive extraction, decompression, nested packages, chunk counts, file counts, and transfer size.
+- Treat provider responses, gateways, peers, and imported metadata as untrusted inputs.
+- Quarantine mismatching or incomplete copies; do not overwrite the canonical digest based on a majority of provider responses.
+- Record whether verification was performed by the client, an independent operator, or a provider, and the exact scope of the result.
+
+### 19.11 Migration, repair, and provider exit
+
+Migration is not one generic operation. Preserve the existing distinctions:
+- location migration: same stored bytes, new address/provider;
+- storage migration: copy moved between storage systems while preserving bytes;
+- format transformation: bytes changed, creating a derivative/new artifact identity and lineage;
+- metadata migration: records converted while preserving meaning and provenance;
+- cryptographic migration: integrity/signature/key mechanisms changed with explicit lineage and re-verification.
+
+A provider exit, deal expiry, pin removal, gateway shutdown, or loss of a local copy should trigger a continuity workflow:
+1. detect and record the event or stale evidence;
+2. identify remaining verified/retrievable copies;
+3. assess whether effective independence and policy targets are still met;
+4. retrieve from a surviving path;
+5. verify exact bytes before writing a replacement;
+6. store and verify the replacement through an alternative adapter/operator;
+7. update current preservation health while retaining failure and migration history.
+
+A migration must not silently turn a derivative or re-encoded file into the original artifact.
+
+### 19.12 Retention, immutability, rights, and privacy
+
+Tessera's non-deletion-by-design principle applies to independent preserved copies and protocol authority: no single Tessera administrator or governance actor can erase all independently held copies. It does not mean every provider is technically prevented from deleting its own copy, nor that every item must be written to an immutable public network.
+
+Storage policy must distinguish:
+- Core Archive public preservation objects;
+- Historical Registry records whose binaries are not held or cannot be redistributed;
+- restricted evidence and private operational metadata;
+- temporary intake/quarantine objects;
+- user-controlled or non-archive uploads;
+- derived artifacts and transformed copies.
+
+Immutable or difficult-to-retract networks should only be used when the artifact and associated metadata are eligible for public, durable publication under applicable rights and policy. Do not place secrets, private credentials, restricted personal data, or sensitive operational evidence on public immutable storage. Corrections should be represented in canonical records; where bytes cannot be withdrawn from a network, Tessera must not falsely claim that correction erased prior copies.
+
+Rights, legal obligations, privacy, and safety policy may affect admission and storage eligibility. These are reasons to prevent unsuitable content from entering inappropriate preservation paths and to disclose remediation limits, not reasons to create an unlimited central deletion authority.
+
+### 19.13 Economics and continuity
+
+Storage cost is not just upload price. Assess:
+- initial ingestion and packaging;
+- storage duration and renewal;
+- retrieval and egress;
+- replication and repair;
+- periodic integrity/retrieval checks;
+- indexing/metadata and gateway costs;
+- operator hardware, bandwidth, and maintenance;
+- network fees, token volatility, and conversion risk where applicable;
+- migration and exit costs;
+- cost of maintaining independent operators and funding continuity.
+
+A nominal one-time payment or long-duration deal does not by itself prove that all retrieval, indexing, gateway, or user-support costs are covered. No storage provider or token incentive should become a hidden source of authority over archive admission or governance.
+
+Before selecting long-term storage commitments, Tessera needs representative model-size distributions, expected archive growth, retrieval demand, geographic constraints, budget scenarios, and renewal/exit assumptions.
+
+### 19.14 First-release recommendation and integration sequence
+
+**Recommended architecture direction:**
+
+1. Implement D-04 as a provider-neutral preservation and retrieval coordinator with explicit storage-adapter capabilities.
+2. Preserve original bytes and whole-artifact integrity references independently from network-specific addresses.
+3. Support local/operator-managed storage as a baseline adapter for development, testing, and independent operators; do not make a Tessera-owned hosted bucket mandatory.
+4. Prioritize an IPFS-compatible adapter as the first decentralized integration candidate, with explicit pin/retention evidence, independent node/provider diversity, and retrieval checks. IPFS itself must not be described as a guarantee of persistence.
+5. Keep a generic HTTP/object-storage adapter available for institutions and operators that need conventional infrastructure, while treating it as one failure domain and not the archive's only copy.
+6. Define BitTorrent as an optional peer-assisted distribution adapter, not a preservation backend.
+7. Evaluate Filecoin as a separate long-duration storage adapter after modeling deal lifecycle, retrieval paths, renewal, cost, and operator independence.
+8. Evaluate Arweave only for carefully scoped public immutable archival objects after rights, privacy, cost, seeding, gateway, and retrieval analysis.
+9. Do not require all networks for the first usable product. The architecture must support multiple independent adapters; integration should be staged and measured.
+10. Require local post-retrieval integrity verification regardless of which network or provider delivered the bytes.
+11. Make preservation status evidence-based and time-sensitive; publish gaps and unknowns rather than promises of permanence.
+12. Keep Core Archive economically and operationally independent from optional model execution or compute markets.
+
+This is a recommended sequence, not an approval to implement or a final commitment to IPFS, Filecoin, Arweave, BitTorrent, or any commercial provider.
+
+### 19.15 Open technical decisions
+
+- canonical whole-artifact digest algorithm and supported multi-digest policy (coordinated with OTD-005);
+- network-specific content-address and packaging profiles (CIDv1, codecs, CAR, OCI descriptors, torrent metainfo, and mappings);
+- adapter interface schema and capability negotiation;
+- initial adapter implementation and support matrix;
+- IPFS node, pinning, routing, and gateway topology;
+- Filecoin deal selection, retrieval providers, renewal and payment operations;
+- Arweave eligibility profile, upload/seeding, gateway and indexing strategy;
+- BitTorrent metadata, tracker/DHT, web-seed and client support profile;
+- chunk size, resumable transfer, parallelism, and repair strategy;
+- replication target selection and evidence thresholds;
+- independent operator verification and shared-failure-domain model;
+- preservation tiers, copy diversity targets, and check schedules;
+- backup and recovery of adapter coordination state;
+- encryption-at-rest and key custody requirements for restricted/non-public storage;
+- retention, rights, withdrawal, and legal response procedures;
+- cost model, funding reserve, and provider exit/migration thresholds;
+- retrieval service objectives and user-facing availability language.
+
+No storage network, provider, token, payment rail, replication count, or durability SLA is finalized here.
+
+### 19.16 Conformance and failure cases
+
+Any selected storage/retrieval architecture must demonstrate:
+
+1. Artifact identity remains unchanged when the same bytes move between providers or networks.
+2. Provider IDs, CIDs, URLs, deal IDs, transaction IDs, and torrent hashes are not treated as canonical artifact identity.
+3. A provider write receipt alone does not create an integrity-checked or recently retrievable state.
+4. A copy assertion is distinguishable from an independently observed copy.
+5. A storage proof/deal/pin claim is recorded with exact scope and does not automatically imply user-facing retrieval.
+6. A recently retrieved copy is verified locally against the canonical byte-integrity reference.
+7. A network-specific chunk/Merkle/CID representation can be mapped to the original artifact without confusing digest scopes.
+8. Corrupt, incomplete, substituted, or malicious provider responses are detected and quarantined.
+9. A failed provider or gateway can be bypassed using an independent retrieval path where one exists.
+10. A missing provider does not erase canonical identity, evidence, or remaining copy references.
+11. An interrupted transfer can resume or restart without creating a false completed state.
+12. Partial replication reports completed and outstanding targets separately.
+13. Duplicate or reordered provider notifications do not corrupt preservation state.
+14. A provider renewal/deal expiry/pin removal is detected or represented as explicit unknown when no evidence is available.
+15. A replacement copy is verified before the old copy is considered safely migrated.
+16. A format transformation creates a derivative identity and retains lineage to the original.
+17. Independence assessments detect shared operator, account, region, infrastructure, and administrative dependencies where evidence is available.
+18. Nominal node count is not reported as independent replication count without control/failure-domain evidence.
+19. Immutable public storage is rejected for objects whose rights, privacy, or policy profile is incompatible.
+20. Historical Registry-only entries do not imply that model bytes are stored or downloadable.
+21. Artifact download success is not reported until the complete requested artifact has passed local verification.
+22. Retrieval failures distinguish not found, unavailable, denied, timeout, incomplete, and integrity mismatch.
+23. A first-party storage provider outage does not invalidate independent operator copies or local verification.
+24. Exported preservation records retain provider references, evidence scope, timestamps, and migration lineage.
+25. Preservation health reports stale observations and unknown coverage rather than presenting old success as current availability.
+26. Storage, retrieval, replication, and repair costs can be attributed to the relevant artifact/preservation scope without granting funders authority over admission.
+
+### 19.17 Primary references
+
+- IPFS documentation: [What IPFS is and is not](https://docs.ipfs.tech/concepts/what-is-ipfs/), [persistence and pinning](https://docs.ipfs.tech/concepts/persistence/), [retrieval lifecycle](https://docs.ipfs.tech/concepts/lifecycle/), [content routing and transfer](https://docs.ipfs.tech/concepts/how-ipfs-works/).
+- Filecoin documentation: [storage model](https://github.com/filecoin-project/filecoin-docs/blob/main/getting-started/what-is-filecoin/storage-model.md), [built-in actors and storage proofs/deals](https://docs.filecoin.io/reference/built-in-actors), [protocol API](https://docs.filecoin.io/reference/built-in-actors/protocol-api).
+- Arweave documentation: [network motivation and ecosystem responsibilities](https://docs.arweave.org/developers/development/motivation), [HTTP API](https://docs.arweave.org/developers/arweave-node-server/http-api), [syncing and packing](https://docs.arweave.org/developers/mining/overview/syncing-and-packing).
+- BitTorrent: [BEP 3 peer protocol](https://www.bittorrent.org/beps/bep_0003.html).
+- Conventional object-storage integrity example: [Amazon S3 object integrity](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html).
+
+No live network benchmarking, provider reliability audit, legal assessment, cost model, node deployment, or integration test was performed in this pack.
