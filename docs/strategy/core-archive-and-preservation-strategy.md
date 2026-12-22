@@ -2733,3 +2733,22 @@ Strategic principles:
 
 These principles do not prescribe a universal research protocol, reporting template, or quality score. The record should make methodological gaps and limits visible rather than implying that undocumented details are known.
 
+## Scientific Integrity & Research Misconduct Resistance
+
+Tessera's research archive must preserve the scientific record in a way that supports scrutiny of data selection, analysis, interpretation, correction, and possible misconduct. Complete documentation of a methodology does not by itself establish that the research was conducted or reported with integrity.
+
+Strategic principles:
+
+1. Preserve available original data, intermediate results, analysis outputs, and research records rather than retaining only selected or published results, subject to applicable rights, privacy, and access restrictions.
+2. Document exclusions, cleaning, transformations, analytical choices, and material changes, including their stated reasons where available.
+3. Make potential selection effects, missing records, unexplained exclusions, and evidentiary limitations visible without presenting suspicion as established misconduct.
+4. Distinguish inadvertent error, methodological weakness, disputed interpretation, and deliberate manipulation; do not infer intent solely from discrepancies or conflicting results.
+5. Link scientific claims and conclusions to the data, evidence, analyses, and methodological context supporting them.
+6. Support independent reanalysis and the preservation of results that challenge or contradict previously reported findings.
+7. Preserve corrections, expressions of concern, retractions, disputes, and responses as part of the historical record, with their sources and chronology.
+8. Do not grant Tessera, an institution, researcher, publisher, or other single party exclusive authority to determine scientific truth or conclusively adjudicate research integrity.
+9. Respect and protect good-faith reporting, critical examination, and the presentation of evidence that challenges established conclusions, while applying appropriate privacy, confidentiality, and due-process safeguards.
+10. Do not present archival inclusion, technical verification, or preservation by Tessera as scientific endorsement or as a definitive finding about research integrity.
+
+These principles do not establish a universal misconduct taxonomy, investigative procedure, adjudication body, or automated integrity score. Tessera should preserve the record and make the evidence and its limitations inspectable without claiming authority beyond what the evidence supports.
+
