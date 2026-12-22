@@ -27,7 +27,7 @@ It turns the logical entities and domain responsibilities into contracts that in
 - how corrections and history are retained;
 - invariants that implementations must preserve.
 
-The first four contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, **Archive Admission**, and **Preservation & Retrieval**. The remaining contract families are ordered for subsequent specification.
+The first five contracts specified here are **Artifact Identity & Manifest**, **Evidence & Provenance**, **Archive Admission**, **Preservation & Retrieval**, and **Discovery & Indexing**. The remaining contract families are ordered for subsequent specification.
 
 This document deliberately does not select identifier syntax, serialization, schema language, database, event store, API style, transport, storage network, digest algorithm, signature format, consensus mechanism, or deployment architecture.
 
@@ -2118,3 +2118,618 @@ This contract defines the semantic requirements for preservation and retrieval r
 The contract's strongest promise is disciplined honesty: Tessera can report what was declared, observed, checked, and recently retrieved within a stated scope and time window. It cannot guarantee that every copy will survive every future event.
 
 The next contract family should address **Discovery & Indexing**, ensuring that search and presentation layers expose these canonical records accurately without becoming authorities over identity, admission, preservation, rights, or verification.
+
+
+# Contract 5 — Discovery & Indexing
+
+## 65. Purpose and scope
+
+This contract defines how Tessera creates, maintains, exposes, compares, exports, and replaces discovery indexes and search views over canonical records.
+
+Discovery exists to help people and independent software find relevant models, versions, artifacts, archival records, evidence, and retrieval options. It is a derived access and navigation capability, not a source of canonical truth.
+
+The contract covers:
+- index inputs, projections, and provenance;
+- index ownership and replaceability;
+- identity-aware indexing and deduplication;
+- search query and result semantics;
+- ranking, filtering, and presentation transparency;
+- freshness, coverage, omissions, and stale/conflicting views;
+- multilingual metadata, aliases, and historical discovery;
+- independent indexes, export, rebuild, and federation;
+- privacy, restricted records, and disclosure boundaries;
+- poisoning, manipulation, and recovery;
+- client-facing result semantics and conformance.
+
+It does not select a search engine, database, ranking algorithm, index protocol, hosting topology, or specific Hub implementation.
+
+## 66. Accepted constraints and invariants
+
+1. Discovery and indexing are separable from storage, preservation, and retrieval.
+2. An index is a replaceable derived view, not a canonical archive or identity authority.
+3. Indexes must be independently buildable and exportable from eligible source records.
+4. No single official index or Hub is a mandatory route to discover, retrieve, or verify records.
+5. Multiple independent indexes may coexist, disagree, or serve different communities and purposes.
+6. Index inclusion does not prove that a model is authentic, safe, admitted, preserved, available, complete, or legally redistributable.
+7. Index omission does not prove that a model, artifact, or archival record does not exist.
+8. Search ranking is a contextual presentation decision, not an admission decision or objective measure of model quality.
+9. Source attribution, indexing provenance, freshness, coverage, and known verification limitations must be inspectable.
+10. Search results must preserve distinctions among model identity, version, artifact, derivative, publisher claim, archive record, evidence, and external reference.
+11. The same artifact or model may be discoverable through multiple names, sources, indexes, and records without those references being incorrectly merged.
+12. Public discovery must respect D-08 disclosure and privacy decisions; public archival significance does not automatically make every associated evidence item public.
+13. Discovery must support both current ecosystem exploration and historical/representative research; popularity and recency must not erase historically significant material.
+14. The index must not become a prerequisite for direct record access, independent verification, or retrieval from known compatible sources.
+15. Index disagreement and uncertainty are legitimate states to expose, not errors to hide through forced consensus.
+
+## 67. Canonical concepts and records
+
+### 67.1 Index
+
+An **Index** is an independently operated discovery system that ingests eligible source records and provides queryable derived representations.
+
+An index has its own:
+- operator and governance context, if known;
+- index identity and declared purpose;
+- source coverage and ingestion policy;
+- supported record types and fields;
+- transformation and ranking methods;
+- freshness and rebuild policy;
+- disclosure and access policy;
+- export and interoperability capabilities;
+- known limitations and dependencies.
+
+An index is not required to include every record or support every query type. It must accurately disclose its declared scope and known coverage limits.
+
+### 67.2 Index Projection
+
+An **Index Projection** is a derived representation of one or more canonical records for search and navigation.
+
+It MUST retain, directly or by resolvable reference:
+- source record identity and source version;
+- source domain and record type;
+- indexed field provenance where material;
+- transformations, normalization, and mapping rules;
+- ingestion or last-observed time context;
+- index snapshot/version context;
+- disclosure eligibility applied;
+- known omissions, conflicts, and unsupported fields;
+- freshness and coverage information.
+
+An Index Projection may be deleted and rebuilt as an index artifact, but deletion of a projection must not delete or rewrite the canonical source record.
+
+### 67.3 Index Snapshot
+
+An **Index Snapshot** is a bounded representation of an index at a stated point or interval, sufficient to identify the index's source coverage, processing version, and freshness context.
+
+A snapshot SHOULD support:
+- export and independent inspection;
+- reproducible or explainable rebuilds within declared limits;
+- comparison with other snapshots;
+- identification of missing or changed source records;
+- historical analysis of ranking and indexing changes where retained.
+
+A snapshot is not necessarily a complete copy of all source records and must state its coverage.
+
+### 67.4 Search Query
+
+A **Search Query** is a request to find records under explicit query terms, filters, ordering, and access constraints.
+
+The query context SHOULD preserve:
+- normalized and original query forms where relevant;
+- selected filters and facets;
+- requested record types;
+- language/locale preferences where supplied;
+- sort/ranking mode;
+- index identity and snapshot/freshness context;
+- access/disclosure context without exposing private credentials;
+- pagination or continuation context.
+
+A query result is relative to the index and query context that produced it. It is not a complete statement about all records in Tessera or the wider ecosystem.
+
+### 67.5 Search Result
+
+A **Search Result** is a reference to one or more records returned by a particular index for a particular query.
+
+It MUST distinguish:
+- the indexed record and its type;
+- the canonical record reference, if known;
+- the model/version/artifact scope;
+- the matching fields or useful explanation of why it matched;
+- source and index provenance;
+- result freshness and source freshness where available;
+- relevant archive, preservation, integrity, availability, rights, and disclosure dimensions;
+- uncertainty, conflict, and known limitations;
+- ranking context or sort mode where material.
+
+A search result MUST NOT invent a canonical status when a source is missing or stale.
+
+### 67.6 Ranking Record
+
+A **Ranking Record** describes how an index orders results for a query or result set.
+
+Where ranking materially influences user decisions, the index SHOULD expose:
+- ranking objective or mode;
+- major signals or feature classes used;
+- material weights or policy choices where feasible;
+- treatment of sponsored, promoted, or operator-selected entries;
+- freshness and personalization effects;
+- known biases and limitations;
+- whether the ordering is personalized, editorial, popularity-based, recency-based, or relevance-based.
+
+An index need not disclose security-sensitive implementation details, but it must not present undisclosed promotion or manipulation as neutral relevance.
+
+### 67.7 Indexing Provenance
+
+**Indexing Provenance** records how an index learned, transformed, normalized, or ranked a field or record.
+
+It SHOULD identify:
+- originating source and canonical record;
+- ingestion method and time context;
+- transformation/normalization rules and version;
+- mapping or entity-resolution decisions;
+- source conflicts and missing fields;
+- ranking or filtering effects where relevant;
+- corrections and reprocessing history.
+
+Source assertions must remain attributed to their sources. An index operator's normalization or inference must not be presented as if the publisher or archive asserted it.
+
+## 68. Source domains and authority boundaries
+
+D-06 consumes records and projections from other domains but does not take ownership of their canonical meaning.
+
+| Source domain | Examples of indexable information | Authority that remains outside D-06 |
+|---|---|---|
+| D-01 Core Archive & Preservation | Core admission, Historical Registry inclusion, archive rationale and current archive-record references | Admission, archive scope, and preservation policy |
+| D-02 Artifact Intake & Packaging | Publicly disclosable manifests, component descriptions, completeness findings | Intake, package structure, and completeness assessments |
+| D-03 Identity, Provenance & Release Verification | Model/version/artifact identifiers, aliases, publisher/release claims, scoped verification findings | Canonical identity and authenticity/integrity findings |
+| D-04 Storage, Replication & Retrieval | Copy observations, retrieval outcomes, freshness, preservation-health assessments | Canonical copy, retrieval, integrity-operation context, and preservation observations |
+| D-05 Protocol & Decentralized Coordination | Public protocol announcements, compatible participant/resource references | Protocol rules and participant coordination authority |
+| D-08 Security, Privacy & Authorization | Disclosure classifications, access constraints, public-field eligibility | Authorization and disclosure decisions |
+| D-09 Evidence, Knowledge & Evaluation | Public claims, research records, evaluations, methods, corrections, and source context | Evidence ownership, evaluation methods, and epistemic findings |
+| D-10 Model Execution & Compute Integrations | Public execution capability/provider references and attributed execution records | Execution provider claims and execution results |
+| D-11 Governance & Institutional Continuity | Public policy versions, governance records, and institutional notices | Governance and policy authority |
+
+D-06 MAY maintain index-specific identifiers and derived relationships. It MUST NOT:
+- mint or redefine canonical model, version, artifact, archive, or evidence identities;
+- change admission or preservation state;
+- assert publisher authenticity or artifact integrity;
+- grant rights or public disclosure permission;
+- convert a provider advertisement into proof of execution capability;
+- turn index ranking into a curation or governance decision.
+
+## 69. Identity-aware indexing and relationship handling
+
+### 69.1 Preserve distinct record types
+
+Discovery must distinguish at least:
+- Model;
+- Model Version;
+- Artifact;
+- Derivative Artifact;
+- Publisher and Publisher Claim;
+- Release Assertion;
+- Core Archive Record;
+- Historical Registry Record;
+- Evidence and Evaluation Record;
+- Preservation Copy and Retrieval Observation;
+- External source/reference;
+- Execution capability or provider listing.
+
+A result may display a grouped view for usability, but the underlying record types and relationships must remain inspectable.
+
+### 69.2 Aliases and names
+
+An index may support:
+- alternate model names;
+- publisher and organization aliases;
+- repository names and paths;
+- historical names;
+- transliterations and language variants;
+- community terminology and common abbreviations.
+
+Alias matching MUST NOT merge two identities solely because their names are similar. The index must retain whether an alias is source-declared, independently observed, inferred, or disputed.
+
+### 69.3 Duplicate detection and entity resolution
+
+An index may identify likely duplicate records or equivalent references, but it must distinguish:
+- exact same artifact bytes under a shared integrity reference;
+- different acquisition records for the same bytes;
+- different versions of one model;
+- forks and derivatives;
+- repackaged artifacts;
+- similarly named but unrelated models;
+- uncertain or disputed relationships.
+
+A deduplication decision in an index is a search convenience, not canonical identity resolution. The original source records and acquisition/provenance relationships remain accessible.
+
+### 69.4 Derivatives and lineage
+
+Derived or quantized models may be grouped under a source model for navigation, but each derivative remains a distinct artifact/model-version subject according to canonical identity records.
+
+A derivative MUST NOT inherit from its source:
+- archive admission;
+- preservation status;
+- rights or redistribution permission;
+- publisher authenticity;
+- integrity findings;
+- evaluation results;
+- safety or execution claims.
+
+The index may display lineage only with the relation type and its evidence status.
+
+### 69.5 Historical and representative discovery
+
+Discovery SHOULD provide ways to find historically significant, discontinued, superseded, or underrepresented models without requiring popularity or current activity.
+
+Recency and popularity may be useful query modes, but they must not be the only discovery path or silently dominate general search. Historical Registry records should be distinguishable from Core-preserved files and external-only references.
+
+## 70. Search, filtering, and result semantics
+
+### 70.1 Query interpretation
+
+A search implementation MAY support lexical, semantic, structured, graph, or hybrid retrieval. Regardless of method:
+- the query interpretation and active filters must be inspectable where material;
+- semantic similarity must not be presented as identity equivalence;
+- an inferred match must not become a canonical relationship;
+- unsupported query features must be disclosed rather than silently ignored;
+- query failure or partial index availability must be distinguishable from zero matching records.
+
+### 70.2 Filters and facets
+
+Indexes SHOULD support relevant filters where source data permits, including:
+- model/version/artifact record type;
+- publisher/source;
+- architecture or model family;
+- modality and task;
+- release/version and date context;
+- Core Model Collection versus Historical Registry;
+- admission and preservation dimensions;
+- current retrieval/availability observations;
+- integrity/provenance status;
+- rights and public-download restrictions;
+- language, license assertion, and evidence/evaluation availability.
+
+A filter MUST NOT treat unknown as false or as a positive match without an explicit query rule. For example, “rights unknown” is not equivalent to “redistributable.”
+
+### 70.3 Search result status presentation
+
+At minimum, a result view must distinguish:
+- record exists in this index;
+- canonical record is known or unresolved;
+- Core admission or Historical Registry inclusion;
+- file preservation scope;
+- current copy/retrieval observations and freshness;
+- integrity status and checked scope;
+- publisher/release provenance status;
+- rights and access restrictions;
+- source/index freshness and known coverage limitations.
+
+The interface may summarize these dimensions, but a single “verified” or “available” badge MUST NOT conceal material differences. Unknown, stale, disputed, restricted, and not-assessed states must remain distinguishable.
+
+### 70.4 Empty and partial results
+
+An empty result set means only that the queried index returned no matching records under the stated query, filters, access context, and snapshot. It does not prove non-existence.
+
+A partial result set may arise from:
+- incomplete source ingestion;
+- unavailable source domains;
+- access restrictions;
+- query feature limitations;
+- stale index snapshots;
+- pagination or resource limits;
+- source conflicts or unresolved entity matching.
+
+Where material, the index SHOULD expose these conditions and provide a way to inspect source coverage or use another index/direct source.
+
+## 71. Ranking, neutrality, and manipulation resistance
+
+### 71.1 Ranking is not truth or quality
+
+Ranking may optimize relevance, freshness, historical significance, diversity, popularity, user preference, or another declared objective. The chosen objective MUST be identifiable.
+
+A high-ranked result does not imply:
+- superior model quality;
+- safer behavior;
+- authenticity;
+- Core admission;
+- better preservation;
+- greater rights certainty;
+- independent corroboration.
+
+### 71.2 Multiple ranking modes
+
+An index SHOULD support more than one useful ordering mode where feasible, such as:
+- relevance to query;
+- recent activity/release;
+- historical significance or curated collection;
+- popularity/usage signals;
+- alphabetical or stable identifier order;
+- user-selected filters without opaque personalization.
+
+The availability of a mode does not imply its neutrality. Its basis and limitations should be stated.
+
+### 71.3 Sponsored and promoted content
+
+If sponsored, paid, or operator-promoted entries are ever supported:
+- they MUST be clearly distinguished from organic results;
+- the sponsor or promoting party and material relationship MUST be disclosed;
+- payment MUST NOT be presented as evidence of quality, authenticity, admission, or preservation;
+- sponsored placement MUST NOT silently override explicit user filters or safety/disclosure restrictions.
+
+This contract does not require advertising or sponsored placement.
+
+### 71.4 Poisoning and coordinated manipulation
+
+Indexes must anticipate:
+- fabricated or duplicated submissions;
+- keyword stuffing and metadata spam;
+- fake popularity and engagement;
+- Sybil accounts and coordinated endorsements;
+- forged source links or provenance;
+- selective omission or suppression;
+- malicious aliases and identity collisions;
+- ranking manipulation through repeated submissions;
+- stale or replayed announcements;
+- malicious records crafted to exploit parsers or query systems.
+
+Controls SHOULD include source attribution, rate/resource limits, anomaly detection, provenance-aware ranking, duplicate-aware signals, independent source comparison, and transparent correction mechanisms.
+
+No single reputation score, source allowlist, or popularity signal should silently become universal truth. Mitigations must preserve legitimate pseudonymous participation and avoid treating unfamiliar sources as inherently malicious.
+
+## 72. Freshness, coverage, and disagreement
+
+### 72.1 Freshness dimensions
+
+An index MUST distinguish, where available:
+- index snapshot creation/update time;
+- last successful synchronization with each source;
+- source record's own update/assertion time;
+- last observation time for time-sensitive status;
+- time at which a derived status was assessed;
+- known synchronization delay or failure.
+
+A recently rebuilt index may still contain stale source records. Index freshness is not equivalent to source freshness.
+
+### 72.2 Coverage
+
+An index SHOULD describe:
+- source domains and source classes covered;
+- record types and fields supported;
+- geographic, language, or ecosystem scope where relevant;
+- known exclusions and restricted sources;
+- ingestion failures and unavailable sources;
+- known gaps and unresolved identity mappings.
+
+Coverage statements are scoped declarations, not proof of complete ecosystem coverage.
+
+### 72.3 Conflicting indexes
+
+When indexes disagree:
+- preserve the index identities and snapshots involved;
+- compare source records, freshness, transformations, and coverage;
+- do not automatically treat the larger, older, newer, or official index as authoritative;
+- allow users and independent clients to inspect the differences;
+- refer canonical questions to the owning domain's records and evidence.
+
+A conflict may result from different scope, timing, disclosure policy, ranking, or source interpretation rather than malicious behavior.
+
+### 72.4 Stale or unavailable sources
+
+If a source becomes unavailable:
+- retain the last known source reference and its time context;
+- mark source-derived fields as stale or unverified as appropriate;
+- do not silently promote cached values into current facts;
+- preserve the index's historical snapshot where policy permits;
+- rebuild or refresh when a valid source becomes available.
+
+## 73. Independent operation, export, and federation
+
+### 73.1 Independent index operation
+
+An independent operator must be able to build a useful index without permission from the official Hub, subject to applicable disclosure and access rules.
+
+The architecture SHOULD support:
+- published record and query semantics;
+- portable source references and canonical identities;
+- exportable index data and provenance;
+- independent rebuilding and replacement;
+- multiple index operators and implementations;
+- direct links to canonical records and source evidence;
+- interoperability without a single mandatory index registry.
+
+### 73.2 Export
+
+Index export SHOULD include:
+- index identity and declared scope;
+- snapshot/version and source freshness;
+- indexed records and canonical references;
+- field mappings and transformation metadata;
+- ranking configuration or declared ranking method;
+- provenance and known limitations;
+- disclosure-safe data only;
+- export completeness and unsupported-field declarations.
+
+Exporting an index does not transfer authority over canonical source records or grant permission to disclose restricted source data.
+
+### 73.3 Rebuild and replacement
+
+An index MUST be replaceable without changing canonical model/artifact identities or archive decisions.
+
+A rebuild SHOULD be testable against:
+- source coverage;
+- identity/alias resolution;
+- relationship preservation;
+- disclosure filtering;
+- freshness behavior;
+- known omissions;
+- query behavior and ranking declarations.
+
+Different implementations may produce different result ordering while remaining semantically conformant, provided they preserve record distinctions, source attribution, status dimensions, and disclosure constraints.
+
+### 73.4 Federation and cross-index search
+
+Federated discovery MAY query multiple indexes or exchange references. It MUST preserve the identity and provenance of each contributing index and avoid presenting merged results as if they came from one complete authoritative source.
+
+Federation SHOULD:
+- retain per-index freshness and coverage;
+- identify duplicate candidates without erasing source-specific records;
+- disclose conflicting metadata and ranking;
+- apply privacy and disclosure limits;
+- avoid allowing one index to rewrite another index's source claims.
+
+A federated result set is a combined view, not a consensus authority.
+
+## 74. Privacy, disclosure, and access control
+
+1. D-06 may index only fields that are public or explicitly authorized for the relevant audience and purpose.
+2. Restricted evidence, personal data, private submissions, credentials, and confidential operational details MUST NOT enter public projections merely because they are present in a source record.
+3. Search snippets, embeddings, autocomplete, facets, cached copies, and analytics are all disclosures and must follow the same applicable policy.
+4. A field omitted from public search may still exist in a restricted canonical record; its absence from search must not be presented as non-existence.
+5. Access-controlled indexes must not leak restricted record existence, sensitive field values, or private query context through timing, facets, counts, suggestions, or error messages beyond what policy permits.
+6. Personalization and query analytics SHOULD minimize retained user data and MUST follow declared privacy policy.
+7. Index export and federation must apply disclosure filtering before data leaves the authorized boundary.
+8. A restriction or correction to a source field must propagate to derived projections within a policy-defined process, while preserving lawful audit/history without exposing restricted content.
+
+## 75. Canonical operations and interface responsibilities
+
+| Operation | Owner | Purpose | Required semantic result |
+|---|---|---|---|
+| RegisterIndex | D-06 | Register an index identity, operator, scope, and declared capabilities. | Index record; no canonical archive authority. |
+| DeclareIndexCoverage | D-06 | Publish source classes, record types, fields, and known gaps. | Versioned coverage declaration. |
+| IngestSourceRecord | D-06 | Ingest an eligible canonical or external source record. | Attributed projection with source/version/time context. |
+| UpdateIndexProjection | D-06 | Refresh or replace a derived projection. | New projection version; source history retained. |
+| RecordIndexingProvenance | D-06 | Record transformations, mapping, normalization, and source attribution. | Provenance linked to fields/records as material. |
+| SearchRecords | D-06 | Query an index under declared filters and ranking mode. | Results with index/snapshot/freshness/source context. |
+| ExplainSearchResult | D-06 | Explain match, ranking mode, and source context where supported. | Explanation with known limitations; no unsupported certainty. |
+| GetIndexFreshness | D-06 | Inspect synchronization and source freshness. | Per-source/index freshness view. |
+| GetIndexCoverage | D-06 | Inspect declared coverage and known omissions. | Scoped coverage declaration and observed ingestion gaps. |
+| CompareIndexViews | D-06 | Compare snapshots or independent index results. | Differences with source and time context; no forced consensus. |
+| ExportIndexData | D-06 | Export a disclosure-safe portable index representation. | Export with scope, provenance, freshness, and limitations. |
+| RebuildIndex | D-06 | Rebuild from eligible source records. | New index snapshot with conformance evidence. |
+| PublishIndexCorrection | D-06 | Correct an indexing/mapping/ranking error. | Append correction and reprocessing lineage. |
+| RequestSourceCorrection | D-06 to source-owning domain | Ask the canonical owner to correct a source record. | Request reference; D-06 cannot edit the source record. |
+
+D-06 operations MUST NOT mutate canonical records owned by other domains. If a source record is wrong, D-06 may correct its projection and submit a correction request to the canonical owner, but it must not rewrite the source record.
+
+## 76. Index lifecycle and state transitions
+
+| Transition/action | Trigger | Authority | Preconditions | Required effects and evidence |
+|---|---|---|---|---|
+| Index declared | Operator establishes a discovery service | Index operator / D-06 record | Identity, purpose, scope, and operator attribution available | Register index and initial coverage/capability declaration. |
+| Source connected | A source is configured for ingestion | Index operator | Source access and disclosure conditions checked | Record source identity, access scope, and sync method. |
+| Record ingested | Eligible source record received | D-06 | Source type, provenance, and disclosure eligibility assessed | Create projection with source/version/time context. |
+| Projection updated | Source record changes or mapping is revised | D-06 | New source version or transformation identified | Append/replace projection version; retain lineage. |
+| Snapshot published | Index state is made available | D-06/operator | Snapshot scope and freshness known | Publish snapshot identity, coverage, and limitations. |
+| Stale/degraded | Source sync fails, freshness expires, or coverage degrades | D-06 assessment | Failure/age evidence available | Mark affected source/projection freshness; preserve last-known values as historical. |
+| Conflict detected | Indexes or sources disagree | D-06 | Conflicting records and scopes identified | Preserve both views and compare provenance; no automatic authority selection. |
+| Correction requested | Canonical source appears erroneous | D-06 | Source owner and correction evidence identified | Send correction request; retain local projection status. |
+| Projection corrected | Source correction or index mapping correction accepted | D-06 or source owner within own authority | Corrected source/version or mapping rationale available | Publish new projection and correction lineage. |
+| Rebuilt/replaced | Operator rebuilds or changes implementation | Index operator | Source/export data and mappings available | New snapshot; canonical identities and decisions unchanged. |
+| Index retired | Operator ceases operation | Index operator | Retirement status and final export/notice where feasible | Preserve historical index identity/snapshots where policy permits; no effect on source records. |
+
+A failure to ingest, query, or refresh MUST NOT be interpreted as a source record being deleted or a model no longer existing.
+
+## 77. Conflict, partial, and failure semantics
+
+Implementations MUST handle at least:
+
+- Source record exists but is not indexed: index omission is not evidence of non-existence.
+- Index result has no canonical record reference: mark it as an external/unresolved record, not as a Tessera archive record.
+- Index is stale while the canonical source has changed: expose freshness and do not claim current source status.
+- Source is unavailable: retain last-known data with its observation time and stale status.
+- Two indexes map the same name to different models: preserve the conflict; do not merge by name alone.
+- One index merges a derivative with its base model: preserve source records and expose the index's grouping as a derived view, not canonical identity.
+- Duplicate submissions inflate popularity: ranking should use declared duplicate-aware and abuse-aware policy; retain provenance.
+- Ranking is manipulated by coordinated accounts: expose relevant uncertainty and avoid treating activity volume as independent corroboration.
+- Sponsored result appears: identify sponsorship and promoting party distinctly from organic ranking.
+- Restricted evidence appears in a public source feed: apply D-08 disclosure policy before indexing or generating snippets/embeddings.
+- Rights are unknown: do not display a positive redistribution claim or infer download permission.
+- Admission state changes: refresh the projection from D-01; D-06 does not make the decision.
+- Preservation state changes: refresh from D-04 and retain observation freshness; index presence is not proof.
+- Integrity finding conflicts: expose the scoped finding and source; do not replace it with a ranking or popularity score.
+- Search backend partially unavailable: distinguish partial service from an empty result set.
+- Query parser does not support a requested operator: disclose unsupported behavior rather than silently dropping it.
+- Pagination or resource limits truncate results: disclose continuation/limit semantics where material.
+- Export omits unsupported fields: state the omissions and preserve references where possible.
+- Rebuild changes ranking: retain the new ranking method/version and avoid rewriting the historical snapshot.
+- Correction affects derived fields: update projections and preserve correction lineage; request canonical correction where necessary.
+- Federated indexes disagree: retain per-index source/freshness and do not manufacture consensus.
+- Index operator retires: independent indexes and canonical source records remain unaffected.
+
+## 78. Required conformance cases
+
+An implementation conforming to this contract must demonstrate at least:
+
+| Case | Expected behavior |
+|---|---|
+| Independent index built from exported records | Reproduces canonical identities and typed relationships within declared export scope. |
+| Index is replaced | Canonical model/artifact identities and archive decisions remain unchanged. |
+| Record exists but is omitted | Search absence is not represented as proof of non-existence. |
+| Index contains external unresolved record | It is not presented as a canonical Tessera archive record. |
+| Index has stale source data | Source/index freshness is visible; cached data is not called current. |
+| Source unavailable | Last-known data is time-qualified and stale/unknown as appropriate. |
+| Same name used by distinct models | Identity collision is preserved and not silently merged. |
+| Alias maps to a model | Alias source and epistemic status are retained. |
+| Derivative grouped with source | Grouping does not transfer identity, admission, rights, or verification. |
+| Core admission changes | D-06 reflects the D-01 record; it cannot create or reverse admission. |
+| Preservation observation changes | D-06 reflects D-04 freshness and scope; it cannot claim permanent availability. |
+| Integrity mismatch recorded | Search does not hide or override it with popularity/ranking. |
+| Rights unknown | Search does not infer public redistribution permission. |
+| Restricted evidence in source feed | Public index, snippets, facets, and embeddings do not expose restricted fields. |
+| Two indexes disagree | Both index views and provenance remain inspectable. |
+| Ranking manipulated | Abuse controls and ranking provenance expose relevant limitations; no canonical truth is inferred. |
+| Sponsored result | Sponsorship is visibly distinguished from organic relevance. |
+| Query feature unsupported | Client receives explicit unsupported/partial semantics, not a misleading empty result. |
+| Search service partially unavailable | Partial service is distinguishable from zero matches. |
+| Export loses unsupported fields | Export reports omissions and retains source references where possible. |
+| Index rebuilt with changed ranking | New snapshot/method is identified; old snapshot history remains. |
+| Correction requested from source owner | D-06 cannot mutate the canonical source record. |
+| Federated results merged | Per-index identity, source, freshness, and disagreement are retained. |
+| Index operator retires | Canonical records and independent indexes remain usable. |
+
+## 79. Traceability
+
+This contract primarily supports:
+
+- **IDX-001:** discovery remains separable from storage and preservation.
+- **IDX-002:** indexes are independently buildable, exportable, and replaceable without changing canonical identities.
+- **IDX-003:** results distinguish record existence, preservation, availability, verification, and access restrictions.
+- **IDX-004:** source, freshness, coverage, and verification limitations remain inspectable; index presence is not authoritative proof.
+- **UX-001 / UX-002 / UX-003 / UX-005 / UX-006:** accessible discovery through replaceable Hub/CLI/client interfaces with equivalent semantics and portability.
+- **ARCH-001 / ARCH-004 / ARCH-006 / ARCH-007:** distinction between Core and Historical Registry, orthogonal status, evidence-backed selection, and representative historical coverage.
+- **IDV-001–IDV-005:** canonical identity and provenance remain outside index authority; independent verification is supported.
+- **ART-003 / ART-004 / ART-005:** derivative lineage, rights separation, and explicit missing/restricted components.
+- **STR-001–STR-004 / STR-007:** discovery does not depend on a single provider and accurately reflects copy/retrieval evidence and limitations.
+- **PRT-001 / PRT-002 / PRT-006:** no mandatory central index, portable records, and independent conformance.
+- **SEC-001 / SEC-004 / SEC-005 / SEC-006:** untrusted index operators, privacy-preserving participation, disclosure limits, and honest failure behavior.
+- **EVD-001 / EVD-002 / EVD-003 / EVD-005:** attributed claims, provenance, corrections, and conflicting findings.
+- **GOV-003 / GOV-004:** resistance to capture and transparency around conflicts and influence.
+
+No new requirement identifiers are introduced. The existing IDX requirements are the direct traceability anchors; any additional requirements must be reconciled against the matrix before IDs are assigned.
+
+## 80. Open design and technical decisions
+
+The following remain open:
+- search retrieval approach (lexical, semantic, structured, graph, hybrid, or combinations);
+- ranking objectives, personalization policy, and explainability depth;
+- index federation and source synchronization mechanisms;
+- index snapshot and export representation;
+- alias/entity-resolution methods and confidence handling;
+- duplicate and spam detection techniques;
+- query privacy and analytics retention policy;
+- freshness windows and source-specific synchronization expectations;
+- multilingual tokenization, normalization, and relevance evaluation;
+- public versus restricted index separation;
+- ranking audit and independent comparison procedures;
+- scale, latency, availability, and resource limits;
+- search quality and accessibility evaluation methodology.
+
+These decisions must be evaluated against interoperability, privacy, independence, correctness, and user autonomy. No search engine, ranking model, vector database, index protocol, or hosting provider is selected here.
+
+## 81. Status and limitations
+
+This contract defines the semantic responsibilities and guarantees of discovery and indexing. It does not claim that any current Tessera index is complete, neutral, fresh, independently operated, or resistant to manipulation.
+
+The key guarantee is bounded authority: an index may help users find records and explain its own view, but canonical identity, archive admission, preservation, integrity, provenance, rights, disclosure, and execution remain owned by their respective domains.
+
+The next contract family should address **Protocol & Decentralized Coordination**, defining how independent participants exchange records, coordinate discovery and preservation activity, handle partitions and conflicts, and remain interoperable without a mandatory central service.
