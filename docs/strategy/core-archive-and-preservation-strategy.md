@@ -2771,3 +2771,22 @@ Strategic principles:
 
 These principles do not require Tessera to treat all claims as equally credible, guarantee preservation of every dissenting work, or establish a separate approval path based solely on contrarian status. Preservation decisions should remain evidence-informed and consistent with the archive's published criteria.
 
+## Long-Term Scientific & Historical Significance Assessment
+
+Tessera's preservation decisions should consider the scientific, technical, and historical significance of models independently from popularity, download counts, commercial success, or short-term attention. The archive should represent meaningful stages in the development of AI models and their surrounding research and engineering practices, including work whose significance becomes clear only in retrospect.
+
+Strategic principles:
+
+1. Assess scientific, technical, and historical significance independently from popularity, downloads, market share, or commercial success.
+2. Consider contributions to the development of architectures, algorithms, training methods, evaluation practices, tools, and broader research directions.
+3. Document claimed direct and indirect influence, distinguishing verifiable evidence from inference, attribution, and disputed interpretation.
+4. Consider transitional models, unsuccessful experiments, and abandoned approaches when they provide meaningful historical or technical insight.
+5. Recognize that a model's long-term significance may not be knowable at the time it first appears.
+6. Allow historical and significance assessments to be revisited as new evidence and understanding emerge, while preserving earlier assessments and their context.
+7. Preserve the rationale for material preservation decisions, including decisions not to include a candidate in the Core Model Collection, subject to appropriate review and disclosure limits.
+8. Avoid reducing significance to a single universal numerical score or ranking.
+9. Consider diversity across research fields, technical approaches, communities, geographic regions, and development contexts so that the archive does not merely reproduce existing concentrations of visibility and resources.
+10. Keep historical significance distinct from model quality, safety, provenance authenticity, file integrity, licensing status, and permission to redistribute.
+
+These principles do not establish a fixed significance formula, mandatory weighting system, or guarantee that every historically relevant model can be preserved. They guide a plural, evidence-informed archive whose judgments can be explained and reconsidered over time.
+
