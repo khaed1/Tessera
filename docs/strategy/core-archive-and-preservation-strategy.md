@@ -3037,6 +3037,25 @@ Strategic principles:
 
 This section applies resource transparency to individual models and their workloads. It complements the broader Resource Efficiency and Environmental Sustainability principles, which address Tessera's infrastructure and operational footprint, and does not prescribe a benchmark, energy-accounting method, hardware baseline, efficiency score, or universal comparison standard.
 
+## Model Portability & Deployment Independence
+
+Tessera should preserve and promote the ability to move model artifacts and their associated technical context between independently operated environments, runtimes, and providers where technically and legally feasible. Portability is a practical capability with limits, not a guarantee that every model can run everywhere or behave identically across deployments. It should reduce avoidable provider and platform lock-in while preserving model identity, integrity, provenance, and user choice.
+
+Strategic principles:
+
+1. Preserve original model artifacts and distinguish them from provider-specific packages, converted copies, optimized builds, and deployment-specific derivatives. Do not make a platform-bound representation the only preserved form where the original can lawfully and practically be retained.
+2. Document environment-specific assumptions and dependencies that materially affect portability, including runtime requirements, libraries, drivers, hardware features, proprietary components, service APIs, and external accounts where known.
+3. Support movement between runtimes, hardware environments, and service providers where feasible, while making clear which portability claims are tested, documented by a publisher, inferred, or unverified.
+4. Record required conversions, adaptations, configuration changes, and replacement components when moving a model. Link each transformed artifact to its source identity and preserve the transformation history and relevant tool versions.
+5. Distinguish portability of model files from portability of configuration, tokenizer and auxiliary components, execution workflows, service integrations, and observed behavior. A successful file transfer does not establish that the complete deployment or its behavior has been reproduced.
+6. Preserve relevant metadata, provenance, integrity evidence, licensing information, and verification history across supported transfers and conversions; do not silently discard context when changing platforms.
+7. Avoid making model identity, access to preserved artifacts, or the ability to use independent tools depend on a single account, API, runtime vendor, compute provider, or Tessera-operated service.
+8. Where full portability is prevented by technical, contractual, licensing, or legal constraints, document the specific limitation and its practical consequences rather than implying that portability exists.
+9. Do not assume that execution across different environments will produce identical outputs or performance. Record material differences in hardware, runtime, precision, configuration, and surrounding services where comparisons are made.
+10. Keep first-party deployment and execution integrations optional; users and independent operators should be able to use compatible external tools and environments without being forced into Tessera's own execution services.
+
+This principle complements Knowledge and Toolchain Independence, Long-Term Format and Standards Obsolescence Independence, Long-Term Model Runtime and Execution Environment Independence, Model Completeness and Reproducibility, and Model Accessibility and Practical Usability. It focuses specifically on the ability to move and redeploy models and their relevant context across environments, rather than repeating general compatibility or usability requirements. It does not mandate a model format, runtime, container system, conversion tool, portability certification, or guarantee of universal or lossless portability.
+
 ## Model Accessibility & Practical Usability
 
 Tessera should help users understand not only whether model artifacts are preserved and retrievable, but also what is practically required to use them. File availability, technical compatibility, operational usability, and suitability for a particular user or task are distinct conditions and should be represented separately. The goal is to reduce avoidable barriers without promising that every model can run on every device or that Tessera must provide all execution infrastructure itself.
