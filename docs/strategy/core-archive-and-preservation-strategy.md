@@ -2885,3 +2885,21 @@ Strategic principles:
 
 These principles do not establish that all local or traditional knowledge may be archived or made public. Preservation and access must remain sensitive to applicable rights, consent, privacy, community protocols, and the limits of available evidence.
 
+## Knowledge Diversity & Archive Representation Bias
+
+Tessera should examine whether its archive meaningfully represents the diversity of knowledge and AI development, or whether its discovery channels, selection practices, and preservation decisions reproduce existing concentrations of institutional visibility, funding, language, geography, and commercial influence. Representation should be assessed transparently without reducing preservation to quotas or treating all candidates as equivalent.
+
+Strategic principles:
+
+1. Monitor disparities in the representation of scientific and technical fields, languages, geographic regions, institutions, communities, and development contexts across the archive.
+2. Do not treat the current volume of representation as evidence of a field's scientific, technical, or historical importance.
+3. Document potential sources of bias in discovery channels, available evidence, eligibility assessments, selection criteria, and preservation decisions.
+4. Consider smaller, emerging, specialized, and underfunded research areas that may receive limited commercial attention or institutional visibility.
+5. Avoid allowing the publication capacity, marketing reach, or resources of prominent institutions to dominate the archive's composition.
+6. Distinguish an actual shortage of preserved models from a shortage of discoverable candidates, accessible evidence, or reliable historical records in a particular field or community.
+7. Reassess representation periodically as the ecosystem and available evidence change, while retaining prior assessments, decisions, and their rationale.
+8. Do not impose fixed numerical quotas or superficial parity targets at the expense of evidence quality, preservation significance, rights, or feasibility.
+9. Make known representation gaps, limitations, and potential biases visible to users and researchers, and avoid presenting the archive as exhaustive or inherently neutral.
+10. Protect preservation decisions from undue commercial, political, institutional, or funding pressure, and document material influences or conflicts where appropriate.
+
+These principles do not establish a universal diversity score, mandatory quotas, or a fixed taxonomy of knowledge domains and communities. They guide an evidence-informed, transparent, and revisable approach to archive representation while preserving the distinction between representation goals and individual preservation eligibility.
