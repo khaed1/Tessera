@@ -520,3 +520,497 @@ These choices must be evaluated against the semantic requirements, threat model,
 This document establishes an initial semantic contract baseline and a detailed first contract for Artifact Identity & Manifest. It does not claim that the contract has been implemented, tested against a running network, or validated against every existing deployment or smart contract.
 
 The rules are intentionally technology-neutral. The next review should focus on semantic gaps, edge cases, and cross-contract consistency before any physical schema or wire format is designed.
+
+
+# Contract 2 — Evidence & Provenance
+
+## 10. Purpose and scope
+
+This contract defines how Tessera represents claims, evidence, sources, provenance relationships, verification activities, findings, uncertainty, disputes, corrections, and disclosure constraints.
+
+Its central purpose is to prevent a common category error: **the existence of evidence is not the same as the truth of a claim, and the existence of a signed or preserved record is not the same as independent verification.**
+
+The contract applies across artifact intake, publisher/release verification, archive admission, preservation observations, discovery, evaluation, execution, governance, and long-term historical interpretation.
+
+It defines shared semantics. It does not select a signature format, trust framework, timestamp authority, evidence graph implementation, cryptographic primitive, database, or protocol.
+
+## 11. Accepted strategic constraints
+
+The contract preserves the following established directions:
+
+1. Claims, observed facts, source assertions, inferences, evaluations, opinions, and unresolved disputes remain distinguishable.
+2. Evidence retains its source, context, time information, processing history, and known limitations.
+3. Corrections and reassessments add traceable history; they do not silently replace earlier evidence or interpretations.
+4. Conflicting, negative, inconclusive, minority, and historically superseded findings may remain preserved without implying endorsement.
+5. Provenance is distinct from byte integrity, publisher authenticity, rights, safety, and archive admission.
+6. Multiple copies of the same claim do not automatically constitute independent corroboration.
+7. Evidence and personal data may be restricted; preservation does not imply public disclosure.
+8. Source disappearance, key compromise, tool obsolescence, and uncertainty must not silently erase the historical record.
+9. No single evaluator has exclusive authority over scientific, historical, or behavioral truth.
+10. Independent implementations must be able to inspect relevant evidence and its limitations without depending exclusively on the official Hub.
+
+## 12. Canonical concepts and record types
+
+### 12.1 Claim
+
+A **Claim** is an attributable proposition about a subject, event, relationship, property, or interpretation.
+
+Examples include:
+- a publisher claims that a release was published by a particular organization;
+- a manifest declares that a package includes a tokenizer;
+- an operator claims to retain a complete copy;
+- a verifier reports that retrieved bytes match a stated fingerprint;
+- a researcher reports a benchmark result under specified conditions;
+- a participant alleges that a publisher key was compromised.
+
+A Claim MUST be represented as an assertion by a source, not silently converted into a verified fact.
+
+A Claim SHOULD identify:
+- stable claim identity;
+- proposition or structured assertion;
+- subject and scope;
+- claimant/source reference;
+- claim type and epistemic category;
+- supporting evidence references, if any;
+- asserted time context;
+- creation/recording context;
+- applicable limitations and disclosure classification.
+
+### 12.2 Evidence Record
+
+An **Evidence Record** represents material or information offered to support, challenge, contextualize, or interpret a claim.
+
+Evidence may include:
+- original publisher statements or release pages;
+- signed statements, attestations, or key records;
+- captured documents, metadata, manifests, or repository records;
+- artifact bytes and fingerprint results;
+- logs, measurements, observations, and retrieval receipts;
+- independent reports, research, or expert assessments;
+- archived snapshots or historical references;
+- testimony or participant reports;
+- tool outputs and reproducibility packages.
+
+An Evidence Record MUST describe what the evidence actually is and how it was obtained. It MUST NOT assert that its associated claim is true merely because the evidence was retained.
+
+### 12.3 Source Record
+
+A **Source Record** identifies the origin or channel from which a claim or evidence item was obtained. A source may be a person, organization, publisher account, repository, website, device, operator, software tool, dataset, external service, or another evidence record.
+
+Source identity and real-world identity are not synonymous. Anonymous or pseudonymous sources MAY be represented where policy permits, with uncertainty and attribution limits explicit.
+
+A Source Record SHOULD distinguish:
+- source identifier or pseudonymous reference;
+- source type;
+- asserted identity versus independently verified identity;
+- control or ownership evidence, if relevant;
+- source location/channel and capture context;
+- known dependencies or affiliations relevant to independence;
+- validity period or observation period;
+- confidence and limitations of source attribution;
+- disclosure restrictions.
+
+### 12.4 Provenance Relationship
+
+A **Provenance Relationship** records how a claim, evidence item, artifact, or finding relates to another record.
+
+Examples include:
+- asserted-by;
+- published-at;
+- captured-from;
+- derived-from;
+- copied-from;
+- observed-by;
+- measured-by;
+- verified-against;
+- supports;
+- contradicts;
+- contextualizes;
+- corrects;
+- supersedes;
+- disputes;
+- reinterprets.
+
+Relationships MUST be typed and attributable. The existence of a relationship is itself a recordable assertion and may be disputed.
+
+### 12.5 Verification Activity
+
+A **Verification Activity** records an attempt to assess a claim or evidence item using a stated procedure, source set, method, tool, and scope.
+
+It SHOULD identify:
+- activity identity;
+- target claim/evidence and exact subject scope;
+- verifier or responsible process;
+- method and version;
+- tools and relevant versions;
+- inputs and references;
+- preconditions and limitations;
+- start/completion time context, if known;
+- result and supporting output evidence;
+- whether the activity was complete, partial, interrupted, or inconclusive.
+
+A verification activity is a historical event. A later tool or method may produce a different finding without erasing the earlier activity.
+
+### 12.6 Finding
+
+A **Finding** is the conclusion reported by an identified assessor or verification process about a defined claim and scope, based on stated evidence and method.
+
+A Finding MUST:
+- identify the claim or question assessed;
+- state its exact scope;
+- identify the evidence and method used;
+- identify the assessor or process;
+- state the result and limitations;
+- preserve relevant time context;
+- distinguish the assessor's conclusion from the underlying source assertions.
+
+A Finding is not universal truth. Its authority is bounded by its method, evidence, competence, scope, and disclosure constraints.
+
+### 12.7 Dispute and Correction Records
+
+A **Dispute Record** records a challenge to a claim, evidence item, source attribution, finding, or relationship. It MUST identify what is challenged, who or what raised the challenge, the grounds where available, and the scope of the challenge.
+
+A **Correction Record** records a correction, clarification, withdrawal, or reassessment of an earlier record. It MUST reference the affected record and preserve the prior content or a stable reference to it, subject to applicable lawful disclosure restrictions.
+
+A dispute is not proof that the disputed claim is false. A correction does not automatically erase the earlier record.
+
+## 13. Evidence classification and epistemic status
+
+### 13.1 Claim categories
+
+Implementations SHOULD distinguish at least:
+
+| Category | Meaning |
+|---|---|
+| Source assertion | A proposition stated by its source, without independent confirmation implied. |
+| Direct observation | A recorded observation by an identified observer or process, within a stated context. |
+| Measurement | A result produced by a specified measurement procedure. |
+| Inference | A conclusion derived from other claims or evidence; inference steps must be inspectable where feasible. |
+| Evaluation | A judgment under an identified method or criteria. |
+| Opinion / interpretation | An explicitly interpretive or subjective position. |
+| Testimony / report | A statement by a person or participant, with attribution and corroboration limits. |
+| Disputed claim | A claim for which a material challenge has been recorded. |
+| Historical claim | A claim about a past state or event, including one no longer current. |
+
+These categories are not a simple ranking from weak to strong. A direct observation may be inaccurate; a well-supported inference may be stronger than an isolated observation. Assessment must account for source, method, scope, and corroboration.
+
+### 13.2 Evidence quality is multidimensional
+
+Tessera MUST NOT compress evidence quality into one universal confidence number or a binary trusted/untrusted flag.
+
+Where relevant, an assessment SHOULD consider separate dimensions:
+
+- source attribution and identity assurance;
+- directness and proximity to the claimed event;
+- integrity and completeness of the retained evidence;
+- method validity and reproducibility;
+- temporal relevance and freshness;
+- independence from other evidence;
+- consistency with other observations;
+- known conflicts, incentives, or limitations;
+- scope match between evidence and claim;
+- chain-of-custody continuity.
+
+A domain MAY provide a summary assessment, but it MUST preserve the underlying dimensions and explain the summary basis. Numerical confidence scores are optional and require a documented methodology; they MUST NOT imply precision unsupported by evidence.
+
+### 13.3 Evidence status vocabulary
+
+At minimum, implementations must be able to express:
+
+- submitted;
+- captured;
+- preserved;
+- structurally validated;
+- integrity checked;
+- assessed;
+- supports;
+- contradicts;
+- partially supports;
+- inconclusive;
+- disputed;
+- superseded;
+- corrected;
+- withdrawn by source;
+- expired or stale for a stated purpose;
+- restricted;
+- unavailable;
+- unverifiable;
+- invalid;
+- not assessed.
+
+These states are not interchangeable. For example, “preserved” describes retention, not truth; “integrity checked” describes byte consistency under a method, not authenticity; and “withdrawn by source” does not mean that the historical event never occurred.
+
+## 14. Source identity, independence, and corroboration
+
+### 14.1 Source attribution
+
+A claim MUST retain the source that made it, as far as known. If the source is unknown, the record must say so.
+
+A source's asserted identity, verified identity, control of an account/key, and authority to make a particular claim MUST be separate properties.
+
+A valid signature or authenticated account may support attribution to a key/account or demonstrate control under defined conditions. It does not by itself prove:
+- the truth of the signed statement;
+- that the key holder is the real-world person or organization claimed;
+- that the signer had authority over the subject;
+- that the statement was authorized under the publisher's internal process;
+- that the artifact is safe, lawful, or suitable.
+
+### 14.2 Independence assessment
+
+Two evidence items MUST NOT be counted as independent corroboration solely because they appear at different URLs, are stored by different providers, or are submitted by different accounts.
+
+Where corroboration matters, the system SHOULD record relevant common dependencies, including:
+- shared original source or upstream announcement;
+- copied or syndicated text;
+- common ownership, control, funding, or editorial authority;
+- shared infrastructure, tooling, or data feed;
+- common signing keys or identity administration;
+- coordinated submission or operational control;
+- shared measurement environment or dataset.
+
+Independence is purpose-specific and may be unknown. The system MUST allow “independence not established” rather than assuming independence or assuming collusion.
+
+### 14.3 Evidence duplication
+
+Exact duplicate evidence may be physically deduplicated as an implementation optimization, but its distinct acquisition events, source references, timestamps, and custody paths MUST remain representable.
+
+Multiple copies of one original claim do not become multiple independent sources. Reposting or mirroring may improve availability while adding no new corroboration.
+
+## 15. Time, ordering, and historical context
+
+Evidence may contain multiple distinct time concepts:
+
+| Time concept | Meaning |
+|---|---|
+| Event time | When the source claims the underlying event occurred. |
+| Assertion time | When a source says or publishes the claim. |
+| Capture time | When evidence was acquired or observed by a participant. |
+| Processing time | When a tool or process analyzed or transformed it. |
+| Recording time | When the record was committed to a local or shared record system. |
+| Publication time | When the record became available to a stated audience. |
+| Validity interval | The period during which a claim is asserted to apply. |
+
+Rules:
+
+1. A timestamp MUST identify its meaning and source where known.
+2. A source-asserted time MUST NOT be presented as independently verified time.
+3. If time is unknown, approximate, disputed, or inferred, that status MUST be explicit.
+4. Clock synchronization or timestamp service use does not create an infallible global ordering.
+5. Causal ordering and record references SHOULD be preserved where available; timestamps alone MUST NOT be used to resolve every conflict.
+6. Later discovery of earlier evidence may change an interpretation without changing the actual historical event time.
+7. Expiry or staleness is purpose-specific. Old evidence may remain historically valuable even when it is no longer sufficient for a current operational decision.
+
+**Open design decision:** the mechanism for trusted timestamping, ordering proofs, and cross-node causal history remains deferred.
+
+## 16. Chain of custody and evidence processing
+
+Where custody matters, each acquisition or transfer SHOULD record:
+- prior evidence reference or source;
+- receiving actor/process;
+- transfer or capture method;
+- time context;
+- integrity check performed and result;
+- transformations, normalization, extraction, redaction, or format conversion;
+- tool and version used;
+- custody gaps, failures, or uncertainty.
+
+Original evidence SHOULD be retained separately from derived or processed representations when lawful and technically feasible.
+
+A processed representation MUST reference its source and transformation history. It MUST NOT be presented as the untouched original.
+
+If original evidence cannot be retained, the record MUST explain why, what was retained instead, and which verification capabilities were lost.
+
+Chain of custody is evidence about handling history, not a guarantee that the original source was truthful.
+
+## 17. Ownership and domain authority
+
+The proposed ownership allocation is:
+
+| Record / operation | Logical owner | Authority boundary |
+|---|---|---|
+| Generic Claim Record | D-09 Evidence, Knowledge & Evaluation | Registers attributed claims and their epistemic category; does not certify truth. |
+| Evidence Record and evidence lineage | D-09 | Preserves evidence, source references, context, processing history, and limitations. |
+| Source attribution assessment | D-09 for evidence context; D-03 for publisher identity/release context | Each finding is scoped to its domain; neither silently rewrites the other's record. |
+| Publisher identity and key evidence | D-03 Identity, Provenance & Release Verification | Owns canonical publisher/release identity relationships and related verification findings. |
+| Artifact integrity finding | D-03, consuming artifact bytes/observations from D-02/D-04 | Finding is bound to exact bytes, reference, method, and scope. |
+| Generic research/evaluation finding | D-09 | Owns evaluation context, result record, limitations, and reassessment history. |
+| Preservation/copy/retrieval observation | D-04 Storage, Replication & Retrieval | Owns operational observation; does not claim permanent availability. |
+| Archive admission decision | D-01 Core Archive & Preservation | Owns admission decision and rationale; consumes evidence but does not rewrite source evidence. |
+| Disclosure classification and authorization | D-08 Security, Privacy & Authorization | Owns handling policy/authorization decisions; does not alter the epistemic content of evidence. |
+| Index projection of evidence | D-06 Discovery & Indexing | Owns its projection only; it is not canonical evidence or a verification authority. |
+
+D-09 may organize and expose evidence about records owned elsewhere. It MUST NOT take over the canonical identity, admission, preservation, or authorization decisions of those domains.
+
+An owner may reject malformed or unauthorized submissions under published rules. It MUST NOT suppress a materially relevant disagreement merely because the disagreement is inconvenient or challenges a prior finding. Any moderation or disclosure restriction must be separately attributable and reviewable under applicable policy.
+
+## 18. Canonical operations and interface responsibilities
+
+| Operation | Owner | Purpose | Required semantic result |
+|---|---|---|---|
+| RegisterClaim | D-09 | Register an attributed proposition. | Claim reference and source/epistemic category, or explicit validation/authorization outcome. |
+| RegisterSource | D-09; D-03 for publisher identity | Register a source reference and known attribution context. | Source record with verified/claimed/unknown identity distinctions. |
+| CaptureEvidence | D-09, with acquisition by responsible domain | Register evidence and its acquisition context. | Evidence reference, source, scope, and custody context. |
+| LinkEvidence | D-09 | Link evidence to claims or records using typed relationships. | Attributed relationship; supports/contradicts is not inferred from mere attachment. |
+| RecordProcessing | D-09 | Record extraction, redaction, conversion, or analysis of evidence. | New derived evidence reference and transformation lineage. |
+| AssessClaim | Relevant domain assessor; D-09 for generic evidence assessment | Evaluate a claim within a defined scope. | Finding with evidence, method, assessor, limitations, and time context. |
+| VerifyPublisherRelease | D-03 | Assess publisher/release authenticity evidence. | Scoped finding; source assertion remains unchanged. |
+| VerifyArtifactIntegrity | D-03 | Assess exact artifact bytes against a reference. | Match/mismatch/partial/unknown/unverifiable result with method and scope. |
+| RecordDispute | D-09, or owning domain for its decision records | Record a challenge and its grounds. | Dispute linked to the challenged record; no automatic invalidation. |
+| RecordCorrection | Owning domain of corrected record; D-09 for generic evidence/claim records | Append correction or clarification. | New linked record; prior record remains historically accessible subject to disclosure. |
+| ReassessFinding | Original or otherwise authorized assessor within relevant domain | Reassess using new evidence/method. | New finding linked to earlier finding, with reason for changed result. |
+| EvaluateDisclosure | D-08 | Decide whether evidence or metadata may be disclosed for a purpose/audience. | Allowed, denied, redacted, or restricted outcome with policy basis and scope. |
+| RetrieveEvidenceLineage | D-09, with source-domain references | Retrieve evidence, claim, source, and processing relationships. | Lineage view with gaps, restrictions, and unavailable references explicit. |
+
+A generic evidence submission MUST NOT automatically trigger public disclosure, publisher verification, archive admission, or a positive finding.
+
+## 19. Finding lifecycle and transitions
+
+Findings are append-preserving records. Their operational relevance may change over time, but history remains available.
+
+| Transition/action | Trigger | Authority | Preconditions | Side effects and evidence |
+|---|---|---|---|---|
+| Claim registered | Source submits a proposition | D-09 or relevant owning domain | Claim scope and source known or explicitly unknown | Append claim; no truth determination implied. |
+| Evidence captured | Evidence acquired or submitted | Responsible acquisition domain; D-09 records evidence | Source and acquisition context captured as far as possible | Append evidence and custody context. |
+| Evidence assessed | Review or verification requested | Competent assessor under relevant domain rules | Claim/question, scope, method, and inputs defined | Append verification activity and finding. |
+| Dispute opened | Material challenge submitted | D-09 or relevant record owner | Target record and challenge context identified | Append dispute; prior status not silently erased. |
+| Correction issued | Error, omission, or new context established | Owner of corrected record | Affected record and reason identified | Append correction and relationship to prior record. |
+| Finding superseded | New assessment replaces an earlier operational conclusion | Authorized assessor/domain | New finding references prior finding and explains changed basis | Mark relationship as superseding; retain both findings. |
+| Source withdraws claim | Source requests withdrawal or retracts statement | Source may issue withdrawal; record owner records it | Source attribution and target claim identified | Append withdrawal assertion; do not erase captured historical claim. |
+| Evidence becomes stale for purpose | Relevant time/conditions change | Consuming policy/assessor | Purpose and freshness criteria specified | Derived stale status; original evidence remains intact. |
+| Disclosure restricted or changed | Policy, consent, legal constraint, or security review | D-08 under applicable governance | Scope, basis, affected audience, review/expiry conditions identified where possible | Update disclosure decision, not underlying truth claim. |
+
+No transition from “disputed” to “false” or “verified” may occur merely because a timer expires or a participant count changes. The relevant evidence and assessment basis must be recorded.
+
+## 20. Conflict and disagreement handling
+
+The system MUST support concurrent, materially different claims and findings.
+
+Examples:
+
+1. **Publisher vs. independent verifier:** retain the publisher assertion and verifier finding separately. A verification finding may challenge the assertion but does not rewrite it.
+2. **Conflicting publisher sources:** preserve both source claims, their acquisition context, and the unresolved conflict.
+3. **Compromised key discovered later:** retain earlier signatures and verification history; append the compromise disclosure and reassess affected claims with the relevant time uncertainty.
+4. **Different methods, different findings:** preserve each method, scope, inputs, and limitations. Do not average incompatible findings into a universal answer.
+5. **Copied reports:** record shared origin where known; do not count copies as independent corroboration.
+6. **Disputed source identity:** retain the source's claimed identity separately from the assessed identity and the basis for that assessment.
+7. **Conflicting timestamps:** preserve each time assertion and source. Do not choose the earliest/latest timestamp without a defined evidentiary rule.
+8. **Correction disputed:** preserve the original record, correction, and challenge to the correction; expose the unresolved state.
+9. **Evidence unavailable:** retain the reference and historical acquisition/availability facts; mark current retrieval as unavailable rather than treating the evidence as nonexistent.
+10. **Confidential evidence:** disclose only what policy permits; do not manufacture a public verification claim that overstates what independent readers can inspect.
+
+A summary view MAY identify a currently preferred finding for a specified purpose, but MUST state who selected it, under which policy/method, when, and which material disagreements remain.
+
+## 21. Privacy, confidentiality, and disclosure
+
+1. Evidence retention and evidence disclosure are separate decisions.
+2. Public artifact identity or public claim existence does not make all supporting evidence public.
+3. Personal data, confidential sources, credentials, private URLs, and legally restricted materials MUST be protected by scoped disclosure controls.
+4. A restricted evidence record SHOULD expose a non-sensitive reference, restriction status, and reason category where policy permits, without exposing protected content.
+5. Redaction MUST be recorded as a transformation that produces a derived representation; the redacted copy MUST NOT be mistaken for the original.
+6. Disclosure decisions MUST identify the audience, purpose, scope, policy basis, and review/expiry conditions where applicable.
+7. A disclosure restriction MUST NOT silently rewrite the underlying historical assertion or imply that the evidence never existed.
+8. The system must not promise recall of evidence already copied to independent participants. Retention, access, and distribution controls must be described honestly.
+9. Access to evidence must be authorized independently of the ability to discover that a claim or record exists.
+10. Exported evidence packages MUST preserve disclosure labels and limitations so that export does not silently widen access.
+
+## 22. Partial, unavailable, and failure semantics
+
+Required examples include:
+
+- A source page disappears after capture: the retained capture and acquisition context remain; current source availability is marked unavailable.
+- A signature is valid for a key but the key's real-world owner is unknown: key-level verification may succeed while publisher identity remains unknown.
+- A source cannot be authenticated: the claim may still be recorded with unverified attribution.
+- A tool crashes after processing some evidence: completed outputs and unprocessed items are reported separately; no complete assessment is implied.
+- A verifier lacks the original bytes: the result is inconclusive or not assessed, not a successful integrity verification.
+- A chain-of-custody link is missing: the gap is explicit; downstream readers can decide whether the evidence remains useful.
+- Two reports derive from one upstream source: both may be retained, but their shared dependency is recorded where known.
+- A correction references unavailable evidence: correction status remains pending or insufficiently supported as appropriate.
+- A restricted source cannot be shown to a public reader: the public view must not imply that the reader independently inspected it.
+- A request to disclose evidence is denied: denial does not delete the evidence or alter the underlying claim.
+- A timeout occurs during evidence registration: clients resolve the operation outcome by operation reference before retrying.
+- A processing tool is later found defective: affected findings are marked for reassessment; prior findings remain part of the historical record.
+
+## 23. Required conformance cases
+
+An implementation conforming to this contract must demonstrate at least:
+
+| Case | Expected behavior |
+|---|---|
+| Publisher asserts a release | Record as source assertion; do not label independently verified by default. |
+| Valid signature from unknown key owner | Key-level result separated from real-world publisher identity. |
+| Matching digest | Integrity finding only; no automatic authenticity or rights conclusion. |
+| Multiple sites repeat one announcement | Shared origin retained; not counted as independent corroboration. |
+| Independent sources disagree | Both claims retained with source attribution and conflict visible. |
+| Evidence is copied or transformed | Original/source lineage and processing steps retained. |
+| Source disappears | Historical evidence remains; current source availability is separate. |
+| Evidence is stale for a current decision | Mark stale for that purpose without deleting historical value. |
+| Verifier changes method | New verification activity/finding; old result retained. |
+| Finding is challenged | Dispute record created; challenge does not automatically invalidate finding. |
+| Claim is corrected or withdrawn | Append correction/withdrawal; original assertion remains historically represented. |
+| Evidence is confidential | Disclosure restricted independently of evidence retention and claim existence. |
+| Redacted evidence is exported | Redaction recorded as a derived representation, not the original. |
+| Timestamp source is untrusted | Time remains source-asserted or uncertain, not promoted to verified time. |
+| Custody gap exists | Gap is explicit; no false complete chain claim. |
+| Tool later found defective | Affected findings can be identified and reassessed without erasing history. |
+| Index republishes a finding | Index references the canonical finding and its freshness; it does not become its owner. |
+| Compromised source/key reported | Historical signatures/claims retained and affected scope reassessed. |
+
+## 24. Traceability
+
+This contract primarily supports:
+
+- **EVD-001:** distinguish observations, source assertions, inferences, evaluations, opinions, and disputes.
+- **EVD-002:** preserve source, context, time, processing history, and limitations.
+- **EVD-003:** append corrections and reassessments without silent replacement.
+- **EVD-004:** link evaluation results to exact model/version, method, data, environment, configuration, and conditions.
+- **EVD-005:** preserve conflicting, negative, inconclusive, and minority findings without implying endorsement.
+- **EVD-006:** distinguish confirmed, declared, inferred, possible, unknown, and disputed training-data provenance and contributor-rights relationships.
+- **EVD-007:** preserve model behavior and service evolution history.
+- **IDV-002 / IDV-003 / IDV-004 / IDV-006:** separate integrity from authenticity and rights; retain source, scope, time, status, conflicts, and key-transition evidence.
+- **SEC-004 / SEC-005 / SEC-006 / SEC-007:** privacy-preserving participation, restricted evidence, honest failure reporting, and historical cryptographic evidence.
+- **ARCH-005 / ARCH-006:** retain historical records, corrections, evidence, rationale, and uncertainty.
+- **GOV-004 / GOV-006:** reviewable material decisions and versioned historical policy context.
+- **EXE-002 / EXE-003 / EXE-005:** preserve execution context, reproducibility distinctions, and provider-claim limitations.
+
+No new requirement identifiers are introduced here. Any new requirement proposal must be reconciled against the existing matrix and the threat-model additions before IDs are assigned.
+
+## 25. Cross-domain interaction flow
+
+A representative publisher-release verification flow is:
+
+1. D-02 captures the submitted release page, manifest, artifact occurrences, and acquisition context.
+2. D-03 resolves publisher, model, version, and artifact identities without treating supplied names as proof.
+3. D-09 registers source claims and evidence records, preserving their origin and processing history.
+4. D-03 performs the scoped publisher/release and artifact-integrity assessments within its responsibility.
+5. D-09 links the evidence, verification activities, findings, and any independent corroboration or dispute.
+6. D-08 evaluates which evidence and metadata may be disclosed to each audience.
+7. D-06 may publish an index projection that references the canonical claims/findings and their freshness.
+8. D-01 may consume the relevant evidence and findings in an admission decision, without rewriting them.
+9. Later corrections, key-compromise disclosures, or new evidence append new records and trigger scoped reassessment where warranted.
+
+The generic evidence layer MUST NOT become a hidden global trust oracle. Each finding remains attributable to its assessor and domain.
+
+## 26. Open design and technical decisions
+
+The following remain open:
+
+- canonical evidence and claim identifier formats;
+- evidence graph representation and query semantics;
+- signature, attestation, and key-transparency formats;
+- timestamping and causal-ordering mechanisms;
+- source reputation and trust assessment methodology;
+- quantitative confidence models, if any;
+- evidence retention periods and jurisdiction-specific policy;
+- privacy-preserving proofs and selective disclosure mechanisms;
+- evidence packaging and portable export format;
+- independent-verifier accreditation, if any, and how conflicts of interest are represented;
+- exact policy for disputed publisher identity and compromised keys;
+- rules for when an evidence item may be replicated publicly versus retained in restricted form.
+
+These decisions require dedicated trade-off analysis. No particular trust framework, identity provider, timestamp authority, consensus mechanism, or cryptographic technology is selected.
+
+## 27. Status and limitations
+
+This contract defines an initial technology-neutral semantic baseline for claims, evidence, provenance, verification, disputes, corrections, and disclosure. It is not a legal evidentiary standard, a guarantee that a claim is true, or proof that any verifier or evidence-processing implementation is trustworthy.
+
+The next contract is **Archive Admission**, which will define how the Core Model Collection and Historical Registry consume these records while keeping curation authority separate from source claims, verification findings, preservation observations, and rights decisions.
