@@ -474,3 +474,199 @@ The data model and open interfaces should avoid foreclosing these capabilities, 
 This is a recommended product boundary and logical architecture, not an implementation plan. The repository inspected for this baseline contains strategy and architecture documentation; it does not provide application source or deployment evidence from which to map these responsibilities to existing code.
 
 The following remain open for a later comparative decision: concrete record and manifest formats; API and transport choices; index implementation; storage/retrieval adapters; identity and key model; deployment topology; observability; and the exact first-release preservation service level. These decisions should be compared against the workflows and acceptance checks above rather than chosen in isolation.
+
+
+## 13. First-Release Workflow & Component Mapping
+
+**Status:** Recommended logical mapping for the first Model Hub + CLI release. This section maps the five essential workflows to existing domain responsibilities and canonical contracts. It does not define deployable service boundaries, API schemas, wire formats, database structures, or technology selections.
+
+### 13.1 Mapping rules
+
+1. A component is a logical responsibility. Multiple components MAY run in one application or deployment unit, provided authority boundaries remain explicit and testable.
+2. Each authoritative record is written by its owning domain. A caller may request a change but cannot gain ownership by hosting, indexing, or displaying the record.
+3. Hub and CLI are clients of the same domain semantics. They MUST NOT implement different rules for identity, rights, admission, integrity, or preservation.
+4. Canonical records and portable references are distinct from derived index projections, cached views, and provider-specific locations.
+5. Each workflow reports accepted, completed, partial, pending, conflict, denied, unavailable, invalid, and failed outcomes as applicable. A successful transport request is not proof of successful domain operation.
+6. Every external dependency is replaceable where the underlying function permits it. The first release may use a limited set of hosted operators, but must not encode their URLs, identities, or continued availability as canonical truth.
+7. No workflow may infer rights, authenticity, completeness, preservation, or availability from a different status dimension.
+
+### 13.2 Shared logical components
+
+| Component | Primary responsibility | Authoritative owner / boundary |
+|---|---|---|
+| Hub client | Accessible discovery, inspection, submission, curation, retrieval, and result presentation | D-07; no canonical archive authority |
+| CLI client | Scriptable equivalents of Hub operations, portable references, verification, and export | D-07; same domain semantics as Hub |
+| Client/interface adapter | Maps client actions to domain operations and exposes consistent machine/human outcomes | D-07; must not bypass domain authorization |
+| Intake and package inspector | Captures submissions, bounds parsing, inventories components, assesses completeness | D-02 |
+| Identity and release verifier | Resolves model/version/artifact relations and records scoped integrity/authenticity findings | D-03 |
+| Evidence and rights context | Stores attributed claims, source lineage, rights assertions, disputes, and disclosure context | D-09 for claims/evidence; D-08 for disclosure/authorization |
+| Archive curation | Records scoped Core or Historical Registry decisions and rationale | D-01, under applicable D-11 policy |
+| Preservation/retrieval coordinator | Plans and observes copies, transfers, retrieval, recovery, and migration | D-04 |
+| Storage/retrieval adapters | Interact with selected external or independently operated sources | Adapter implementation; observations and operation records owned by D-04 |
+| Discovery index | Search projections, filtering, ranking context, freshness, and coverage | D-06; never canonical authority |
+| Protocol/portability boundary | Portable record references, capability/version semantics, exchange conventions | D-05; no authority over exchanged records |
+| Security and policy enforcement | Authentication, scoped authorization, safe processing, disclosure checks, and security evidence | D-08; enforcement occurs at the operation boundary |
+| Policy and institutional context | Supplies applicable policy versions and authority records | D-11; does not directly mutate other domains' records |
+
+D-05 is deliberately limited in the first release to portable reference and interface semantics, documented version/capability declarations, and conformance expectations. Full peer discovery, global synchronization, and network-wide coordination remain P2.
+
+### 13.3 Workflow 1 — Discover and inspect a model release
+
+**User outcome:** Find a model or version and understand what the record actually establishes before deciding to retrieve it.
+
+**Logical path:**
+1. Hub or CLI submits a query to D-06.
+2. D-06 returns index projections with canonical references, source attribution, coverage, and freshness context.
+3. The client resolves relevant canonical records through their owning domains: D-03 for identity/release, D-01 for archive class/admission, D-04 for preservation and retrieval observations, D-09 for claims/evidence, and D-08 for disclosure/access constraints.
+4. The client presents distinct status dimensions and links to evidence or source records where disclosure permits.
+5. If a field is unavailable or stale, the client labels it accordingly instead of filling it from an unrelated signal.
+
+**Data read:** query and filters; model/version/artifact references; index projection and snapshot; identity relations; release claims and verification findings; archive record and admission history; manifest/completeness assessment; rights/disclosure assertions; preservation/copy/retrieval observations; source and freshness metadata.
+
+**Interfaces required:** SearchRecords; ExplainSearchResult; GetIndexFreshness/GetIndexCoverage; ResolveIdentity; GetVerificationHistory; GetArchiveRecord; GetPreservationState; retrieve scoped claims/evidence; EvaluateDisclosure or equivalent authorization-aware read.
+
+**Authority and dependencies:** D-06 owns only the index view. Canonical facts remain with D-01/D-03/D-04/D-08/D-09. The workflow depends on one available index for the initial convenience experience, not for record existence. Portable references and exportable records allow another index/client to replace it.
+
+**Failure behavior:** stale index, unavailable source domain, partial federation, conflicting identities, restricted evidence, and unsupported query features must be distinguishable from “no results.” Cached data must retain its source and observation time. A missing index result is not proof that a model does not exist.
+
+**Priority:** P0 portable identities, honest status separation, disclosure enforcement, and source/freshness attribution; P1 usable search, filters, detail pages, and evidence inspection; P2 richer federation and independent index discovery.
+
+### 13.4 Workflow 2 — Retrieve and locally verify an exact artifact
+
+**User outcome:** Retrieve the intended artifact from an eligible source and verify the received bytes without trusting the Hub or retrieval provider.
+
+**Logical path:**
+1. Hub or CLI selects an exact model/version/artifact scope and obtains its manifest and eligible retrieval references.
+2. D-08 evaluates the actor's authorization and applicable disclosure/access constraints; the client must not infer redistribution permission from record visibility or archive admission alone.
+3. D-04 or a selected adapter attempts retrieval from one or more declared sources, preserving source and operation context.
+4. The client receives the bytes and independently checks them against the applicable integrity reference using a local verification capability.
+5. The client reports complete, partial, failed, mismatch, or unverifiable outcomes, with the exact scope checked.
+6. Provenance/authenticity and rights context are displayed separately from byte-integrity success.
+
+**Data read/written:** exact artifact and manifest references; component scope; integrity reference and method context; rights/access assertion and authorization result; retrieval source; operation reference; transfer progress; partial/final outcome; local verification result and limitations.
+
+**Interfaces required:** GetManifest/GetArtifactReference; ResolveEligibleRetrievalSources; AuthorizeRetrieval; RetrieveArtifact or scoped transfer operation; RecordRetrievalObservation; VerifyArtifactIntegrity; GetVerificationHistory.
+
+**Authority and dependencies:** D-03 owns artifact identity and integrity findings; D-04 owns retrieval operation and copy observations; D-08 owns authorization/disclosure rules. A provider supplies bytes and its own claims, not canonical integrity or authenticity. The local verification path must not require a live Hub or central verification server.
+
+**Failure behavior:** interrupted or partial transfer is not success; timeout is an ambiguous operation outcome and must be resolved by operation reference/status query where possible; digest mismatch is reported, not silently retried against a different expected identity; unavailable source does not mean the artifact is absent; external provider contact and data transfer are disclosed.
+
+**Priority:** P0 local verification, exact artifact scope, replaceable retrieval references, bounded transfer handling, and honest partial/failure results; P1 practical download/resume and supported source adapters; P2 multi-source optimization and decentralized retrieval coordination.
+
+### 13.5 Workflow 3 — Submit and validate a model release
+
+**User outcome:** A contributor can submit a release and receive a clear validation and review status without the act of upload granting archive admission or public redistribution.
+
+**Logical path:**
+1. Hub or CLI creates an intake case through D-02 after D-08 authorizes the requested intake operation.
+2. The contributor supplies files, declared model/version/source information, manifest context, rights assertions, and available provenance evidence.
+3. D-02 captures the submission, inspects package structure under resource limits, records missing/external components, and produces a scoped completeness assessment.
+4. D-03 resolves or proposes identity relations and records integrity/release verification findings within their respective scopes; D-09 preserves source claims and supporting evidence.
+5. The intake case records validation outcomes and routes the candidate for curation; it remains pending until a separate D-01 decision.
+6. The contributor receives accepted-for-review, needs-information, rejected-at-intake, or other explicit outcome, with reasons and unresolved issues.
+
+**Data read/written:** intake case; submitter and authorization scope; source/acquisition context; model/version/artifact references; manifest and component inventory; integrity references; completeness assessment; release and rights claims; evidence references; parser/security findings; operation history and disposition.
+
+**Interfaces required:** CreateIntake; AttachArtifact; InspectPackage; AssessCompleteness; ResolveIdentity/RegisterIdentityRelation; SubmitReleaseEvidence; VerifyIntegrityEvidence; RegisterClaim/CaptureEvidence; EvaluateDisclosure; GetIntakeEvidence.
+
+**Authority and dependencies:** D-02 owns intake and completeness records; D-03 owns canonical identity relationships and verification findings; D-09 owns claims/evidence; D-08 controls authorization and disclosure. D-01 is not invoked as an automatic consequence of upload or successful validation.
+
+**Failure behavior:** malformed or oversized inputs are bounded before expensive work; submitted code is not executed during security-sensitive inspection; incomplete packages and external dependencies are explicit; duplicate or ambiguous identities create a review/conflict path rather than destructive merging; partial upload is not a completed submission; rights unknown or disputed remains unknown/disputed.
+
+**Priority:** P0 safe bounded intake, explicit identity/manifest/completeness semantics, and strict separation from admission; P1 usable upload/submission and validation feedback; P2 richer automated source monitoring and broad external ingestion.
+
+### 13.6 Workflow 4 — Curate and record archive admission
+
+**User outcome:** An authorized curator makes a scoped, evidence-backed decision between Core Model Collection, Historical Registry, deferment, or rejection.
+
+**Logical path:**
+1. D-01 obtains the intake package and evidence references from D-02/D-03/D-09, rights and disclosure assessments from D-08, and relevant preservation/cost context from D-04/D-12 where available.
+2. The curation interface presents the exact model/version/artifact scope, completeness, identity conflicts, rights status, known risks, portfolio context, and missing evidence.
+3. An authorized curator records a decision with rationale, scope, evidence, applicable policy version, and actor/authority context.
+4. Core admission is recorded only for a scope eligible under the published rights, legal, privacy, and security policy. Public-download consequences follow the accepted archive policy for that eligible Core scope; admission does not create rights.
+5. A Historical Registry decision records historical significance without implying that files are retained or redistributable.
+6. A deferred or rejected decision preserves the rationale and any permitted historical evidence; later reassessment is a new record/event, not a silent overwrite.
+7. D-06 updates its projection from the canonical decision; it does not make the decision.
+
+**Data read/written:** candidate and intake references; identity and release findings; manifest/completeness; rights/disclosure assertions; evidence and disputes; portfolio and preservation context; policy version; curator authority; admission decision, scope, rationale, and reassessment history.
+
+**Interfaces required:** GetIntakeEvidence; GetVerificationHistory; RetrieveClaimsAndEvidence; EvaluateDisclosure; GetPreservationFeasibility/CostContext; RecordAdmissionDecision; GetArchiveRecord; RecordReassessment; publish canonical change/reference for D-06 projection refresh.
+
+**Authority and dependencies:** D-01 owns archive admission; D-11 supplies institutional policy/authority context; D-08 evaluates disclosure/authorization; D-09 preserves supporting claims/evidence. Storage, index, publisher, or Hub operators cannot unilaterally change admission. Curator workflow may initially be human-operated and hosted, but the resulting decision record and policy context must be portable.
+
+**Failure behavior:** missing or conflicting rights evidence blocks ordinary Core public-download admission until resolved under policy; unavailable evidence is not treated as permission; a failed index update does not undo the decision; a timeout after submission is resolved by decision/operation reference before retry; later restrictions append a scoped access reassessment without erasing the original decision or implying that independent copies can be recalled.
+
+**Priority:** P0 explicit authority, scope, rights/disclosure separation, append-preserving decisions, and no upload-to-admission shortcut; P1 curation interface and review queue; P2 broader community nomination and distributed curation tooling.
+
+### 13.7 Workflow 5 — Preserve, monitor, and recover admitted artifacts
+
+**User outcome:** Archive operators can establish and report preservation activity honestly, detect degradation, and coordinate recovery without making a provider receipt or a single successful check look like permanent preservation.
+
+**Logical path:**
+1. A Core admission decision from D-01 defines the preservation scope and obligation.
+2. D-04 creates a preservation plan and coordinates storage/replication operations through replaceable adapters.
+3. Operators/providers return attributable copy declarations and observations; D-04 records the source, time, scope, and limitations.
+4. Integrity checks compare retrieved bytes with the canonical integrity reference; retrieval checks establish only the tested retrieval scope and time.
+5. D-04 derives preservation health from distinct evidence dimensions and records degradation, recovery, migration, and retirement events.
+6. D-01 exposes the archive-level preservation status and history; D-06 may project it for discovery with freshness context.
+7. Loss of one provider triggers reassessment/recovery where possible; it does not rewrite the artifact identity or historical copy observations.
+
+**Data read/written:** Core admission and preservation scope; preservation obligation/plan; provider/operator references; copy assertions and observations; replication and independence context; integrity and retrieval findings; operation progress and failure records; migration lineage; preservation health; cost/continuity context where available.
+
+**Interfaces required:** GetArchiveRecord/GetPreservationScope; CreatePreservationPlan; DeclareCopy/RecordCopyObservation; StartTransfer/Replicate/Retrieve; VerifyArtifactIntegrity; RecordIntegrityFinding; RecordRetrievalFinding; AssessPreservationHealth; RecordDegradation/Recovery/Migration; GetPreservationState.
+
+**Authority and dependencies:** D-01 owns admission and archive-level preservation status; D-04 owns operational copy, transfer, retrieval, recovery, and migration records; D-03 owns artifact identity/integrity reference semantics; D-08 governs access and authorization. Providers are replaceable operators, not authorities on archive admission or permanent availability. D-12 cost reporting informs sustainability but does not grant archive or protocol authority.
+
+**Failure behavior:** distinguish Declared, Observed, Integrity-Checked, and Recently Retrievable; preserve stale observations as historical; partial replication does not imply full completion; a provider's disappearance or deletion of its local copy triggers a new observation/recovery attempt; migration creates lineage and does not silently change artifact identity; no majority vote silently replaces an integrity reference; no successful spot-check guarantees future availability.
+
+**Priority:** P0 distinct preservation evidence states, replaceable provider boundary, integrity/retrieval separation, and append-preserving operation history; P1 basic copy coordination, health reporting, and operator recovery workflow; P2 independent multi-operator replication coordination, richer independence analysis, and network-wide recovery.
+
+### 13.8 Cross-workflow contracts and failure rules
+
+The five workflows share the following mandatory interface behavior:
+
+- **Identity references:** all commands and results identify the exact model, version, artifact, and scope involved. Names and URLs are not identity.
+- **Authorization:** each state-changing operation is authorized by the owning domain at the point of action. Authentication alone is insufficient.
+- **Idempotency and ambiguity:** state-changing requests carry stable operation references where feasible. A timeout is not proof of non-execution; clients query the authoritative owner before repeating a potentially duplicative action.
+- **Partial results:** responses identify completed and incomplete sub-operations, affected components, and recovery/retry guidance where known.
+- **Concurrency/conflict:** expected record versions or preconditions are checked where relevant. Conflicts are surfaced; no client silently overwrites a newer canonical record.
+- **History and correction:** material updates append claims, findings, decisions, observations, or corrections with lineage. Current views may be derived without erasing history.
+- **Disclosure:** public index projections, search snippets, exports, logs, and diagnostics apply D-08 disclosure constraints; evidence retention does not imply public exposure.
+- **External dependencies:** clients disclose external provider interactions and data transfers. Failure of an optional provider, index, or Hub does not invalidate canonical records.
+- **Machine and human parity:** Hub and CLI expose equivalent semantic outcomes. Human-friendly presentation may differ, but machine-readable output must preserve uncertainty and scope.
+- **Observability:** record operation identity, source, scope, outcome, and relevant timing without leaking restricted artifact contents, credentials, or sensitive user data.
+
+### 13.9 Initial deployment grouping — proposal, not a service decomposition decision
+
+For the first release, the recommended operational shape is deliberately small:
+
+1. **Client layer:** Hub and CLI, sharing documented domain-interface semantics and verification behavior.
+2. **First-party application layer:** a limited hosted implementation may initially host intake, curation, canonical record management, and the default discovery index. These are operational conveniences, not permanent central authorities; canonical records must be exportable and independently interpretable.
+3. **Preservation integration layer:** D-04 coordination with one or more initially supported storage/retrieval adapters. Adapter selection and replication service levels remain open; no single adapter may be embedded as the only valid future path.
+4. **Local verification capability:** available to CLI and suitable Hub/client workflows without a required call to the official backend.
+5. **External/independent boundary:** compatible indexes, storage/retrieval sources, verifiers, and future archive operators can be integrated through portable references and documented contracts. Full P2P coordination is not a launch dependency.
+
+This grouping is a deployment simplification only. It does not collapse D-01 through D-09 into one authority, nor does it approve permanent centralized hosting. Microservices, message brokers, global consensus, or full peer-to-peer synchronization are not justified by the first-release workflows alone.
+
+### 13.10 Readiness for technical comparison
+
+The workflow map now constrains the following comparative decision areas without selecting an option:
+
+| Decision area | Required comparison criteria | Primary workflows |
+|---|---|---|
+| Client/API interaction model | Hub/CLI parity, local verification, portability, authorization, offline/partial behavior | All five |
+| Canonical record and metadata representation | Stable identity, append-preserving history, exportability, versioning, partial knowledge | All five |
+| Index/search approach | Rebuildability, freshness, independent operation, multilingual discovery, disclosure-safe projections | 1 |
+| Artifact storage and retrieval | Replaceability, resumable/partial transfer, multiple sources, integrity verification, operator independence | 2, 5 |
+| Identity, signature, and integrity evidence | Exact scope, independent verification, key transitions, long-term interpretability | 1–5 |
+| Authentication and authorization | Scoped capabilities, local/hosted operation, policy enforcement, revocation and privacy boundaries | 2–4 |
+| Intake inspection and package handling | Resource limits, hostile-input safety, completeness, no submitted-code execution | 3 |
+| Admission workflow | Human authority, auditable rationale, policy version, rights and disclosure constraints | 4 |
+| Preservation operations | Copy observations, recovery, migration, health reporting, cost visibility | 5 |
+| Protocol compatibility | Portable references, version negotiation, independent clients and operators, conformance | 1, 2, 5 |
+
+The next technical-design step should compare options against these criteria and the existing OTD register. It should not begin with a preferred stack or assume that every logical component needs a separate service.
+
+### 13.11 Scope and evidence limitation
+
+This mapping is a proposed first-release design derived from the architecture baseline, requirements taxonomy, domain responsibility map, logical data model, and six canonical contracts. It is not evidence that these components or workflows have been implemented. Mapping to existing contracts, deployed systems, repositories, or operational services requires inspection of those implementation sources separately.
