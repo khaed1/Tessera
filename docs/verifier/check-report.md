@@ -1,4 +1,43 @@
-# Guide check record
+# Check record
+
+## Current result: 270/270 at R1 (2026-12-23)
+
+This is the result for the branch head under review,
+`29df6031d802b7e3e3a7e4cd2a479845e530a9b5` (tree
+`2106db925821ca17695daab144f295e715d3aac9`). It was re-run independently
+from a fresh clone of `feature/tessera-job1-offline-v1-r1`. It was not copied
+from the implementation report.
+
+| | |
+| --- | --- |
+| Command | `TESSERA_STRICT_RUNTIME=1 npm run check` |
+| Result | exit 0; 270 tests in 13 suites across 7 files: 270 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo |
+| Steps | offline install from `vendor/npm`, typecheck, build, test (all passed) |
+| Working tree after the run | unchanged (`git status --porcelain --untracked-files=all` empty) |
+| Node.js / npm | v24.21.0 / 11.19.0 (official `node-v24.21.0-linux-x64.tar.xz`, SHA-256 checked against nodejs.org `SHASUMS256.txt`; npm is the copy bundled with it) |
+| Host | Ubuntu 24.04.5 LTS, Linux 6.18 x86_64, 4 CPUs, in a local container |
+| Run time | about 39 s of tests, 2026-12-23 13:41 UTC |
+
+Tests per file: acceptance 144, contracts 63, CLI 22, verifier 21, toolchain 16,
+guide (`docs.test.mjs`) 3, streaming 1.
+
+Limits of this evidence:
+
+- It is a local run, not hosted CI. No GitHub check or Azure Pipelines run
+  exists yet for this commit.
+- Three tests run only under `npm run check`: two in `acceptance.test.mjs` and
+  one in `toolchain.test.mjs`, all needing the runner's network guard. Running a
+  file directly with `node --test` reports them as skipped, not failed.
+- Peak memory figures were not re-measured. The values below come from the
+  earlier run.
+
+## Earlier run: 261/261 before the R1 correction (superseded)
+
+The record below is kept unchanged as history. It was made on the guide branch
+before R1 added nine tests (261 + 9 = 270). It does not describe the current
+branch head. Re-running the same check on F
+(`8cec8c3ab0b9b94a68e83994c763216bcf73ab4e`) on 2026-12-23 with the same
+toolchain also gave 261/261.
 
 Batch base 3e3542888d11c434ed436acba79942aac37efae7 matched the board.
 GitHub reported main at 3fd6badd8508c5532fce4f53a2affab834890eda.
