@@ -220,30 +220,47 @@ checked:
   record of the stated kind. The `unresolved` markers make no reference.
 - Exact pins (artifact, manifest, occurrence) resolve to a revision of that
   subject. A change target, replacement and `evidenceRevisionIds` resolve to a
-  revision in the set; each `scope` pointer exists in the target.
+  revision in the set. Each `scope` pointer exists in the target.
+- Every Change replacement has the target's record kind. For correction,
+  clarification and reassessment it also has the target's canonical subject ID.
+  Supersession may name a different subject of the same kind, for example when
+  a duplicate identity is superseded by the intended identity (C §5.11).
+- Each occurrence revision referenced by a transformation pins the artifact ID
+  and revision ID of one exact input or the output of that transformation.
+  Unresolved inputs supply no match. Occurrences can accompany unresolved
+  inputs when they match an exact input or the output, leaving the unresolved
+  inputs as declared.
 - An assessment covers its pinned manifest revision as
   `assessmentCoverageIssues` requires.
 - Acquisition keys and evidence URNs are external and never resolved.
 
-Conflicting or disputed claims never fail a set.
+Competing and disputed claims remain separately addressable.
 
 | Finding | Cause |
 | --- | --- |
 | `duplicate-id` | A repeated `revisionId`; one identifier used for two kinds; two first revisions of one subject; or a repeated `changeId`. |
 | `dangling-reference` | A referenced subject or revision is not in the set. |
 | `wrong-kind` | The identifier belongs to another kind of record. |
-| `wrong-subject` | A predecessor or pin is a revision of another subject. |
-| `consistency` | A change pointer or assessment coverage does not match its target. |
+| `wrong-subject` | A predecessor, exact pin or same-subject replacement names another subject. |
+| `consistency` | A change pointer, assessment coverage or transformation occurrence does not match its target. |
 | `predecessor-cycle` | Predecessors lead back to the same revision. |
 | `ambiguous-model` | Resolved revisions of a single version identify different models. A pending version may later resolve. |
-| `derivation-cycle` | No acyclic reading exists for one source's current claims. |
+| `derivation-cycle` | A current affirmative artifact head cannot fit an acyclic reading of one source's derivation claims. |
+| `lineage-cycle` | A current affirmative lineage head cannot fit an acyclic reading of one source's claims for the endpoint kind. |
 
-Only artifact `derivedFrom` claims form the derivation graph; lineage and
-transformation records do not. Cycles are checked per source, over heads (the
-revisions no later one in the set supersedes), skipping `disputed` edges. Where
-one source has forked heads, the set passes if some choice of one head per
-artifact is acyclic. Different sources' claims are never combined, and history
-and disputes remain in the set.
+Artifact `derivedFrom` claims form the artifact graph. Typed lineage assertions
+form separate model and model-version graphs, with an edge for every parent of
+the child, including every merge parent. Transformations supply no cycle edges.
+Cycles are checked per source over current heads, using same-subject
+`previousRevisionId` links to identify superseded revisions and skipping
+`disputed` edges. Every affirmative head must fit some acyclic reading with
+one whole head per artifact or per `lineageAssertionId`, respectively. Heads
+without edges in the scope provide empty choices. Distinct lineage assertions
+about one child participate independently. All history, disputes and competing
+heads remain in an accepted set. Search cost is polynomial except where
+changing-child lineage forks (heads of one assertion naming different children)
+conflict through shared cycles: it can then grow exponentially with the number
+of such interlocked forks, has no cap, and is never multiplied by unrelated forks.
 
 References by subject ID name no particular revision. Two revisions may follow
 the same predecessor: such disagreement is kept, and no revision is chosen as

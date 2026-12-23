@@ -1,8 +1,10 @@
 import type { ValidationIssue, ValidationResult } from "../index.js";
 import { ruleIssue, unwrap, validateCanonicalRecord, type CanonicalRecord, type RecordType } from "./records.js";
 import { checkDerivation } from "./derivation.js";
+import { checkLineage } from "./lineage.js";
 import { hasChangePointer } from "./changes.js";
 import { assessmentCoverageIssues } from "./packages.js";
+import type { ArtifactPin } from "./artifact-events.js";
 
 function subjectId(record: CanonicalRecord): string {
   switch (record.recordType) {
@@ -69,10 +71,9 @@ function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<stri
  * Validate a self-contained array of records of any kind, in any order. It may
  * hold several revisions of one subject. Issue paths start with the record's array index.
  * Relationships are checked only once every record is valid on its own. Records
- * are never merged, reordered or chosen between: conflicting derivation claims
- * are all returned, and only a cycle within one scope (see checkDerivation) fails.
- * Only artifact derivedFrom claims form that graph. Evidence URNs and
- * acquisition keys are external and never resolved.
+ * are never merged, reordered or chosen between. Artifact derivation and typed
+ * lineage cycles are checked independently within each source's current claims.
+ * Evidence URNs and acquisition keys are external and never resolved.
  */
 export function validateRecordSet(value: unknown): ValidationResult<CanonicalRecord[]> {
   if (!Array.isArray(value)) {
@@ -148,9 +149,10 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
       }
       return undefined;
     }
-    function artifactPin(field: string, { artifactId, artifactRevisionId }: { artifactId: string; artifactRevisionId: string }) {
+    function artifactPin(field: string, { artifactId, artifactRevisionId }: ArtifactPin) {
       const known = refer(`${field}/artifactId`, artifactId, "artifact");
-      pin(`${field}/artifactRevisionId`, artifactRevisionId, "artifact", known ? artifactId : undefined);
+      const found = pin(`${field}/artifactRevisionId`, artifactRevisionId, "artifact", known ? artifactId : undefined);
+      return known && found !== undefined;
     }
     if (record.recordType === "model-version" && record.modelId !== "unresolved") {
       refer("modelId", record.modelId, "model");
@@ -220,20 +222,41 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
       case "occurrence":
         artifactPin("artifact", record.artifact);
         break;
-      case "transformation":
+      case "transformation": {
+        const declared = new Map<string, string>();
+        let validPins = true;
+        function declare(field: string, artifact: ArtifactPin) {
+          if (!artifactPin(field, artifact)) validPins = false;
+          declared.set(artifact.artifactRevisionId, artifact.artifactId);
+        }
         record.inputs.forEach((input, item) => {
-          if (input.kind === "exact") artifactPin(`inputs/${item}/pin`, input.pin);
+          if (input.kind === "exact") declare(`inputs/${item}/pin`, input.pin);
         });
-        artifactPin("output", record.output);
+        declare("output", record.output);
         record.occurrences?.forEach(({ occurrenceId, occurrenceRevisionId }, item) => {
           const known = refer(`occurrences/${item}/occurrenceId`, occurrenceId, "occurrence");
-          pin(`occurrences/${item}/occurrenceRevisionId`, occurrenceRevisionId, "occurrence",
+          const occurrence = pin(`occurrences/${item}/occurrenceRevisionId`, occurrenceRevisionId, "occurrence",
             known ? occurrenceId : undefined);
+          if (!known || occurrence?.recordType !== "occurrence" || !validPins) return;
+          const { artifactId, artifactRevisionId } = occurrence.artifact;
+          // The occurrence's own pin is checked at its record. Avoid a second
+          // relationship error if that pin cannot resolve to an exact artifact.
+          const artifact = revisions.get(artifactRevisionId);
+          if (subjects.get(artifactId) !== "artifact" || artifact?.recordType !== "artifact"
+            || subjectId(artifact) !== artifactId) return;
+          if (declared.get(artifactRevisionId) !== artifactId) {
+            errors.push(ruleIssue(`/${index}/occurrences/${item}/occurrenceRevisionId`, "consistency",
+              "must pin an artifact revision declared as an exact input or the output", { artifactId, artifactRevisionId }));
+          }
         });
         break;
+      }
       case "change": {
         const target = pin("targetRevisionId", record.targetRevisionId);
-        if (record.replacementRevisionId !== undefined) pin("replacementRevisionId", record.replacementRevisionId);
+        if (record.replacementRevisionId !== undefined) {
+          pin("replacementRevisionId", record.replacementRevisionId, target?.recordType,
+            target !== undefined && record.action !== "supersession" ? subjectId(target) : undefined);
+        }
         record.evidenceRevisionIds?.forEach((id, item) => pin(`evidenceRevisionIds/${item}`, id));
         if (target !== undefined && record.scope !== "whole-record") {
           record.scope.forEach((pointer, item) => {
@@ -251,6 +274,7 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
   });
 
   checkDerivation(records, revisions, errors);
+  checkLineage(records, revisions, errors);
   const cycle = cycleMembers(revisions);
   records.forEach((record, index) => {
     if (cycle.has(record.revisionId)) {

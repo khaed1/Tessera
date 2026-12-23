@@ -1,7 +1,7 @@
 import type { ValidationIssue } from "../index.js";
 import { ruleIssue, type ArtifactRecord, type CanonicalRecord } from "./records.js";
 
-interface Parent {
+export interface Parent {
   id: string;
   path: string;
 }
@@ -12,7 +12,7 @@ type Options = Map<string, Parent[][]>;
 
 // Every edge to an active ancestor closes a cycle. Use explicit frames so long
 // derivation chains cannot overflow.
-function closingEdges(graph: ReadonlyMap<string, Parent[]>, resolved: ReadonlySet<string> = new Set()): Parent[] {
+export function closingEdges(graph: ReadonlyMap<string, Parent[]>, resolved: ReadonlySet<string> = new Set()): Parent[] {
   const closing: Parent[] = [];
   const visited = new Set<string>();
   const active = new Set<string>();
@@ -90,7 +90,7 @@ function currentClaims(
  * insertion order witnesses an acyclic choice. Conversely, every acyclic
  * reading resolves in parent-first order. A blocked vertex stays unavailable.
  */
-function resolve(graph: Options, blocked?: string): Set<string> {
+export function resolve(graph: ReadonlyMap<string, { id: string }[][]>, blocked?: string): Set<string> {
   interface Pending { child: string; remaining: number }
   const waiting = new Map<string, Pending[]>();
   const resolved = new Set<string>();

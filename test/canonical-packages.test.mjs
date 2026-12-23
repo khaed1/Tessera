@@ -87,10 +87,7 @@ for (const contract of contracts) {
     assert.equal(schema.properties.recordType.const, kind);
     assert.ok(schema.required.includes(subject) && schema.required.includes("revisionId"));
     assert.ok(!schema.required.includes("previousRevisionId"));
-    // This historical fixture becomes locally valid: omitted keys may supply
-    // the partial gap. Its coverage behavior is tested below against a manifest.
-    const coverageFixtures = kind === "completeness-assessment" ? ["partially-assessed-without-gap.json"] : [];
-    assert.deepEqual(listJson(`${dir}/invalid`), [...Object.keys(contract.invalid), ...coverageFixtures].sort());
+    assert.deepEqual(listJson(`${dir}/invalid`), Object.keys(contract.invalid).sort());
     // full.json shows every field and minimal.json only the required ones.
     assert.deepEqual(Object.keys(readJson(`${dir}/valid/full.json`)).sort(), Object.keys(schema.properties).sort());
     assert.deepEqual(Object.keys(readJson(`${dir}/valid/minimal.json`)).sort(), [...schema.required].sort());
@@ -303,7 +300,7 @@ test("all five non-partial outcomes require coverage of every scoped key", () =>
 });
 
 test("partial omissions mean not assessed; a fully covered partial claim needs an explicit gap", () => {
-  const value = readJson("fixtures/canonical/completeness-assessment/invalid/partially-assessed-without-gap.json");
+  const value = readJson("fixtures/canonical/completeness-assessment/valid/partially-assessed-implicit-gap.json");
   assert.equal(validateCompletenessAssessmentRecord(value).valid, true);
   assert.deepEqual(coverage(value), []);
   value.scope.entryKeys = ["weights"];
