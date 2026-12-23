@@ -33,8 +33,9 @@ The runtime pin fixes the ESM, stream and crypto implementations. The npm
 pin keeps lockfile interpretation consistent across installs. Strict
 TypeScript 6.0.3 checks discriminated results and emits NodeNext modules
 from src to dist. Node's built-in `node:test` runs the compiled code without
-a transpiler or external runner. Ajv 8.20.0 with ajv-formats 3.0.1 compiles
-local JSON Schema 2020-12 contracts to validate untyped input at runtime.
+a transpiler or external runner. At runtime Ajv 8.20.0 (`Ajv2020`) compiles
+the local JSON Schema 2020-12 contracts. Only the compiler probe in
+`test/toolchain.test.mjs` registers the vendored ajv-formats 3.0.1 plugin.
 
 ## Run verify
 
@@ -72,9 +73,15 @@ are nonempty lowercase hex byte pairs, exactly 64 characters for sha-256.
 | fingerprint.digest | Expected digest under that method. |
 | byteLength | Expected number of original bytes, including zero for an empty file. |
 
-Unknown scope and algorithm names can pass schema validation. The CLI
-checks scope before algorithm and rejects incompatible scopes before
-opening the artifact.
+Unknown scope and algorithm names can pass schema validation. Both the CLI
+and the library require the requested and asserted scopes to be `whole-file`
+before checking the algorithm or opening the artifact. The library captures
+the submitted identity, length, scope and fingerprint before asynchronous I/O.
+
+For JSON text, use `decodeContractJson` before either parse helper. It checks
+the original byteLength tokens, including decimal and exponent forms.
+An ordinary JSON decoder can round a fraction to an integer and lose that
+information before validation. The CLI uses the checked decoder.
 
 ### [Verification Result v1](../../schemas/verification-result.v1.schema.json)
 
@@ -97,7 +104,28 @@ The last seven fields can be null when unknown. Zero is a measurement.
 Match, mismatch and partial require all three names, both expected values
 and an observed count. Bytes-match and digest-mismatch also require an
 observed digest. Overrun stops the stream without finalizing a digest.
-Structural validity alone cannot establish a match.
+For imported results, use `parseVerificationResult(decodeContractJson(text))`
+from `dist/contracts/index.js`. Both `parseVerificationResult` and
+`validateVerificationResult` check the schema and then compare the two
+measurements according to the reason code. In particular, a match requires
+equal counts and digests. Running only the portable schema omits that
+comparison. To test actual bytes, call `verifyArtifact` or use the CLI.
+
+## Library example
+
+After building, run this module from the checkout root with Node 24.
+
+```js
+import { readFile } from "node:fs/promises";
+import { decodeContractJson, parseArtifactReference } from "./dist/contracts/index.js";
+import { verifyArtifact } from "./dist/verify/index.js";
+
+const bytes = await readFile("fixtures/files/sample.reference.json");
+const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+const ref = parseArtifactReference(decodeContractJson(text));
+const result = await verifyArtifact(ref, "fixtures/files/sample.bin", "whole-file");
+console.log(result);
+```
 
 ## Memory check
 

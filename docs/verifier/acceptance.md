@@ -29,3 +29,10 @@ the [tool choices and replayed reports](README.md) and the
 
 For cross-checks through the built CLI across all criteria, run
 `npm run check -- test/acceptance.test.mjs`.
+
+Review regressions run in three of the same files. The verifier suite checks
+equal unsupported scopes and concurrent reuse of a reference. The contracts
+suite checks reported measurements and the supported scope and algorithm.
+The acceptance suite checks fractional byte counts before file access and
+valid integers written in decimal and exponent form. Run all three with
+`npm run check -- test/verifier.test.mjs test/contracts.test.mjs test/acceptance.test.mjs`.

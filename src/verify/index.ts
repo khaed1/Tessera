@@ -11,7 +11,7 @@
  *   1. usage      - filePath and the requested scope must be nonblank strings
  *   2. presence   - a missing reference is unverifiable, not a fallback match
  *   3. shape      - the reference must validate against the v1 schema
- *   4. scope      - requestedScope must equal the reference's own scope
+ *   4. scope      - both the request and assertion must specify whole-file
  *   5. algorithm  - only sha-256 is supported in this provisional baseline
  *   6. bytes      - only now is the file opened and streamed
  * Steps 1-5 decide before a single byte is read, so a scope or algorithm
@@ -32,6 +32,7 @@ import { createReadStream } from "node:fs";
 import {
   SCHEMA_VERSION,
   SUPPORTED_ALGORITHM,
+  SUPPORTED_SCOPE,
   parseVerificationResult,
   validateArtifactReference,
   type ArtifactReference,
@@ -221,9 +222,14 @@ export async function verifyArtifact(
 
   const validated = validateArtifactReference(reference);
   if (!validated.valid) return malformedReference();
-  const ref = validated.value;
+  // Snapshot all assertion fields before any asynchronous work. A caller
+  // may reuse the same record and nested fingerprint on its next call.
+  const ref: ArtifactReference = {
+    ...validated.value,
+    fingerprint: { ...validated.value.fingerprint },
+  };
 
-  if (ref.scope !== requestedScope) return scopeMismatch(ref);
+  if (ref.scope !== SUPPORTED_SCOPE || requestedScope !== SUPPORTED_SCOPE) return scopeMismatch(ref);
   if (ref.fingerprint.algorithm !== SUPPORTED_ALGORITHM) return unsupportedAlgorithm(ref);
 
   let outcome: StreamOutcome;

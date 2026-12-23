@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import {
-  EXIT_CODES, SCHEMA_VERSION, SUPPORTED_SCOPE, parseVerificationResult,
+  EXIT_CODES, SCHEMA_VERSION, SUPPORTED_SCOPE, decodeContractJson, parseVerificationResult,
   type VerificationResult,
 } from "../contracts/index.js";
 import { verifyArtifact } from "../verify/index.js";
@@ -72,18 +72,13 @@ async function verify(args: string[]): Promise<VerificationResult> {
 
   let decoded: unknown;
   try {
-    decoded = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    decoded = decodeContractJson(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     return failure("malformed-reference");
   }
   // A file containing JSON null is present but fails the reference schema.
   if (decoded === null) return failure("malformed-reference");
 
-  // The verifier checks equality. Even two equal scopes must be supported in v1.
-  if (scope !== SUPPORTED_SCOPE && typeof decoded === "object" &&
-      "scope" in decoded && decoded.scope === scope) {
-    return verifyArtifact(decoded, file, SUPPORTED_SCOPE);
-  }
   return verifyArtifact(decoded, file, scope);
 }
 

@@ -199,3 +199,39 @@ test("AC-13: verifyArtifact uses only node:crypto SHA-256 over a readable stream
   assert.match(source, /createReadStream/);
   assert.doesNotMatch(source, /readFileSync/);
 });
+
+test("AC-8: equal unsupported scopes are rejected before reading bytes", async () => {
+  for (const scope of ["component", "package", "Whole-File"]) {
+    for (const path of [file("sample.bin"), MISSING]) {
+      const r = assertValid(await verifyArtifact({ ...scopeMismatchRef, scope }, path, scope));
+      assert.deepEqual([r.outcome, r.reasonCode, r.exitCode, r.scope],
+        ["invalid", "scope-mismatch", 4, scope]);
+      assert.deepEqual(r.observed, { digest: null, byteLength: null });
+    }
+  }
+});
+
+test("AC-9: concurrent calls preserve each submitted identity", async () => {
+  const ref = { ...sampleRef, artifactId: "A" };
+  const a = verifyArtifact(ref, file("sample.bin"), "whole-file");
+  ref.artifactId = "B";
+  const b = verifyArtifact(ref, file("sample.bin"), "whole-file");
+  const results = await Promise.all([a, b]);
+  assert.deepEqual(results.map(r => r.artifactId), ["A", "B"]);
+  for (const r of results) {
+    assert.equal(assertValid(r).outcome, "match");
+    assert.equal(r.observed.digest, sampleRef.fingerprint.digest);
+  }
+});
+
+test("AC-9: a caller cannot change the assertion in flight", async () => {
+  const ref = structuredClone(sampleRef);
+  const pending = verifyArtifact(ref, file("sample.bin"), "whole-file");
+  ref.scope = "component";
+  ref.byteLength++;
+  ref.fingerprint.digest = "0".repeat(64);
+  ref.fingerprint.algorithm = "sha-512";
+  const r = assertValid(await pending);
+  assert.deepEqual([r.scope, r.algorithm, r.outcome], ["whole-file", "sha-256", "match"]);
+  assert.deepEqual(r.expected, { byteLength: 3, digest: sampleRef.fingerprint.digest });
+});

@@ -40,7 +40,10 @@ structure and outcome codes; it does not read a file or establish byte equality.
 `parseArtifactReference(value)` and `parseVerificationResult(value)` accept decoded
 JSON values and throw `ContractValidationError` on failure. Each issue includes
 `keyword`, `message`, `path` (JSON Pointer to the bad or missing property), the
-original Ajv `instancePath`, `schemaPath` and `params`. The root pointer is `""`.
+corresponding `instancePath`, `schemaPath` and `params`. The root pointer is `""`.
+For result measurements, the helpers also report `consistency` errors after
+schema validation. Use `decodeContractJson` for JSON text so fractional
+counts cannot be rounded away before validation.
 Validation preserves inputs, returns all errors, and never resolves schema IDs
 over the network. A deployed build must retain `schemas/` alongside `dist/`.
 

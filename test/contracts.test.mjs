@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import {
   ContractValidationError, EXIT_CODES, SCHEMA_VERSION, SUPPORTED_ALGORITHM, SUPPORTED_SCOPE,
-  parseArtifactReference, parseVerificationResult, validateArtifactReference, validateVerificationResult,
+  decodeContractJson, parseArtifactReference, parseVerificationResult, validateArtifactReference, validateVerificationResult,
 } from "../dist/contracts/index.js";
 import { TOOL_ID } from "../dist/version.js";
 
@@ -220,7 +220,8 @@ test("hex encodes bytes strictly, including unsupported algorithms and trailing 
 test("byte counts are safe nonnegative integers; zero and unknown stay distinct", () => {
   for (const count of [0, 3, Number.MAX_SAFE_INTEGER]) {
     assert.equal(validateArtifactReference({ ...reference, byteLength: count }).valid, true);
-    const result = { ...match, observed: { ...match.observed, byteLength: count } };
+    const result = { ...match, expected: { ...match.expected, byteLength: count },
+      observed: { ...match.observed, byteLength: count } };
     assert.equal(validateVerificationResult(result).valid, true);
   }
   for (const count of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1, NaN, Infinity, "3", null]) {
@@ -351,5 +352,62 @@ test("public declarations narrow valid inputs and discriminate verification outc
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally {
     rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test("AC-3: imported matches must agree on both measurements", () => {
+  for (const [field, value] of [["digest", "0".repeat(64)], ["byteLength", 2]]) {
+    const r = structuredClone(match);
+    r.observed[field] = value;
+    assertIssue(validateVerificationResult(r), "/observed/" + field, "consistency");
+    assert.throws(() => parseVerificationResult(r), ContractValidationError);
+  }
+});
+
+test("AC-3: other byte findings must agree with the reported observations", () => {
+  for (const [name, change] of [
+    ["mismatch", { digest: match.expected.digest }],
+    ["mismatch", { byteLength: 2 }],
+    ["partial", { byteLength: 3 }],
+    ["length-exceeded", { byteLength: 3 }],
+  ]) {
+    const r = readJson("fixtures/references/results/valid/" + name + ".json");
+    Object.assign(r.observed, change);
+    assert.throws(() => parseVerificationResult(r), ContractValidationError);
+  }
+});
+
+test("AC-8: result schema binds assessed evidence to whole-file SHA-256", () => {
+  const raw = new Ajv2020().compile(resultSchema);
+  for (const change of [{ scope: "component" }, { algorithm: "sha-512" }]) {
+    assert.equal(raw({ ...match, ...change }), false);
+    assert.throws(() => parseVerificationResult({ ...match, ...change }), ContractValidationError);
+  }
+});
+
+test("AC-3: byteLength tokens agree with exact rational arithmetic", () => {
+  const coefficients = [
+    "0", "1", "3", "30", "31", "9007199254740990", "9007199254740991",
+    "9007199254740992", "9007199254740993", "30000000000000001",
+    "90071992547409911", "900719925474099100000000000000",
+  ];
+  for (const digits of coefficients) {
+    for (const sign of ["", "-"]) {
+      for (const exponent of [-340, -100, -17, -16, -2, -1, 0, 1, 2, 13, 16, 100, 309]) {
+        for (let point = 0; point <= digits.length; point++) {
+          const mantissa = point === digits.length ? digits : (digits.slice(0, point) || "0") + "." + digits.slice(point);
+          const token = sign + mantissa + "e" + exponent;
+          const decode = () => decodeContractJson('{"byteLength":' + token + '}').byteLength;
+          const scale = exponent - (digits.length - point);
+          const n = BigInt(sign + digits) * 10n ** BigInt(Math.max(scale, 0));
+          const d = 10n ** BigInt(Math.max(-scale, 0));
+          if (n >= 0n && n % d === 0n && n / d <= BigInt(Number.MAX_SAFE_INTEGER)) {
+            assert.equal(BigInt(decode()), n / d, token);
+          } else {
+            assert.throws(decode, SyntaxError, token);
+          }
+        }
+      }
+    }
   }
 });

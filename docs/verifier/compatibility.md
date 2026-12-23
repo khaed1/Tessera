@@ -19,8 +19,9 @@ Section numbers below refer to headings in
 
 The operation in §5.10 and §18 **Canonical operations and interface responsibilities**
 uses several vocabularies. §4.2 **Response semantics** describes operation
-status separately. The following mapping preserves the distinction. All
-reason strings and process exit numbers are local conventions.
+status separately. The CLI combines these in one outcome field, so the
+mapping loses distinctions such as Failed versus Unavailable. All reason
+strings and process exit numbers are local conventions.
 
 | Outcome | reasonCode | Canonical reading |
 | --- | --- | --- |
@@ -40,9 +41,10 @@ reason strings and process exit numbers are local conventions.
 [architecture-baseline.md](https://github.com/khaed1/Tessera/blob/3fd6badd8508c5532fce4f53a2affab834890eda/docs/architecture/architecture-baseline.md)
 §16.2 **Integrity evidence: digest and scope** leaves algorithm selection
 open, as does §8 **Open design and technical decisions** of the contracts.
-Scoped SHA-256 is provisional. Node supports incremental hashing directly
-and the sample can be checked against a known vector. There is no implicit
-algorithm substitution, migration policy or canonical algorithm mandate.
+Requirements §13.2 recommends SHA-256 for the initial whole-artifact
+profile subject to validation (OTD-005). The local implementation uses
+this provisional profile with Node's incremental hash. There is no
+implicit substitution, migration policy or multi-digest support in v1.
 
 [requirements-taxonomy-and-traceability.md](https://github.com/khaed1/Tessera/blob/3fd6badd8508c5532fce4f53a2affab834890eda/docs/architecture/requirements-taxonomy-and-traceability.md)
 §6.3 **Identity, provenance, and release verification (IDV)** separates

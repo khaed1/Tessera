@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/khaed1/Tessera/schemas/verification-result.v1.schema.json",
   "title": "Verification Result v1",
+  "$comment": "After structural validation, compare expected and observed values as specified by reasonCode. bytes-match requires equal lengths and digests, digest-mismatch equal lengths and distinct digests, truncated a shorter observation and length-exceeded a longer observation. Use validateVerificationResult for both stages.",
   "description": "A scoped integrity finding. Structural validation does not establish byte equality, trust, rights, provenance or package completeness. Null means unknown or not observed; zero means zero bytes.",
   "type": "object",
   "additionalProperties": false,
@@ -44,8 +45,8 @@
       "then": {
         "properties": {
           "artifactId": { "type": "string" },
-          "scope": { "type": "string" },
-          "algorithm": { "type": "string" },
+          "scope": { "type": "string", "const": "whole-file" },
+          "algorithm": { "type": "string", "const": "sha-256" },
           "expected": { "$ref": "#/$defs/knownMeasurement" },
           "observed": {
             "type": "object",

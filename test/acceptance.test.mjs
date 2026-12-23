@@ -432,3 +432,29 @@ describe("AC-13: help documents the complete exit vocabulary", () => {
     }
   });
 });
+
+function referenceWithCount(token) {
+  const ref = path.join(scratch, "count.json");
+  const raw = JSON.stringify(readJson(reference("sample")));
+  writeFileSync(ref, raw.replace('"byteLength":3', '"byteLength":' + token));
+  return ref;
+}
+
+test("AC-3: reject numeric rounding before artifact I/O", () => {
+  for (const token of ["9007199254740991.1", "3.0000000000000001", "1e-999", "-1e-999", "30000000000000001e-16"]) {
+    const child = cli(["--reference", referenceWithCount(token), "--file", ABSENT, "--json"],
+      forbidArtifactReads(ABSENT));
+    assert.equal(child.status, 4, token + " " + child.stdout + child.stderr);
+    const r = parseVerificationResult(JSON.parse(child.stdout));
+    assert.equal(r.reasonCode, "malformed-reference");
+    assert.deepEqual(r.observed, { digest: null, byteLength: null });
+  }
+});
+
+test("AC-3: integer values allow decimal and exponent notation", () => {
+  for (const token of ["3.000", "30e-1", "0.03E+2", "3.0e0"]) {
+    const child = cli(["--reference", referenceWithCount(token), "--file", file("sample"), "--json"]);
+    assert.equal(child.status, 0, token + " " + child.stdout + child.stderr);
+    assert.equal(parseVerificationResult(JSON.parse(child.stdout)).expected.byteLength, 3);
+  }
+});

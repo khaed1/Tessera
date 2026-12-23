@@ -30,8 +30,8 @@
  * - toolId is the literal TOOL_ID from ../version.js, also pinned in the result
  *   schema. Tests detect drift. No record asserts trust, rights or completeness.
  *
- * Validation is structural, not verification: it neither reads artifact bytes
- * nor proves that expected and observed values are equal. Both schemas are read
+ * Validation checks structure and reported measurement consistency.
+ * It cannot establish what bytes a file contains. Both schemas are read
  * relative to this module at runtime, in src/ or dist/, independent of cwd.
  * validate* returns a discriminated result; parse* throws ContractValidationError
  * on failure (it accepts a decoded JSON value, not JSON text). No input is changed.
@@ -119,7 +119,7 @@ export interface ValidationIssue {
   /** Ajv's original JSON Pointer to the containing instance. */
   readonly instancePath: string;
   readonly schemaPath: string;
-  /** Named JSON Schema failure, e.g. required, type or additionalProperties. */
+  /** JSON Schema failure or consistency for a contradictory measurement. */
   readonly keyword: string;
   readonly message: string;
   readonly params: Readonly<Record<string, unknown>>;
@@ -177,12 +177,65 @@ function validate<T>(validator: ValidateFunction<T>, value: unknown): Validation
   return { valid: false, errors: (validator.errors ?? []).map(issue) };
 }
 
+// The reviver sees the original decimal token even when its Number rounded.
+// After shifting the decimal point, any digits left of the integer boundary
+// are allowed, but all digits to its right must be zero. Never expand exponents.
+function exactCount(source: string, value: number): boolean {
+  if (!Number.isSafeInteger(value) || value < 0) return false;
+  const [mantissa, exponent = "0"] = source.split(/[eE]/);
+  const [integer, fraction = ""] = mantissa.split(".");
+  const digits = integer.replace(/^-/, "") + fraction;
+  let end = digits.length;
+  while (end > 0 && digits[end - 1] === "0") end--;
+  if (end === 0) return true;
+  const trailingZeros = digits.length - end;
+  return Number(exponent) >= fraction.length - trailingZeros;
+}
+
+/** Decode JSON text on Node 24 before passing it to either v1 validator. */
+export function decodeContractJson(text: string): unknown {
+  return JSON.parse(text, (key: string, value: unknown, context?: { source?: string }) => {
+    if (key === "byteLength" && typeof value === "number" &&
+        (!context?.source || !exactCount(context.source, value))) {
+      throw new SyntaxError("byteLength must be an exact nonnegative safe integer");
+    }
+    return value;
+  });
+}
+
 export function validateArtifactReference(value: unknown): ValidationResult<ArtifactReference> {
   return validate(referenceValidator, value);
 }
 
 export function validateVerificationResult(value: unknown): ValidationResult<VerificationResult> {
-  return validate(resultValidator, value);
+  const result = validate(resultValidator, value);
+  if (!result.valid) return result;
+  const { reasonCode, expected, observed } = result.value;
+  const errors: ValidationIssue[] = [];
+  function reject(field: keyof Measurement, message: string) {
+    const path = "/observed/" + field;
+    errors.push({ path, instancePath: path, schemaPath: "#/$comment", keyword: "consistency",
+      message, params: { reasonCode } });
+  }
+  switch (reasonCode) {
+    case "bytes-match":
+    case "digest-mismatch":
+      if (expected.byteLength !== observed.byteLength) reject("byteLength", "must equal expected byteLength");
+      if (reasonCode === "bytes-match" && expected.digest !== observed.digest) {
+        reject("digest", "must equal expected digest");
+      }
+      if (reasonCode === "digest-mismatch" && expected.digest === observed.digest) {
+        reject("digest", "must differ from expected digest");
+      }
+      break;
+    case "truncated":
+      if (observed.byteLength >= expected.byteLength) reject("byteLength", "must be shorter than expected");
+      break;
+    case "length-exceeded":
+      if (observed.byteLength <= expected.byteLength) reject("byteLength", "must be longer than expected");
+      break;
+  }
+  return errors.length ? { valid: false, errors } : result;
 }
 
 export function parseArtifactReference(value: unknown): ArtifactReference {
