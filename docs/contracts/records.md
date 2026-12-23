@@ -1,6 +1,7 @@
 # Canonical records v1
 
-Four records and their relationships, for later Tessera jobs to build on:
+Eleven record kinds and their relationships, for later Tessera jobs to build on.
+The first four are described field by field below:
 
 | Record | Identifies | Schema |
 | --- | --- | --- |
@@ -8,6 +9,8 @@ Four records and their relationships, for later Tessera jobs to build on:
 | Model Version | one version, possibly awaiting model resolution | [model-version-record](../../schemas/model-version-record.v1.schema.json) |
 | Artifact | one specific digital object | [artifact-record](../../schemas/artifact-record.v1.schema.json) |
 | Source | an origin or channel of a claim | [source-record](../../schemas/source-record.v1.schema.json) |
+
+The other seven are under [Further records](#further-records).
 
 Types, validators and parsers are in `src/contracts/canonical/`. They follow the
 [canonical data contracts](../architecture/canonical-data-contracts-and-domain-interface-specifications.md)
@@ -29,7 +32,7 @@ contain a non-whitespace character and is otherwise kept exactly.
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `schemaVersion` | yes | `"1"`, the wire format. |
-| `recordType` | yes | `model`, `model-version`, `artifact` or `source`. |
+| `recordType` | yes | `model`, `model-version`, `artifact`, `source` or a kind under [Further records](#further-records). |
 | `revisionId` | yes | This exact record content. |
 | `previousRevisionId` | no | The revision of the same subject that this one follows. Omitted on the first. |
 | `description` | no | Free text. |
@@ -57,7 +60,7 @@ contain a non-whitespace character and is otherwise kept exactly.
 | --- | --- | --- |
 | `artifactId` | yes | Stable subject identity, in Job 1's opaque form. |
 | `scope` | yes | Job 1 scope shared by all fingerprints and the length. `whole-file` covers every original byte. Other nonblank scopes may lack verifier support. |
-| `fingerprints` | yes | One or more `{ algorithm, digest }` assertions under Job 1's rules, at most one per exact algorithm name. |
+| `fingerprints` | yes | One or more `{ algorithm, digest }` assertions under Job 1's rules, at most one per exact algorithm name, or [`unknown`](#unknown-fingerprint). |
 | `byteLength` | yes | Nonnegative safe integer, or `null` when unknown. Zero is a known empty file. |
 | `memberships` | yes | Array of `{ modelVersionId, sourceId, status }` assertions. Empty when none are supplied. |
 | `derivation` | yes | `original`, `derived`, `reconstructed` or `unknown`. |
@@ -91,7 +94,46 @@ implementing an occurrence workflow.
 | `sourceId` | yes | Stable subject identity. |
 | `sourceType` | yes | `person`, `organization`, `publisher-account`, `repository`, `website`, `device`, `operator`, `software-tool`, `dataset`, `external-service`, `evidence-record` or `unknown`. |
 | `name` | no | Asserted name or pseudonym, not a verified identity. |
-| `location` | no | Opaque text, never resolved. Do not put credentials in it; validation cannot detect them. |
+| `location` | no | Opaque location or channel. Validation never resolves it. |
+| `assertedIdentity` | no | `{ value, assertedBy }` identifies an identity claim and its source. |
+| `verifiedIdentity` | no | `{ value, verifiedBy, evidence }` records a claim of independent verification. |
+| `controlEvidence` | no | Entries `{ kind, assertedBy, evidence }` concern `control` or `ownership` of the channel. |
+| `captureContext` | no | Text describing how or where the observation was captured. |
+| `affiliations` | no | Entries `{ relation, sourceId, assertedBy }` link this source to another source as `affiliated-with`, `depends-on`, `controlled-by` or `funded-by`. |
+| `validityPeriod` | no | Claimed period of validity of this attribution. |
+| `observationPeriod` | no | Period over which the source was observed. |
+| `confidence` | no | Reported confidence in attribution, one of `low`, `medium`, `high` or `unknown`. |
+| `limitations` | no | Text entries describing gaps or constraints on attribution. |
+| `disclosureRestrictions` | no | Text entries describing limits on disclosure. |
+
+Under §12.3 a source may be anonymous or use a pseudonym. Omission implies
+nothing about identity, independence, access or confidence. All arrays above
+are nonempty with unique entries. Neither `trusted` nor `sources` is allowed.
+Each `assertedBy` and `verifiedBy` is a Source ID. A verifier must differ from
+the subject. Distinct IDs alone cannot prove independence. Identity claims can
+differ and neither requires the other. Control evidence makes no identity
+claim. Validation grants no authority and checks no evidence.
+
+For §5.14, supply only a safe reference in `evidence`. Its required
+`evidenceId` is a lowercase `urn:tessera:evidence:<uuidv4>`. Where policy
+permits, include a nonblank `withheldReason` to explain why the material is
+withheld. Its absence gives no permission to disclose. Keep credentials,
+private URLs and protected contents out of public fields, even for public
+artifacts. Validators cannot detect secrets or enforce disclosure policy.
+
+Each period is `"unknown"` or `{ start, end }`. Both inclusive bounds are
+required and each can be `"unknown"` or a Gregorian date in `YYYY-MM-DD`
+(years 0001–9999). The schema checks shape. `validateSourceRecord` checks
+calendar validity, start ≤ end when both are known, and verifier identity
+inequality. No clock or relationship between the two periods is assumed.
+The set validator resolves these nested Source IDs.
+Evidence IDs are external references and are never fetched.
+
+The original complete example remains unchanged as
+[`legacy-full.json`](../../fixtures/canonical/source/valid/legacy-full.json).
+[`full.json`](../../fixtures/canonical/source/valid/full.json) is a new revision
+covering every optional field so the fixture coverage check still applies.
+Both and the original minimal example remain valid v1 records.
 
 ## Identity rules
 
@@ -112,24 +154,98 @@ implementing an occurrence workflow.
 - Identity, fingerprint assertion and verification finding are separate. An
   Artifact Record holds the first two and never a finding.
 
+## Further records
+
+All are closed, versioned `"1"` and carry a `revisionId`. Each schema is the
+field list. All IDs are `urn:tessera:<kind>:<lowercase UUIDv4>`, except the
+opaque `artifactId`.
+
+| `recordType` | Subject ID | Schema | Validator | C |
+| --- | --- | --- | --- | --- |
+| `release-assertion` | `releaseAssertionId` | [release-assertion-record](../../schemas/release-assertion-record.v1.schema.json) | `validateReleaseAssertionRecord` | §5.5 |
+| `lineage-assertion` | `lineageAssertionId` | [lineage-assertion-record](../../schemas/lineage-assertion-record.v1.schema.json) | `validateLineageAssertionRecord` | §5.5, §12.4 |
+| `package-manifest` | `manifestId` | [package-manifest-record](../../schemas/package-manifest-record.v1.schema.json) | `validatePackageManifestRecord`, `parsePackageManifestRecord` | §5.7 |
+| `completeness-assessment` | `assessmentId` | [completeness-assessment-record](../../schemas/completeness-assessment-record.v1.schema.json) | `validateCompletenessAssessmentRecord`, `parseCompletenessAssessmentRecord` | §5.8 |
+| `occurrence` | `occurrenceId` | [occurrence-record](../../schemas/occurrence-record.v1.schema.json) | `validateOccurrenceRecord`, `parseOccurrenceRecord` | §5.4 |
+| `transformation` | `transformationId` | [transformation-record](../../schemas/transformation-record.v1.schema.json) | `validateTransformationRecord`, `parseTransformationRecord` | §5.9 |
+| `change` | `changeId` | [change-record](../../schemas/change-record.v1.schema.json) | `validateChangeRecord` | §5.11, §12.7 |
+
+- A release assertion names a model version, artifacts or both, with an
+  attributed event time. It is a claim, not proof of publication.
+- Lineage `relation` is `fork`, `continuation`, `fine-tune`, `adapter-of`,
+  `merge-of` (two or more parents) or `reimplementation`. Child and parents are
+  all models or all model versions.
+- A manifest is an attributed package description. `assessmentCoverageIssues`
+  checks an assessment against the exact manifest revision it pins.
+- Occurrences and transformations pin exact artifact revisions. Repeated
+  receipts stay distinct. `ArtifactEventValidationError` and
+  `PackageRecordValidationError` are thrown by their parsers.
+- A Change Record (`CHANGE_SCHEMA_VERSION`) has an action, source, asserted
+  time and, except for a dispute, a reason. It has no predecessor field. It
+  never removes or prefers the record it targets. `hasChangePointer` checks a
+  `scope` pointer against the target.
+
+`ARTIFACT_EVENTS_SCHEMA_VERSION` is the version of the two event records.
+
+### Unknown fingerprint
+
+`fingerprints` may be the exact string `unknown` (§5.6, §5.11) in place of the
+array. Such an artifact cannot be projected: `projectArtifactReference` throws,
+and `validateVerificationResultFor` reports `record-mismatch`.
+
+### Shared vocabulary
+
+Neither of these is a record of a set.
+
+- `validateStatus` (`STATUS_SCHEMA_VERSION`) keeps three independent
+  dimensions: `INTAKE_DISPOSITIONS`, `ARCHIVE_CLASSES` (`core` or
+  `historical-registry`) and `CUSTODY_STATES` (`declared`, `observed`,
+  `integrity-checked`, `recently-retrievable`). No dimension implies another.
+- `validateFinding` checks the §12.6 and §19 Finding envelope.
+  `toPreservationIntegrityStatus` and `toIntegrityFindingResult` map between the
+  two integrity vocabularies and label each mapping `exact`, `lossy` or
+  `unmapped`.
+
+No workflow is implemented for any of these.
+
 ## Record sets
 
-`validateRecordSet` takes an array in any order. It first validates each record,
-and checks relationships only if all of them pass. All subject IDs must resolve
-in the set, including the source of every edge and acquisition. The `unresolved` marker makes no model reference.
-The acquisition ID itself is external and never dereferenced.
+`validateRecordSet` takes an array of any kinds in any order. It first validates
+each record, and checks relationships only if all of them pass. Every revision is
+checked:
+
+- Every Source ID (`sourceId`, `originSourceId`, `assertedBy`, `verifiedBy`)
+  resolves to a Source in the set.
+- Membership, derivation, release, lineage and manifest references resolve to a
+  record of the stated kind. The `unresolved` markers make no reference.
+- Exact pins (artifact, manifest, occurrence) resolve to a revision of that
+  subject. A change target, replacement and `evidenceRevisionIds` resolve to a
+  revision in the set; each `scope` pointer exists in the target.
+- An assessment covers its pinned manifest revision as
+  `assessmentCoverageIssues` requires.
+- Acquisition keys and evidence URNs are external and never resolved.
+
+Conflicting or disputed claims never fail a set.
 
 | Finding | Cause |
 | --- | --- |
-| `duplicate-id` | A repeated `revisionId`; one identifier used for two kinds; or two first revisions of one subject. |
-| `dangling-reference` | A referenced subject or predecessor is not in the set. |
+| `duplicate-id` | A repeated `revisionId`; one identifier used for two kinds; two first revisions of one subject; or a repeated `changeId`. |
+| `dangling-reference` | A referenced subject or revision is not in the set. |
 | `wrong-kind` | The identifier belongs to another kind of record. |
-| `wrong-subject` | The predecessor is a revision of another subject. |
+| `wrong-subject` | A predecessor or pin is a revision of another subject. |
+| `consistency` | A change pointer or assessment coverage does not match its target. |
 | `predecessor-cycle` | Predecessors lead back to the same revision. |
 | `ambiguous-model` | Resolved revisions of a single version identify different models. A pending version may later resolve. |
-| `derivation-cycle` | An edge leads back to an ancestor in the combined graph across all supplied revisions and statuses. |
+| `derivation-cycle` | No acyclic reading exists for one source's current claims. |
 
-References name a subject, not one of its revisions. Two revisions may follow
+Only artifact `derivedFrom` claims form the derivation graph; lineage and
+transformation records do not. Cycles are checked per source, over heads (the
+revisions no later one in the set supersedes), skipping `disputed` edges. Where
+one source has forked heads, the set passes if some choice of one head per
+artifact is acyclic. Different sources' claims are never combined, and history
+and disputes remain in the set.
+
+References by subject ID name no particular revision. Two revisions may follow
 the same predecessor: such disagreement is kept, and no revision is chosen as
 current. Several artifacts may share a version, and one artifact several versions.
 
@@ -184,7 +300,7 @@ rules apply to published versions.
 - Job 1's contracts are unchanged. An Artifact Reference or Verification Result
   is not a canonical record, and v1 records reuse Job 1's v1 definitions.
 
-Version-to-version lineage, manifests and change history remain outside this contract.
+Persistence, workflows and deciding between conflicting records remain outside this contract.
 
 ## Example
 

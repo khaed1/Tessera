@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "recordType": "transformation",
+  "transformationId": "urn:tessera:transformation:7a000000-0000-4000-8000-000000000001",
+  "revisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000301",
+  "inputs": [
+    {
+      "kind": "exact",
+      "pin": {
+        "artifactId": "artifact-opaque-0001",
+        "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000101"
+      }
+    },
+    {
+      "kind": "exact",
+      "pin": {
+        "artifactId": "artifact-opaque-0002",
+        "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000103"
+      }
+    }
+  ],
+  "output": {
+    "artifactId": "artifact-opaque-0003",
+    "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000104"
+  },
+  "occurrences": [
+    {
+      "occurrenceId": "urn:tessera:occurrence:0cc00000-0000-4000-8000-000000000001",
+      "occurrenceRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000201"
+    }
+  ],
+  "operation": "quantization",
+  "purpose": "smaller local inference copy",
+  "tool": {
+    "state": "known",
+    "value": "conversion-tool",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "toolVersion": {
+    "state": "known",
+    "value": "2.4.0",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "implementation": {
+    "state": "known",
+    "value": "cpu backend",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "configuration": {
+    "state": "known",
+    "value": "q4 block size 32",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "actor": {
+    "state": "known",
+    "value": "intake operator",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "effect": "lossy",
+  "lineage": "derived",
+  "attribution": {
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+    "status": "asserted"
+  },
+  "time": {
+    "value": "2026-03-05T00:00:00Z",
+    "qualifier": "exact",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "disclosureClassification": "public",
+  "limitations": [
+    "output quality not evaluated"
+  ]
+}

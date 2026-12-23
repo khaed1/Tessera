@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1",
+  "recordType": "occurrence",
+  "occurrenceId": "urn:tessera:occurrence:0cc00000-0000-4000-8000-000000000002",
+  "revisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000202",
+  "artifact": {
+    "artifactId": "artifact-opaque-0001",
+    "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000101"
+  },
+  "originSourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+  "acquisitionId": "acq-release-0007",
+  "location": {
+    "state": "withheld",
+    "reason": "source location restricted by policy"
+  },
+  "capture": {
+    "state": "unknown",
+    "reason": "capture log not retained"
+  },
+  "extent": "partial",
+  "observedScope": "bytes 0-1048575 of the weights file",
+  "attribution": {
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+    "status": "asserted"
+  },
+  "time": {
+    "value": "2026-03-01",
+    "qualifier": "approximate",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "disclosureClassification": "restricted",
+  "limitations": [
+    "partial byte range only",
+    "no fingerprint over observed range"
+  ]
+}

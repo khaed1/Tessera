@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1",
+  "recordType": "transformation",
+  "transformationId": "urn:tessera:transformation:7a000000-0000-4000-8000-000000000002",
+  "revisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000302",
+  "inputs": [
+    {
+      "kind": "unresolved",
+      "reason": "source file name only; no revision pinned",
+      "description": "config.json from the upload"
+    }
+  ],
+  "output": {
+    "artifactId": "artifact-opaque-0003",
+    "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000104"
+  },
+  "operation": "quantization",
+  "tool": {
+    "state": "unknown",
+    "reason": "tool not recorded"
+  },
+  "toolVersion": {
+    "state": "unknown",
+    "reason": "tool not recorded"
+  },
+  "implementation": {
+    "state": "unknown",
+    "reason": "not recorded"
+  },
+  "configuration": {
+    "state": "withheld",
+    "reason": "parameters withheld under policy"
+  },
+  "actor": {
+    "state": "known",
+    "value": "intake operator",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "effect": "unknown",
+  "lineage": "unknown",
+  "attribution": {
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+    "status": "asserted"
+  },
+  "time": {
+    "value": "2026-03-05T00:00:00Z",
+    "qualifier": "exact",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "disclosureClassification": "public",
+  "limitations": [
+    "output quality not evaluated"
+  ]
+}

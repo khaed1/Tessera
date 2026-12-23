@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1",
+  "recordType": "package-manifest",
+  "manifestId": "urn:tessera:manifest:12345678-1234-4234-8234-123456789ab0",
+  "revisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789aba",
+  "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab2",
+  "version": {
+    "kind": "unresolved",
+    "description": "Upload labelled 'v2 final'; no matching version record yet."
+  },
+  "scope": {
+    "description": "Mirror snapshot.",
+    "coverage": "partial"
+  },
+  "basis": "intake-observed",
+  "dependencyState": "unknown",
+  "components": [],
+  "disclosure": {
+    "classification": "unknown"
+  }
+}

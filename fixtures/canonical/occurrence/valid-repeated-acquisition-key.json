@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1",
+  "recordType": "occurrence",
+  "occurrenceId": "urn:tessera:occurrence:0cc00000-0000-4000-8000-000000000003",
+  "revisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000203",
+  "artifact": {
+    "artifactId": "artifact-opaque-0001",
+    "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000101"
+  },
+  "originSourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+  "acquisitionId": "acq-release-0007",
+  "location": {
+    "state": "known",
+    "value": "publisher release channel",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "capture": {
+    "state": "known",
+    "value": "second download of the same release file",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "extent": "unknown",
+  "observedScope": "whole file as stated by source",
+  "observedFingerprints": [
+    {
+      "algorithm": "sha-256",
+      "digest": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+    }
+  ],
+  "attribution": {
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+    "status": "asserted"
+  },
+  "time": {
+    "value": "2026-03-02T00:00:00Z",
+    "qualifier": "exact",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "disclosureClassification": "public",
+  "limitations": [
+    "conflicts with occurrence 1 fingerprint; both retained"
+  ]
+}

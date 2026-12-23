@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1",
+  "recordType": "package-manifest",
+  "manifestId": "urn:tessera:manifest:12345678-1234-4234-8234-123456789ab0",
+  "revisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789aba",
+  "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab2",
+  "version": {
+    "kind": "unresolved",
+    "description": "Upload labelled 'v2 final'; no matching version record yet."
+  },
+  "scope": {
+    "description": "Files received in one intake upload.",
+    "coverage": "unknown",
+    "qualification": "The release contents were not declared by the publisher."
+  },
+  "basis": "intake-observed",
+  "dependencyState": "unknown",
+  "components": [
+    {
+      "entryKey": "weights",
+      "reference": {
+        "kind": "resolved",
+        "artifactId": "captured package / build 42 / weights"
+      },
+      "role": "weights",
+      "requirement": "required",
+      "presence": "present",
+      "basis": "declared",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1",
+      "fingerprints": [
+        {
+          "algorithm": "sha-256",
+          "digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        }
+      ],
+      "relationship": "Primary weights of the release.",
+      "limitations": [
+        "Fingerprint asserted by the publisher; not verified."
+      ],
+      "condition": "GPU only."
+    }
+  ],
+  "disclosure": {
+    "classification": "unknown"
+  }
+}

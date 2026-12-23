@@ -1,5 +1,6 @@
 /**
- * Canonical records v1: Model, Model Version, Artifact and Source.
+ * Canonical records v1: Model, Model Version, Artifact and Source, plus the
+ * dispatch over every record kind a set may hold.
  * Field semantics, identity rules and compatibility policy: docs/contracts/records.md.
  *
  * Follows the Job 1 conventions in ../index.ts: closed JSON Schema 2020-12
@@ -9,6 +10,18 @@
 import { readFileSync } from "node:fs";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import type { ContentFingerprint, ValidationIssue, ValidationResult } from "../index.js";
+import {
+  validateOccurrenceRecord, validateTransformationRecord, type OccurrenceRecord, type TransformationRecord,
+} from "./artifact-events.js";
+import { validateChangeRecord, type ChangeRecord } from "./changes.js";
+import {
+  validateCompletenessAssessmentRecord, validatePackageManifestRecord,
+  type CompletenessAssessmentRecord, type PackageManifestRecord,
+} from "./packages.js";
+import {
+  validateLineageAssertionRecord, validateReleaseAssertionRecord,
+  type LineageAssertionRecord, type ReleaseAssertionRecord,
+} from "./release-lineage.js";
 
 export const RECORD_SCHEMA_VERSION = "1" as const;
 
@@ -88,8 +101,8 @@ export type ArtifactRecord = RecordRevision & Derivation & {
   artifactId: string;
   /** The byte scope that byteLength and every fingerprint describe. */
   scope: string;
-  /** Assertions, not verified facts. At most one for each algorithm. */
-  fingerprints: [ContentFingerprint, ...ContentFingerprint[]];
+  /** Assertions, not verified facts, or explicitly unknown. At most one per algorithm. */
+  fingerprints: [ContentFingerprint, ...ContentFingerprint[]] | "unknown";
   /** Nonnegative safe integer, or null when unknown. */
   byteLength: number | null;
   /** Empty when no membership is asserted. */
@@ -110,6 +123,28 @@ export type SourceType =
   | "person" | "organization" | "publisher-account" | "repository" | "website" | "device" | "operator"
   | "software-tool" | "dataset" | "external-service" | "evidence-record" | "unknown";
 
+/** A reference only. Protected material stays outside the record. */
+export interface SourceEvidence {
+  evidenceId: `urn:tessera:evidence:${string}`;
+  withheldReason?: string;
+}
+
+export interface SourceAffiliation {
+  relation: "affiliated-with" | "depends-on" | "controlled-by" | "funded-by";
+  sourceId: SourceId;
+  assertedBy: SourceId;
+}
+
+/** Inclusive Gregorian dates at day precision. Validation checks the calendar. */
+type SourceDate = `${number}-${number}-${number}` | "unknown";
+export type SourcePeriod = "unknown" | { start: SourceDate; end: SourceDate };
+
+export interface SourceControlEvidence {
+  kind: "control" | "ownership";
+  assertedBy: SourceId;
+  evidence: SourceEvidence;
+}
+
 export interface SourceRecord extends RecordRevision {
   recordType: "source";
   sourceId: SourceId;
@@ -119,9 +154,23 @@ export interface SourceRecord extends RecordRevision {
   description?: string;
   /** Opaque text, never resolved. */
   location?: string;
+  assertedIdentity?: { value: string; assertedBy: SourceId };
+  /** Claim of independent verification, never a grant of authority. */
+  verifiedIdentity?: { value: string; verifiedBy: SourceId; evidence: SourceEvidence };
+  controlEvidence?: [SourceControlEvidence, ...SourceControlEvidence[]];
+  captureContext?: string;
+  affiliations?: [SourceAffiliation, ...SourceAffiliation[]];
+  validityPeriod?: SourcePeriod;
+  observationPeriod?: SourcePeriod;
+  confidence?: "low" | "medium" | "high" | "unknown";
+  limitations?: [string, ...string[]];
+  disclosureRestrictions?: [string, ...string[]];
 }
 
-export type CanonicalRecord = ModelRecord | ModelVersionRecord | ArtifactRecord | SourceRecord;
+export type CanonicalRecord =
+  | ModelRecord | ModelVersionRecord | ArtifactRecord | SourceRecord
+  | ReleaseAssertionRecord | LineageAssertionRecord | PackageManifestRecord | CompletenessAssessmentRecord
+  | OccurrenceRecord | TransformationRecord | ChangeRecord;
 export type RecordType = CanonicalRecord["recordType"];
 export type RecordContractName =
   | "ModelRecord" | "ModelVersionRecord" | "ArtifactRecord" | "SourceRecord"
@@ -182,7 +231,7 @@ export function ruleIssue(
   return { path, instancePath: path, schemaPath: "#/$comment", keyword, message, params };
 }
 
-function validate<T extends CanonicalRecord>(validator: ValidateFunction<T>, value: unknown): ValidationResult<T> {
+function validate<T extends ModelRecord | ModelVersionRecord | ArtifactRecord | SourceRecord>(validator: ValidateFunction<T>, value: unknown): ValidationResult<T> {
   if (!validator(value)) return { valid: false, errors: (validator.errors ?? []).map(schemaIssue) };
   if (value.previousRevisionId === value.revisionId) {
     return { valid: false, errors: [ruleIssue("/previousRevisionId", "consistency", "must differ from revisionId")] };
@@ -203,7 +252,7 @@ export function validateArtifactRecord(value: unknown): ValidationResult<Artifac
   if (!result.valid) return result;
   const errors: ValidationIssue[] = [];
   const seen = new Set<string>();
-  result.value.fingerprints.forEach(({ algorithm }, index) => {
+  if (result.value.fingerprints !== "unknown") result.value.fingerprints.forEach(({ algorithm }, index) => {
     if (seen.has(algorithm)) {
       errors.push(ruleIssue(`/fingerprints/${index}/algorithm`, "consistency",
         "must not repeat an algorithm already asserted in this record", { algorithm }));
@@ -231,8 +280,37 @@ export function validateArtifactRecord(value: unknown): ValidationResult<Artifac
   return errors.length ? { valid: false, errors } : result;
 }
 
+// The schema fixes the width and range of each component. Avoid Date's
+// rollover and special handling of years 00–99.
+function isCalendarDate(date: string): boolean {
+  const [year, month, day] = date.split("-").map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+}
+
 export function validateSourceRecord(value: unknown): ValidationResult<SourceRecord> {
-  return validate(sourceValidator, value);
+  const result = validate(sourceValidator, value);
+  if (!result.valid) return result;
+  const source = result.value;
+  const errors: ValidationIssue[] = [];
+  if (source.verifiedIdentity?.verifiedBy === source.sourceId) {
+    errors.push(ruleIssue("/verifiedIdentity/verifiedBy", "consistency", "independent verifier must differ from sourceId"));
+  }
+  for (const field of ["validityPeriod", "observationPeriod"] as const) {
+    const period = source[field];
+    if (!period || period === "unknown") continue;
+    const before = errors.length;
+    for (const bound of ["start", "end"] as const) {
+      if (period[bound] !== "unknown" && !isCalendarDate(period[bound])) {
+        errors.push(ruleIssue(`/${field}/${bound}`, "consistency", "must be a real calendar date"));
+      }
+    }
+    // Fixed-width dates sort chronologically. Unknown bounds imply no order.
+    if (errors.length === before && period.start !== "unknown" && period.end !== "unknown" && period.start > period.end) {
+      errors.push(ruleIssue(`/${field}/end`, "consistency", "must not precede start"));
+    }
+  }
+  return errors.length ? { valid: false, errors } : result;
 }
 
 const validators: Record<RecordType, (value: unknown) => ValidationResult<CanonicalRecord>> = {
@@ -240,6 +318,13 @@ const validators: Record<RecordType, (value: unknown) => ValidationResult<Canoni
   "model-version": validateModelVersionRecord,
   "artifact": validateArtifactRecord,
   "source": validateSourceRecord,
+  "release-assertion": validateReleaseAssertionRecord,
+  "lineage-assertion": validateLineageAssertionRecord,
+  "package-manifest": validatePackageManifestRecord,
+  "completeness-assessment": validateCompletenessAssessmentRecord,
+  "occurrence": validateOccurrenceRecord,
+  "transformation": validateTransformationRecord,
+  "change": validateChangeRecord,
 };
 
 /** Validate one record of any kind, selected only by its own recordType. */

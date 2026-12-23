@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1",
+  "recordType": "occurrence",
+  "occurrenceId": "urn:tessera:occurrence:0cc00000-0000-4000-8000-000000000004",
+  "revisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000204",
+  "artifact": {
+    "artifactId": "artifact-opaque-0001",
+    "artifactRevisionId": "urn:tessera:revision:7e000000-0000-4000-8000-000000000101"
+  },
+  "originSourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+  "acquisitionId": "acq-release-0007",
+  "location": {
+    "state": "known",
+    "value": "publisher release channel",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "capture": {
+    "state": "known",
+    "value": "intake batch 12",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "extent": "unknown",
+  "observedScope": "whole file",
+  "attribution": {
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001",
+    "status": "inferred"
+  },
+  "time": {
+    "value": null,
+    "qualifier": "unknown",
+    "sourceId": "urn:tessera:source:5a000000-0000-4000-8000-000000000001"
+  },
+  "disclosureClassification": "restricted",
+  "limitations": [
+    "receipt time not recorded"
+  ]
+}

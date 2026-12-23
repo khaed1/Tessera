@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "2",
+  "recordType": "completeness-assessment",
+  "assessmentId": "urn:tessera:completeness-assessment:12345678-1234-4234-8234-123456789ab0",
+  "revisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789ac4",
+  "manifest": {
+    "manifestId": "urn:tessera:manifest:12345678-1234-4234-8234-123456789ab0",
+    "manifestRevisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789abb"
+  },
+  "scope": {
+    "description": "Every component of manifest revision 11.",
+    "qualification": "Release archive only; no runtime environment."
+  },
+  "criteria": {
+    "description": "Publisher's declared component list.",
+    "qualification": "Presence only; no integrity or execution check."
+  },
+  "entries": [
+    {
+      "entryKey": "weights",
+      "result": "not-assessed"
+    },
+    {
+      "entryKey": "tokenizer",
+      "result": "not-assessed"
+    }
+  ],
+  "assessor": {
+    "kind": "source",
+    "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab3"
+  },
+  "method": {
+    "name": "Declared-list review"
+  },
+  "assessedAt": {
+    "value": null,
+    "qualifier": "unknown",
+    "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab3"
+  },
+  "evidence": [],
+  "outcome": "not-assessed",
+  "limitations": []
+}

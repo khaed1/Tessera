@@ -1,5 +1,8 @@
 import type { ValidationIssue, ValidationResult } from "../index.js";
 import { ruleIssue, unwrap, validateCanonicalRecord, type CanonicalRecord, type RecordType } from "./records.js";
+import { checkDerivation } from "./derivation.js";
+import { hasChangePointer } from "./changes.js";
+import { assessmentCoverageIssues } from "./packages.js";
 
 function subjectId(record: CanonicalRecord): string {
   switch (record.recordType) {
@@ -7,12 +10,39 @@ function subjectId(record: CanonicalRecord): string {
     case "model-version": return record.modelVersionId;
     case "artifact": return record.artifactId;
     case "source": return record.sourceId;
+    case "release-assertion": return record.releaseAssertionId;
+    case "lineage-assertion": return record.lineageAssertionId;
+    case "package-manifest": return record.manifestId;
+    case "completeness-assessment": return record.assessmentId;
+    case "occurrence": return record.occurrenceId;
+    case "transformation": return record.transformationId;
+    case "change": return record.changeId;
   }
 }
 
 const SUBJECT_FIELD = {
   "model": "modelId", "model-version": "modelVersionId", "artifact": "artifactId", "source": "sourceId",
+  "release-assertion": "releaseAssertionId", "lineage-assertion": "lineageAssertionId",
+  "package-manifest": "manifestId", "completeness-assessment": "assessmentId",
+  "occurrence": "occurrenceId", "transformation": "transformationId", "change": "changeId",
 } as const satisfies Record<RecordType, string>;
+
+/** A Change Record has no predecessor field. */
+function predecessorOf(record: CanonicalRecord | undefined): string | undefined {
+  return record === undefined || record.recordType === "change" ? undefined : record.previousRevisionId;
+}
+
+/** The fields, besides sourceId itself, that hold a Source ID. */
+const SOURCE_FIELDS = new Set(["sourceId", "originSourceId", "assertedBy", "verifiedBy"]);
+
+/** Every Source ID nested in a record, with its path. The schemas are closed, so a field name suffices. */
+function sourceReferences(value: unknown, path = ""): { field: string; id: string }[] {
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, child]) => {
+    const field = path ? `${path}/${key}` : key;
+    return SOURCE_FIELDS.has(key) && typeof child === "string" ? [{ field, id: child }] : sourceReferences(child, field);
+  });
+}
 
 /** Every member of a predecessor cycle. Each revision has at most one predecessor. */
 function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<string> {
@@ -25,7 +55,7 @@ function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<stri
     while (id !== undefined && revisions.has(id) && !done.has(id) && !onTrail.has(id)) {
       trail.push(id);
       onTrail.add(id);
-      id = revisions.get(id)?.previousRevisionId;
+      id = predecessorOf(revisions.get(id));
     }
     if (id !== undefined && onTrail.has(id)) {
       for (const member of trail.slice(trail.indexOf(id))) members.add(member);
@@ -35,41 +65,14 @@ function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<stri
   return members;
 }
 
-interface Parent {
-  id: string;
-  path: string;
-}
-
-// Traverse the union across revisions. An edge to an active ancestor closes
-// a cycle. Use explicit frames so long derivation chains cannot overflow.
-function checkDerivation(graph: Map<string, Parent[]>, errors: ValidationIssue[]): void {
-  const visited = new Set<string>();
-  const active = new Set<string>();
-  for (const start of graph.keys()) {
-    if (visited.has(start)) continue;
-    const stack = [{ id: start, next: 0 }];
-    while (stack.length) {
-      const frame = stack[stack.length - 1];
-      active.add(frame.id);
-      visited.add(frame.id);
-      const edge = graph.get(frame.id)?.[frame.next++];
-      if (!edge) {
-        active.delete(frame.id);
-        stack.pop();
-      } else if (active.has(edge.id)) {
-        errors.push(ruleIssue(edge.path, "derivation-cycle", "must not close a derivation cycle", { id: edge.id }));
-      } else if (!visited.has(edge.id)) {
-        stack.push({ id: edge.id, next: 0 });
-      }
-    }
-  }
-}
-
 /**
- * Validate a self-contained array of records, in any order. It may hold several
- * revisions of one subject. Issue paths start with the record's array index.
+ * Validate a self-contained array of records of any kind, in any order. It may
+ * hold several revisions of one subject. Issue paths start with the record's array index.
  * Relationships are checked only once every record is valid on its own. Records
- * are never merged, reordered or chosen between.
+ * are never merged, reordered or chosen between: conflicting derivation claims
+ * are all returned, and only a cycle within one scope (see checkDerivation) fails.
+ * Only artifact derivedFrom claims form that graph. Evidence URNs and
+ * acquisition keys are external and never resolved.
  */
 export function validateRecordSet(value: unknown): ValidationResult<CanonicalRecord[]> {
   if (!Array.isArray(value)) {
@@ -90,7 +93,6 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
   const revisions = new Map<string, CanonicalRecord>();
   const subjects = new Map<string, RecordType>();
   const resolvedModels = new Map<string, string>();
-  const graph = new Map<string, Parent[]>();
   const firstRevisions = new Set<string>();
   records.forEach((record, index) => {
     if (revisions.has(record.revisionId)) {
@@ -104,9 +106,11 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
     if (kind === undefined) subjects.set(id, record.recordType);
     if (kind !== undefined && kind !== record.recordType) {
       errors.push(ruleIssue(path, "duplicate-id", `already identifies a ${kind}`, { id }));
-    } else if (record.previousRevisionId === undefined) {
+    } else if (predecessorOf(record) === undefined) {
       if (firstRevisions.has(id)) {
-        errors.push(ruleIssue(path, "duplicate-id", "already has a first revision; a later one names its predecessor", { id }));
+        errors.push(ruleIssue(path, "duplicate-id", record.recordType === "change"
+          ? "already identifies another Change Record"
+          : "already has a first revision; a later one names its predecessor", { id }));
       }
       firstRevisions.add(id);
     }
@@ -119,10 +123,34 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
     }
     function refer(field: string, id: string, expected: RecordType) {
       const actual = subjects.get(id) ?? (revisions.has(id) ? "revision" : undefined);
-      if (actual === expected) return;
+      if (actual === expected) return true;
       errors.push(actual === undefined
         ? ruleIssue(`/${index}/${field}`, "dangling-reference", `must identify a ${expected} in the set`, { id })
         : ruleIssue(`/${index}/${field}`, "wrong-kind", `must identify a ${expected}, not a ${actual}`, { id }));
+      return false;
+    }
+    /** An exact revision, of the given kind and subject when the reference states them. */
+    function pin(field: string, id: string, expected?: RecordType, subject?: string): CanonicalRecord | undefined {
+      const path = `/${index}/${field}`;
+      const found = revisions.get(id);
+      if (found === undefined) {
+        const actual = subjects.get(id);
+        errors.push(actual === undefined
+          ? ruleIssue(path, "dangling-reference", "must identify a revision in the set", { id })
+          : ruleIssue(path, "wrong-kind", `must identify a revision, not a ${actual}`, { id }));
+      } else if (expected !== undefined && found.recordType !== expected) {
+        errors.push(ruleIssue(path, "wrong-kind",
+          `must identify a revision of a ${expected}, not a ${found.recordType}`, { id }));
+      } else if (subject !== undefined && subjectId(found) !== subject) {
+        errors.push(ruleIssue(path, "wrong-subject", "must identify a revision of the same subject", { id }));
+      } else {
+        return found;
+      }
+      return undefined;
+    }
+    function artifactPin(field: string, { artifactId, artifactRevisionId }: { artifactId: string; artifactRevisionId: string }) {
+      const known = refer(`${field}/artifactId`, artifactId, "artifact");
+      pin(`${field}/artifactRevisionId`, artifactRevisionId, "artifact", known ? artifactId : undefined);
     }
     if (record.recordType === "model-version" && record.modelId !== "unresolved") {
       refer("modelId", record.modelId, "model");
@@ -139,36 +167,90 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
         refer(`memberships/${item}/sourceId`, sourceId, "source");
       });
       record.acquisitions?.forEach(({ sourceId }, item) => refer(`acquisitions/${item}/sourceId`, sourceId, "source"));
-      const parents = graph.get(record.artifactId) ?? [];
-      graph.set(record.artifactId, parents);
       record.derivedFrom.forEach(({ artifactId, sourceId }, item) => {
-        const field = `derivedFrom/${item}/artifactId`;
-        refer(field, artifactId, "artifact");
+        refer(`derivedFrom/${item}/artifactId`, artifactId, "artifact");
         refer(`derivedFrom/${item}/sourceId`, sourceId, "source");
-        parents.push({ id: artifactId, path: `/${index}/${field}` });
       });
     }
-    if (record.recordType !== "source") {
-      record.sources?.forEach(({ sourceId }, item) => refer(`sources/${item}/sourceId`, sourceId, "source"));
+    switch (record.recordType) {
+      case "model":
+      case "model-version":
+      case "artifact":
+        record.sources?.forEach(({ sourceId }, item) => refer(`sources/${item}/sourceId`, sourceId, "source"));
+        break;
+      case "source":
+        // Its own sourceId is the subject; only the nested ones are references.
+        for (const { field, id } of sourceReferences(record)) {
+          if (field !== "sourceId") refer(field, id, "source");
+        }
+        break;
+      default:
+        for (const { field, id } of sourceReferences(record)) refer(field, id, "source");
     }
-    const previousId = record.previousRevisionId;
-    if (previousId === undefined) return;
-    const path = `/${index}/previousRevisionId`;
-    const previous = revisions.get(previousId);
-    if (previous === undefined) {
-      const actual = subjects.get(previousId);
-      errors.push(actual === undefined
-        ? ruleIssue(path, "dangling-reference", "must identify a revision in the set", { id: previousId })
-        : ruleIssue(path, "wrong-kind", `must identify a revision, not a ${actual}`, { id: previousId }));
-    } else if (previous.recordType !== record.recordType) {
-      errors.push(ruleIssue(path, "wrong-kind",
-        `must identify a revision of a ${record.recordType}, not a ${previous.recordType}`, { id: previousId }));
-    } else if (subjectId(previous) !== subjectId(record)) {
-      errors.push(ruleIssue(path, "wrong-subject", "must identify a revision of the same subject", { id: previousId }));
+    switch (record.recordType) {
+      case "release-assertion":
+        if (record.modelVersionId !== undefined) refer("modelVersionId", record.modelVersionId, "model-version");
+        record.artifactIds?.forEach((id, item) => refer(`artifactIds/${item}`, id, "artifact"));
+        break;
+      case "lineage-assertion":
+        for (const [field, end] of [["child", record.child] as const,
+          ...record.parents.map((parent, item) => [`parents/${item}`, parent] as const)]) {
+          if (end.kind === "model") refer(`${field}/modelId`, end.modelId, "model");
+          else refer(`${field}/modelVersionId`, end.modelVersionId, "model-version");
+        }
+        break;
+      case "package-manifest":
+        if (record.version.kind === "resolved") refer("version/modelVersionId", record.version.modelVersionId, "model-version");
+        record.components.forEach(({ reference }, item) => {
+          if (reference.kind === "resolved") refer(`components/${item}/reference/artifactId`, reference.artifactId, "artifact");
+        });
+        break;
+      case "completeness-assessment": {
+        const { manifestId, manifestRevisionId } = record.manifest;
+        const known = refer("manifest/manifestId", manifestId, "package-manifest");
+        const manifest = pin("manifest/manifestRevisionId", manifestRevisionId, "package-manifest",
+          known ? manifestId : undefined);
+        if (known && manifest?.recordType === "package-manifest") {
+          for (const issue of assessmentCoverageIssues(record, manifest)) {
+            errors.push({ ...issue, path: `/${index}${issue.path}`, instancePath: `/${index}${issue.instancePath}` });
+          }
+        }
+        break;
+      }
+      case "occurrence":
+        artifactPin("artifact", record.artifact);
+        break;
+      case "transformation":
+        record.inputs.forEach((input, item) => {
+          if (input.kind === "exact") artifactPin(`inputs/${item}/pin`, input.pin);
+        });
+        artifactPin("output", record.output);
+        record.occurrences?.forEach(({ occurrenceId, occurrenceRevisionId }, item) => {
+          const known = refer(`occurrences/${item}/occurrenceId`, occurrenceId, "occurrence");
+          pin(`occurrences/${item}/occurrenceRevisionId`, occurrenceRevisionId, "occurrence",
+            known ? occurrenceId : undefined);
+        });
+        break;
+      case "change": {
+        const target = pin("targetRevisionId", record.targetRevisionId);
+        if (record.replacementRevisionId !== undefined) pin("replacementRevisionId", record.replacementRevisionId);
+        record.evidenceRevisionIds?.forEach((id, item) => pin(`evidenceRevisionIds/${item}`, id));
+        if (target !== undefined && record.scope !== "whole-record") {
+          record.scope.forEach((pointer, item) => {
+            if (!hasChangePointer(target, pointer)) {
+              errors.push(ruleIssue(`/${index}/scope/${item}`, "consistency",
+                "must point to a value in the target revision", { pointer }));
+            }
+          });
+        }
+        break;
+      }
     }
+    const previousId = predecessorOf(record);
+    if (previousId !== undefined) pin("previousRevisionId", previousId, record.recordType, subjectId(record));
   });
 
-  checkDerivation(graph, errors);
+  checkDerivation(records, revisions, errors);
   const cycle = cycleMembers(revisions);
   records.forEach((record, index) => {
     if (cycle.has(record.revisionId)) {

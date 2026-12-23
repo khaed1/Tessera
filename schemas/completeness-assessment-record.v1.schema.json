@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/completeness-assessment-record.v1.schema.json",
+  "title": "Canonical Completeness Assessment Record v1",
+  "description": "One immutable revision of a scoped evaluation of one exact package manifest revision against stated criteria. A complete outcome holds only within its scope and criteria; it does not imply that the model executes, is safe, is reproducible or has every dependency for every environment.",
+  "$comment": "After structural validation, validateCompletenessAssessmentRecord also rejects: previousRevisionId equal to revisionId; repeated entryKey; an outcome that the record's own entry results contradict. It never compares the record with the manifest it pins; assessmentCoverageIssues performs that record-set check. Omitted scoped keys mean not assessed only for partially-assessed and not-assessed outcomes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordType", "assessmentId", "revisionId", "manifest", "scope", "criteria", "entries", "assessor", "method", "assessedAt", "evidence", "outcome", "limitations"],
+  "dependentRequired": {
+    "previousRevisionId": ["revisionContext"],
+    "revisionContext": ["previousRevisionId"]
+  },
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "recordType": { "const": "completeness-assessment" },
+    "assessmentId": { "$ref": "#/$defs/assessmentId" },
+    "revisionId": { "$ref": "#/$defs/revisionId" },
+    "previousRevisionId": { "$ref": "#/$defs/revisionId" },
+    "revisionContext": { "$ref": "#/$defs/revisionContext" },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifestId", "manifestRevisionId"],
+      "properties": {
+        "manifestId": { "$ref": "#/$defs/manifestId" },
+        "manifestRevisionId": { "$ref": "#/$defs/revisionId" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "qualification"],
+      "properties": {
+        "description": { "$ref": "#/$defs/text" },
+        "qualification": { "$ref": "#/$defs/text" },
+        "entryKeys": {
+          "description": "Explicit subset of component keys in the pinned manifest revision. If absent, coverage includes all keys; descriptive prose does not narrow coverage.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "qualification"],
+      "properties": {
+        "description": { "$ref": "#/$defs/text" },
+        "qualification": { "$ref": "#/$defs/text" },
+        "requirementSet": { "$ref": "#/$defs/text" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entryKey", "result"],
+        "properties": {
+          "entryKey": { "$ref": "#/$defs/text" },
+          "result": {
+            "enum": ["satisfied", "missing", "unavailable", "restricted", "external", "optional", "conditional", "conflicting", "unknown", "not-assessed"]
+          },
+          "note": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "assessor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "sourceId"],
+          "properties": {
+            "kind": { "const": "source" },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "process", "sourceId"],
+          "properties": {
+            "kind": { "const": "process" },
+            "process": { "$ref": "#/$defs/text" },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        }
+      ]
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "version": { "$ref": "#/$defs/text" }
+      }
+    },
+    "assessedAt": { "$ref": "#/$defs/timeContext" },
+    "evidence": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceId" }
+    },
+    "outcome": {
+      "enum": ["complete-within-scope", "complete-with-external-dependencies", "incomplete", "partially-assessed", "not-assessed", "conflicting-declarations", "insufficient-evidence"]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "assessmentId": {
+      "type": "string",
+      "pattern": "^urn:tessera:completeness-assessment:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^urn:tessera:manifest:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:source:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "timeContext": {
+      "description": "A time as reported by a source. value is null if and only if the qualifier is unknown.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "qualifier", "sourceId"],
+          "properties": {
+            "value": { "$ref": "#/$defs/text" },
+            "qualifier": { "enum": ["exact", "approximate", "disputed", "inferred"] },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "qualifier", "sourceId"],
+          "properties": {
+            "value": { "type": "null" },
+            "qualifier": { "const": "unknown" },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        }
+      ]
+    },
+    "revisionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reason", "sourceId", "time"],
+      "properties": {
+        "kind": { "enum": ["reassessment", "correction", "supersession", "dispute-response"] },
+        "reason": { "$ref": "#/$defs/text" },
+        "sourceId": { "$ref": "#/$defs/sourceId" },
+        "time": { "$ref": "#/$defs/timeContext" }
+      }
+    }
+  }
+}

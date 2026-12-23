@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1",
+  "recordType": "release-assertion",
+  "releaseAssertionId": "urn:tessera:release-assertion:00000000-0000-4000-8000-000000000004",
+  "revisionId": "urn:tessera:revision:00000000-0000-4000-8000-000000000004",
+  "sourceId": "urn:tessera:source:00000000-0000-4000-8000-000000000001",
+  "status": "asserted",
+  "assertedAt": {
+    "value": null,
+    "qualifier": "unknown",
+    "sourceId": "urn:tessera:source:00000000-0000-4000-8000-000000000001"
+  },
+  "eventTime": {
+    "value": null,
+    "qualifier": "unknown",
+    "sourceId": "urn:tessera:source:00000000-0000-4000-8000-000000000002"
+  },
+  "artifactIds": [
+    "opaque build artifact #1"
+  ]
+}

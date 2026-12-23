@@ -25,10 +25,11 @@
     "previousRevisionId": { "$ref": "record-common.v1.schema.json#/$defs/revisionId" },
     "scope": { "$ref": "artifact-reference.v1.schema.json#/properties/scope" },
     "fingerprints": {
-      "description": "Content Fingerprint Assertions over the stated scope, at most one for each algorithm.",
-      "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "artifact-reference.v1.schema.json#/properties/fingerprint" }
+      "description": "Content Fingerprint Assertions over the stated scope, at most one per algorithm, or the explicit string unknown.",
+      "oneOf": [
+        { "type": "array", "minItems": 1, "items": { "$ref": "artifact-reference.v1.schema.json#/properties/fingerprint" } },
+        { "const": "unknown" }
+      ]
     },
     "byteLength": {
       "description": "Bytes in the stated scope. Null is unknown; zero is a known empty byte sequence.",
