@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/package-manifest-record.v1.schema.json",
+  "title": "Canonical Package Manifest Record v1",
+  "description": "One immutable revision of an attributed description of a package or release scope. It is not proof that listed components exist or are available, and it implies no completeness conclusion. Presence is not integrity: a component fingerprint is an assertion, not a verification.",
+  "$comment": "After structural validation, validatePackageManifestRecord also rejects: previousRevisionId equal to revisionId; repeated entryKey; one source declaring or observing the same component twice; repeated fingerprint algorithms within a component; dependencyState 'none' alongside an external-dependency component attributed to the manifest's own source; dependencyState 'listed' with no external-dependency component. Claims attributed to different sources are retained, never reconciled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordType", "manifestId", "revisionId", "sourceId", "version", "scope", "basis", "dependencyState", "components", "disclosure"],
+  "dependentRequired": {
+    "previousRevisionId": ["revisionContext"],
+    "revisionContext": ["previousRevisionId"]
+  },
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "recordType": { "const": "package-manifest" },
+    "manifestId": { "$ref": "#/$defs/manifestId" },
+    "revisionId": { "$ref": "#/$defs/revisionId" },
+    "previousRevisionId": { "$ref": "#/$defs/revisionId" },
+    "revisionContext": { "$ref": "#/$defs/revisionContext" },
+    "sourceId": { "$ref": "#/$defs/sourceId" },
+    "version": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "modelVersionId"],
+          "properties": {
+            "kind": { "const": "resolved" },
+            "modelVersionId": { "$ref": "#/$defs/modelVersionId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "description"],
+          "properties": {
+            "kind": { "const": "unresolved" },
+            "description": { "$ref": "#/$defs/text" }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "coverage"],
+      "properties": {
+        "description": { "$ref": "#/$defs/text" },
+        "coverage": { "enum": ["declared-complete-release", "partial", "unknown"] },
+        "qualification": { "$ref": "#/$defs/text" }
+      },
+      "if": { "properties": { "coverage": { "enum": ["partial", "unknown"] } }, "required": ["coverage"] },
+      "then": { "properties": { "qualification": true }, "required": ["qualification"] }
+    },
+    "basis": { "enum": ["publisher-declared", "intake-observed", "independently-inspected", "assembled"] },
+    "dependencyState": { "enum": ["none", "listed", "unknown"] },
+    "components": {
+      "type": "array",
+      "minItems": 0,
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification"],
+      "properties": {
+        "classification": { "enum": ["public", "restricted", "confidential", "personal-sensitive", "mixed", "unknown"] },
+        "restrictions": { "$ref": "#/$defs/textList" }
+      }
+    },
+    "limitations": { "$ref": "#/$defs/textList" }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "textList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^urn:tessera:manifest:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:source:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "modelVersionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:model-version:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "timeContext": {
+      "description": "A time as reported by a source. value is null if and only if the qualifier is unknown.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "qualifier", "sourceId"],
+          "properties": {
+            "value": { "$ref": "#/$defs/text" },
+            "qualifier": { "enum": ["exact", "approximate", "disputed", "inferred"] },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "qualifier", "sourceId"],
+          "properties": {
+            "value": { "type": "null" },
+            "qualifier": { "const": "unknown" },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        }
+      ]
+    },
+    "revisionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reason", "sourceId", "time"],
+      "properties": {
+        "kind": { "enum": ["new-declaration", "new-observation", "correction", "supersession", "dispute-response"] },
+        "reason": { "$ref": "#/$defs/text" },
+        "sourceId": { "$ref": "#/$defs/sourceId" },
+        "time": { "$ref": "#/$defs/timeContext" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryKey", "reference", "role", "requirement", "presence", "basis", "sourceId"],
+      "properties": {
+        "entryKey": { "$ref": "#/$defs/text" },
+        "reference": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "artifactId"],
+              "properties": {
+                "kind": { "const": "resolved" },
+                "artifactId": { "$ref": "#/$defs/text" }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "description"],
+              "properties": {
+                "kind": { "const": "unresolved" },
+                "description": { "$ref": "#/$defs/text" }
+              }
+            }
+          ]
+        },
+        "role": { "enum": ["weights", "tokenizer", "configuration", "adapter", "code", "documentation", "dataset", "other"] },
+        "requirement": { "enum": ["required", "optional", "conditional", "external-dependency", "unknown"] },
+        "condition": { "$ref": "#/$defs/text" },
+        "presence": { "enum": ["present", "missing", "unavailable", "restricted", "not-inspected", "unknown"] },
+        "basis": { "enum": ["declared", "observed"] },
+        "sourceId": { "$ref": "#/$defs/sourceId" },
+        "fingerprints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "artifact-reference.v1.schema.json#/properties/fingerprint" }
+        },
+        "relationship": { "$ref": "#/$defs/text" },
+        "limitations": { "$ref": "#/$defs/textList" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "requirement": { "const": "conditional" } }, "required": ["requirement"] },
+          "then": { "properties": { "condition": true }, "required": ["condition"] },
+          "else": { "not": { "properties": { "condition": true }, "required": ["condition"] } }
+        },
+        {
+          "$comment": "An external dependency is not included bytes, so it is never present in the package.",
+          "if": { "properties": { "requirement": { "const": "external-dependency" } }, "required": ["requirement"] },
+          "then": { "properties": { "presence": { "not": { "const": "present" } } } }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/finding.v1.schema.json",
+  "title": "Canonical Finding v1",
+  "description": "An immutable, scoped conclusion by an assessor or process based on identified evidence.",
+  "$comment": "Use date-time format validation. validateFinding also rejects links to the finding itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordType", "findingId", "target", "scope", "evidence", "method", "assessor", "result", "limitations", "assessedAt"],
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "recordType": { "const": "finding" },
+    "findingId": { "$ref": "#/$defs/findingId" },
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "claimId"],
+          "properties": {
+            "kind": { "const": "claim" },
+            "claimId": { "$ref": "#/$defs/claimId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "question"],
+          "properties": {
+            "kind": { "const": "question" },
+            "question": { "$ref": "#/$defs/text" }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "coverage"],
+      "properties": {
+        "subject": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "artifactId"],
+              "properties": {
+                "kind": { "const": "artifact" },
+                "artifactId": { "$ref": "#/$defs/text" }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "recordId"],
+              "properties": {
+                "kind": { "const": "record" },
+                "recordId": { "$ref": "#/$defs/recordId" }
+              }
+            }
+          ]
+        },
+        "coverage": { "$ref": "#/$defs/text" }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceId" }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "version": { "$ref": "#/$defs/text" }
+      }
+    },
+    "assessor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "sourceId"],
+          "properties": {
+            "kind": { "const": "source" },
+            "sourceId": { "$ref": "#/$defs/sourceId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "process"],
+          "properties": {
+            "kind": { "const": "process" },
+            "process": { "$ref": "#/$defs/text" }
+          }
+        }
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "conclusion"],
+          "properties": {
+            "kind": { "const": "assessment" },
+            "conclusion": { "$ref": "#/$defs/text" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "outcome"],
+          "properties": {
+            "kind": { "const": "integrity" },
+            "outcome": {
+              "enum": ["match", "mismatch", "partial", "unknown", "unverifiable"]
+            }
+          }
+        }
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "assessedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "activityId": { "$ref": "#/$defs/verificationActivityId" },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["relation", "findingId", "reason"],
+            "properties": {
+              "relation": {
+                "enum": ["supersedes", "corrects"]
+              },
+              "findingId": { "$ref": "#/$defs/findingId" },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["relation", "disputeId", "reason"],
+            "properties": {
+              "relation": { "const": "responds-to-dispute" },
+              "disputeId": { "$ref": "#/$defs/disputeId" },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "findingId": {
+      "type": "string",
+      "pattern": "^urn:tessera:finding:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "claimId": {
+      "type": "string",
+      "pattern": "^urn:tessera:claim:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:source:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "verificationActivityId": {
+      "type": "string",
+      "pattern": "^urn:tessera:verification-activity:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "disputeId": {
+      "type": "string",
+      "pattern": "^urn:tessera:dispute:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "recordId": {
+      "type": "string",
+      "pattern": "^urn:tessera:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    }
+  }
+}

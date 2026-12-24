@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1",
+  "recordType": "package-manifest",
+  "manifestId": "urn:tessera:manifest:12345678-1234-4234-8234-123456789ab0",
+  "revisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789abb",
+  "previousRevisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789abb",
+  "revisionContext": {
+    "kind": "correction",
+    "reason": "The earlier revision omitted the tokenizer declared on the release page.",
+    "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1",
+    "time": {
+      "value": "2026-03-01T10:00:00Z",
+      "qualifier": "exact",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1"
+    }
+  },
+  "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1",
+  "version": {
+    "kind": "resolved",
+    "modelVersionId": "urn:tessera:model-version:12345678-1234-4234-8234-123456789ab0"
+  },
+  "scope": {
+    "description": "Release archive build 42 as listed on the release page.",
+    "coverage": "declared-complete-release"
+  },
+  "basis": "assembled",
+  "dependencyState": "listed",
+  "components": [
+    {
+      "entryKey": "weights",
+      "reference": {
+        "kind": "resolved",
+        "artifactId": "captured package / build 42 / weights"
+      },
+      "role": "weights",
+      "requirement": "required",
+      "presence": "present",
+      "basis": "declared",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1",
+      "fingerprints": [
+        {
+          "algorithm": "sha-256",
+          "digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        }
+      ],
+      "relationship": "Primary weights of the release.",
+      "limitations": [
+        "Fingerprint asserted by the publisher; not verified."
+      ]
+    },
+    {
+      "entryKey": "weights-observed",
+      "reference": {
+        "kind": "resolved",
+        "artifactId": "captured package / build 42 / weights"
+      },
+      "role": "weights",
+      "requirement": "required",
+      "presence": "missing",
+      "basis": "observed",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab2"
+    },
+    {
+      "entryKey": "tokenizer",
+      "reference": {
+        "kind": "unresolved",
+        "description": "tokenizer.json named on the release page"
+      },
+      "role": "tokenizer",
+      "requirement": "required",
+      "presence": "not-inspected",
+      "basis": "declared",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1"
+    },
+    {
+      "entryKey": "gpu-kernels",
+      "reference": {
+        "kind": "resolved",
+        "artifactId": "captured package / build 42 / kernels"
+      },
+      "role": "code",
+      "requirement": "conditional",
+      "condition": "Only for GPU inference.",
+      "presence": "restricted",
+      "basis": "declared",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1",
+      "fingerprints": [
+        {
+          "algorithm": "sha-256",
+          "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "entryKey": "base-model",
+      "reference": {
+        "kind": "unresolved",
+        "description": "Base model weights fetched by the loader at run time"
+      },
+      "role": "weights",
+      "requirement": "external-dependency",
+      "presence": "unavailable",
+      "basis": "declared",
+      "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab1",
+      "limitations": [
+        "Not included bytes; resolution would be an external interaction."
+      ]
+    }
+  ],
+  "disclosure": {
+    "classification": "mixed",
+    "restrictions": [
+      "Kernel source is restricted by the publisher; its existence is disclosed."
+    ]
+  },
+  "limitations": [
+    "Publisher declaration and intake observation disagree about the weights; both are retained."
+  ]
+}

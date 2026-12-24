@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1",
+  "recordType": "source",
+  "sourceId": "urn:tessera:source:00000001-0000-4000-8000-000000000001",
+  "revisionId": "urn:tessera:revision:00000024-0000-4000-8000-000000000024",
+  "previousRevisionId": "urn:tessera:revision:00000014-0000-4000-8000-000000000014",
+  "sourceType": "repository",
+  "name": "Fixture repository",
+  "description": "Public release mirror.",
+  "location": "https://example.invalid/fixture",
+  "assertedIdentity": {
+    "value": "Mirror Seven",
+    "assertedBy": "urn:tessera:source:00000001-0000-4000-8000-000000000001"
+  },
+  "verifiedIdentity": {
+    "value": "Mirror Seven",
+    "verifiedBy": "urn:tessera:source:00000002-0000-4000-8000-000000000002",
+    "evidence": {
+      "evidenceId": "urn:tessera:evidence:00000001-0000-4000-8000-000000000001",
+      "withheldReason": "Review transcript contains private contact details."
+    }
+  },
+  "controlEvidence": [
+    {
+      "kind": "control",
+      "assertedBy": "urn:tessera:source:00000003-0000-4000-8000-000000000003",
+      "evidence": {
+        "evidenceId": "urn:tessera:evidence:00000002-0000-4000-8000-000000000002"
+      }
+    }
+  ],
+  "captureContext": "Read-only snapshot of the public release page.",
+  "affiliations": [
+    {
+      "relation": "depends-on",
+      "sourceId": "urn:tessera:source:00000004-0000-4000-8000-000000000004",
+      "assertedBy": "urn:tessera:source:00000003-0000-4000-8000-000000000003"
+    }
+  ],
+  "validityPeriod": { "start": "2024-01-01", "end": "unknown" },
+  "observationPeriod": { "start": "2024-02-29", "end": "2024-03-01" },
+  "confidence": "medium",
+  "limitations": ["Attribution covers the repository alias only."],
+  "disclosureRestrictions": ["Do not publish the review transcript."]
+}

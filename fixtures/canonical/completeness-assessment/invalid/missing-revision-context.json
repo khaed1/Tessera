@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1",
+  "recordType": "completeness-assessment",
+  "assessmentId": "urn:tessera:completeness-assessment:12345678-1234-4234-8234-123456789ab0",
+  "revisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789ac5",
+  "manifest": {
+    "manifestId": "urn:tessera:manifest:12345678-1234-4234-8234-123456789ab0",
+    "manifestRevisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789abb"
+  },
+  "scope": {
+    "description": "Every component of manifest revision 11.",
+    "qualification": "Release archive only; no runtime environment."
+  },
+  "criteria": {
+    "description": "Publisher's declared component list.",
+    "qualification": "Presence only; no integrity or execution check.",
+    "requirementSet": "Release page component table, captured 2026-02-28."
+  },
+  "entries": [
+    {
+      "entryKey": "weights",
+      "result": "satisfied"
+    },
+    {
+      "entryKey": "tokenizer",
+      "result": "satisfied",
+      "note": "Matched by file name."
+    },
+    {
+      "entryKey": "gpu-kernels",
+      "result": "conditional",
+      "note": "Needed only for GPU inference."
+    },
+    {
+      "entryKey": "base-model",
+      "result": "external",
+      "note": "Not included bytes."
+    }
+  ],
+  "assessor": {
+    "kind": "process",
+    "process": "Package inspector / 0.3",
+    "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab3"
+  },
+  "method": {
+    "name": "Archive listing comparison",
+    "version": "0.3"
+  },
+  "assessedAt": {
+    "value": "2026-03-02T09:00:00Z",
+    "qualifier": "exact",
+    "sourceId": "urn:tessera:source:12345678-1234-4234-8234-123456789ab3"
+  },
+  "evidence": [
+    "urn:tessera:evidence:12345678-1234-4234-8234-123456789ab0"
+  ],
+  "outcome": "complete-with-external-dependencies",
+  "limitations": [
+    "Complete only within the stated scope and criteria; says nothing about execution, safety or reproducibility."
+  ],
+  "previousRevisionId": "urn:tessera:revision:12345678-1234-4234-8234-123456789ac4"
+}

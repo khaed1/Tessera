@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/status.v1.schema.json",
+  "title": "Status v1",
+  "description": "Supply schemaVersion and at least one independent dimension. No field implies another.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion"],
+  "minProperties": 2,
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "intakeDisposition": { "$ref": "#/$defs/intakeDisposition" },
+    "archiveClass": { "$ref": "#/$defs/archiveClass" },
+    "custodyState": { "$ref": "#/$defs/custodyState" }
+  },
+  "$defs": {
+    "intakeDisposition": {
+      "description": "D-02 assessment outcome. Acceptance means further review only.",
+      "type": "string",
+      "enum": ["accepted-for-review", "needs-information", "rejected-at-intake", "withdrawn-closed"]
+    },
+    "archiveClass": {
+      "description": "Collection for one archive scope. Class alone says nothing about current availability.",
+      "type": "string",
+      "enum": ["core", "historical-registry"]
+    },
+    "custodyState": {
+      "description": "One scoped copy state. No progression or successful integrity result is implied.",
+      "type": "string",
+      "enum": ["declared", "observed", "integrity-checked", "recently-retrievable"]
+    }
+  }
+}

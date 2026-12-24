@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/transformation-record.v1.schema.json",
+  "title": "Transformation Record v1",
+  "$comment": "Structural rules only. Validators in src/contracts/canonical/artifact-events.ts add: no duplicate exact input pins; output distinct from every input by artifactId and by artifactRevisionId; no duplicate occurrence pins; effect reconstructive requires lineage reconstructed; lineage reconstructed requires effect reconstructive or unknown; attribution status never 'verified'. The shared $defs block is repeated verbatim in occurrence-record.v1.schema.json; a test asserts the two blocks are equal.",
+  "description": "An operation that produced a new artifact revision from one or more source artifacts. Inputs are exact pins or explicitly unresolved context. Missing transformation details stay visible as unknown or withheld context. The record grants no inherited identity, rights, verification or completeness to the output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "recordType", "transformationId", "revisionId", "inputs", "output",
+    "operation", "tool", "toolVersion", "implementation", "configuration", "actor",
+    "effect", "lineage", "attribution", "time", "disclosureClassification"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "recordType": { "const": "transformation" },
+    "transformationId": { "$ref": "#/$defs/transformationId" },
+    "revisionId": { "$ref": "#/$defs/revisionId" },
+    "previousRevisionId": {
+      "description": "The earlier revision of this transformation, when this record supersedes or corrects it. Never equal to revisionId.",
+      "$ref": "#/$defs/revisionId"
+    },
+    "inputs": {
+      "description": "Nonempty. Each input is an exact artifact revision or an explicitly unresolved reference with a reason.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/transformationInput" }
+    },
+    "output": {
+      "description": "Exact artifact revision produced. Must have its own artifactId, distinct from every exact input.",
+      "$ref": "#/$defs/artifactPin"
+    },
+    "occurrences": {
+      "description": "Optional exact occurrence revisions that carried the inputs or output. Endpoint compatibility is a set check, not a field check.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/occurrencePin" }
+    },
+    "operation": {
+      "description": "Transformation type, such as quantization, conversion, repackaging or reconstruction.",
+      "$ref": "#/$defs/text"
+    },
+    "purpose": {
+      "description": "Why the transformation was performed, when stated.",
+      "$ref": "#/$defs/text"
+    },
+    "tool": { "$ref": "#/$defs/contextValue" },
+    "toolVersion": { "$ref": "#/$defs/contextValue" },
+    "implementation": { "$ref": "#/$defs/contextValue" },
+    "configuration": {
+      "description": "Operation parameters and relevant configuration.",
+      "$ref": "#/$defs/contextValue"
+    },
+    "evidence": {
+      "description": "External validation or verification evidence references. Citation implies no verification outcome.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^urn:tessera:evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+      }
+    },
+    "actor": { "$ref": "#/$defs/contextValue" },
+    "effect": {
+      "description": "Whether the operation preserved the input content losslessly, lossy, reconstructively, or unknown.",
+      "enum": ["lossless", "lossy", "reconstructive", "unknown"]
+    },
+    "lineage": {
+      "description": "derived: output follows from the inputs. reconstructed: output is a reconstruction and must be labeled so. unknown: transformation provenance is unavailable.",
+      "enum": ["derived", "reconstructed", "unknown"]
+    },
+    "attribution": { "$ref": "#/$defs/attribution" },
+    "time": { "$ref": "#/$defs/time" },
+    "disclosureClassification": { "$ref": "#/$defs/disclosureClassification" },
+    "limitations": { "$ref": "#/$defs/limitations" }
+  },
+  "$defs": {
+    "text": {
+      "description": "Nonblank text, preserved exactly and never used as an identity key.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "occurrenceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:occurrence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "transformationId": {
+      "type": "string",
+      "pattern": "^urn:tessera:transformation:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:source:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "artifactPin": {
+      "description": "Exact artifact subject and one revision of it. artifactId is Job 1's opaque string and is never parsed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "artifactRevisionId"],
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/text" },
+        "artifactRevisionId": { "$ref": "#/$defs/revisionId" }
+      }
+    },
+    "occurrencePin": {
+      "description": "Exact occurrence record revision.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["occurrenceId", "occurrenceRevisionId"],
+      "properties": {
+        "occurrenceId": { "$ref": "#/$defs/occurrenceId" },
+        "occurrenceRevisionId": { "$ref": "#/$defs/revisionId" }
+      }
+    },
+    "transformationInput": {
+      "description": "Either an exact artifact revision or an explicitly unresolved input.",
+      "oneOf": [
+        { "$ref": "#/$defs/exactInput" },
+        { "$ref": "#/$defs/unresolvedInput" }
+      ]
+    },
+    "exactInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "pin"],
+      "properties": {
+        "kind": { "const": "exact" },
+        "pin": { "$ref": "#/$defs/artifactPin" }
+      }
+    },
+    "unresolvedInput": {
+      "description": "An input the record cannot pin. The reason says why; no identity is inferred from it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reason"],
+      "properties": {
+        "kind": { "const": "unresolved" },
+        "reason": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" }
+      }
+    },
+    "contextValue": {
+      "description": "A context field that is known, unknown or withheld. Gaps always carry a reason.",
+      "oneOf": [
+        { "$ref": "#/$defs/contextKnown" },
+        { "$ref": "#/$defs/contextUnknown" },
+        { "$ref": "#/$defs/contextWithheld" }
+      ]
+    },
+    "contextKnown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "value", "sourceId"],
+      "properties": {
+        "state": { "const": "known" },
+        "value": { "$ref": "#/$defs/text" },
+        "sourceId": { "$ref": "#/$defs/sourceId" }
+      }
+    },
+    "contextUnknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": { "const": "unknown" },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "contextWithheld": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": { "const": "withheld" },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "time": {
+      "description": "value is null if and only if qualifier is unknown. sourceId attributes the time claim.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "qualifier", "sourceId"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "qualifier": { "enum": ["exact", "approximate", "disputed", "inferred", "unknown"] },
+        "sourceId": { "$ref": "#/$defs/sourceId" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "qualifier": { "const": "unknown" } }, "required": ["qualifier"] },
+          "then": { "properties": { "value": { "type": "null" } } },
+          "else": { "properties": { "value": { "$ref": "#/$defs/text" } } }
+        }
+      ]
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "status"],
+      "properties": {
+        "sourceId": { "$ref": "#/$defs/sourceId" },
+        "status": {
+          "description": "'verified' is excluded: verification is a separate finding, never an event status.",
+          "enum": ["asserted", "observed", "disputed", "inferred"]
+        }
+      }
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "$ref": "#/$defs/text" },
+        "digest": { "type": "string", "pattern": "^(?:[0-9a-f]{2})+(?![\\s\\S])" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "algorithm": { "const": "sha-256" } }, "required": ["algorithm"] },
+          "then": { "properties": { "digest": { "type": "string", "minLength": 64, "maxLength": 64 } } }
+        }
+      ]
+    },
+    "disclosureClassification": {
+      "enum": ["public", "restricted", "confidential", "personal-sensitive", "mixed", "unknown"]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    }
+  }
+}

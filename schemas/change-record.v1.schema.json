@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/change-record.v1.schema.json",
+  "title": "Canonical Change Record v1",
+  "description": "An immutable, attributed, append-preserving correction, clarification, reassessment, withdrawal, supersession, or dispute of an exact record revision.",
+  "$comment": "The local validator also rejects self-targets, self-replacements, and replacements equal to the target revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordType", "changeId", "revisionId", "action", "targetRevisionId", "scope", "sourceId", "assertedAt", "disclosure"],
+  "allOf": [
+    {
+      "if": { "properties": { "action": { "const": "supersession" } }, "required": ["action"] },
+      "then": {
+        "properties": { "replacementRevisionId": {}, "purpose": {} },
+        "required": ["replacementRevisionId", "purpose"]
+      }
+    },
+    {
+      "if": { "properties": { "action": { "enum": ["dispute", "withdrawal"] } }, "required": ["action"] },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "properties": { "replacementRevisionId": {} }, "required": ["replacementRevisionId"] },
+            { "properties": { "purpose": {} }, "required": ["purpose"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "action": { "not": { "const": "supersession" } } }, "required": ["action"] },
+      "then": { "not": { "properties": { "purpose": {} }, "required": ["purpose"] } }
+    },
+    {
+      "if": { "properties": { "action": { "const": "dispute" } }, "required": ["action"] },
+      "then": {},
+      "else": { "properties": { "reason": {} }, "required": ["reason"] }
+    },
+    {
+      "if": { "properties": { "assertedAt": { "type": "object", "properties": { "qualifier": { "const": "unknown" } }, "required": ["qualifier"] } }, "required": ["assertedAt"] },
+      "then": { "properties": { "assertedAt": { "type": "object", "properties": { "value": { "type": "null" } }, "required": ["value"] } } },
+      "else": { "properties": { "assertedAt": { "type": "object", "properties": { "value": { "$ref": "#/$defs/text" } }, "required": ["value"] } } }
+    }
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "recordType": { "const": "change" },
+    "changeId": { "$ref": "#/$defs/changeId" },
+    "revisionId": { "$ref": "#/$defs/revisionId" },
+    "action": { "enum": ["correction", "clarification", "reassessment", "withdrawal", "supersession", "dispute"] },
+    "targetRevisionId": { "$ref": "#/$defs/revisionId" },
+    "scope": {
+      "description": "whole-record, or unique RFC 6901 JSON Pointers into the exact target revision.",
+      "oneOf": [
+        { "const": "whole-record" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/jsonPointer" }
+        }
+      ]
+    },
+    "sourceId": { "$ref": "#/$defs/sourceId" },
+    "assertedAt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "qualifier", "sourceId"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "qualifier": { "enum": ["exact", "approximate", "disputed", "inferred", "unknown"] },
+        "sourceId": { "$ref": "#/$defs/sourceId" }
+      }
+    },
+    "disclosure": { "enum": ["public", "restricted", "confidential", "personal-sensitive", "mixed", "unknown"] },
+    "reason": { "$ref": "#/$defs/text" },
+    "replacementRevisionId": { "$ref": "#/$defs/revisionId" },
+    "purpose": { "$ref": "#/$defs/text" },
+    "evidenceRevisionIds": {
+      "description": "Exact immutable revisions offered as support.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/revisionId" }
+    },
+    "supportStatus": { "enum": ["pending", "insufficient-support"] }
+  },
+  "$defs": {
+    "changeId": {
+      "type": "string",
+      "pattern": "^urn:tessera:change:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:source:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "jsonPointer": {
+      "description": "A non-root RFC 6901 JSON Pointer. ~ may appear only as ~0 or ~1.",
+      "type": "string",
+      "pattern": "^/(?:[^~/]|~[01])*(?:/(?:[^~/]|~[01])*)*(?![\\s\\S])"
+    }
+  }
+}

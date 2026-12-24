@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/occurrence-record.v1.schema.json",
+  "title": "Artifact Occurrence Record v1",
+  "$comment": "Structural rules only. Validators in src/contracts/canonical/artifact-events.ts add: attribution status never 'verified'; no duplicate fingerprint algorithm; and no two observed fingerprints with the same algorithm. The shared $defs block is repeated verbatim in transformation-record.v1.schema.json; a test asserts the two blocks are equal.",
+  "description": "One observation or receipt of artifact bytes from an origin source, with the context of that receipt. An occurrence never asserts identity, verification, completeness or rights. Repeated receipts stay separate records, each with its own occurrenceId.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "recordType", "occurrenceId", "revisionId", "artifact", "originSourceId",
+    "location", "capture", "extent", "observedScope", "attribution", "time", "disclosureClassification"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "recordType": { "const": "occurrence" },
+    "occurrenceId": { "$ref": "#/$defs/occurrenceId" },
+    "revisionId": { "$ref": "#/$defs/revisionId" },
+    "previousRevisionId": {
+      "description": "The earlier revision of this occurrence, when this record supersedes or corrects it. Never equal to revisionId.",
+      "$ref": "#/$defs/revisionId"
+    },
+    "artifact": {
+      "description": "Exact artifact revision whose bytes this occurrence observed. Fingerprints bind through this pin.",
+      "$ref": "#/$defs/artifactPin"
+    },
+    "originSourceId": {
+      "description": "Source the bytes were received from. Not the same as the attribution source, which asserts this record.",
+      "$ref": "#/$defs/sourceId"
+    },
+    "acquisitionId": {
+      "description": "Opaque external acquisition key, scoped to originSourceId. Repeated values are allowed; they do not merge occurrences.",
+      "$ref": "#/$defs/text"
+    },
+    "location": {
+      "description": "Where the bytes were obtained. Known, unknown (with reason) or withheld (with reason).",
+      "$ref": "#/$defs/contextValue"
+    },
+    "capture": {
+      "description": "How and when the receipt was captured. Known, unknown (with reason) or withheld (with reason).",
+      "$ref": "#/$defs/contextValue"
+    },
+    "extent": {
+      "description": "Whether the observed bytes cover the whole artifact scope. Partial and unknown never imply completeness.",
+      "enum": ["complete", "partial", "unknown"]
+    },
+    "observedScope": {
+      "description": "The byte range or stated scope that this occurrence observed, in the artifact's own terms.",
+      "$ref": "#/$defs/text"
+    },
+    "observedFingerprints": {
+      "description": "Fingerprints computed over the observed scope. Each is an observation bound to the pinned artifact revision, not a verification.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/fingerprint" }
+    },
+    "attribution": {
+      "description": "Source that asserts this occurrence and the status of that assertion.",
+      "$ref": "#/$defs/attribution"
+    },
+    "time": { "$ref": "#/$defs/time" },
+    "disclosureClassification": { "$ref": "#/$defs/disclosureClassification" },
+    "limitations": { "$ref": "#/$defs/limitations" }
+  },
+  "$defs": {
+    "text": {
+      "description": "Nonblank text, preserved exactly and never used as an identity key.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "occurrenceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:occurrence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "transformationId": {
+      "type": "string",
+      "pattern": "^urn:tessera:transformation:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^urn:tessera:source:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "artifactPin": {
+      "description": "Exact artifact subject and one revision of it. artifactId is Job 1's opaque string and is never parsed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "artifactRevisionId"],
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/text" },
+        "artifactRevisionId": { "$ref": "#/$defs/revisionId" }
+      }
+    },
+    "contextValue": {
+      "description": "A context field that is known, unknown or withheld. Gaps always carry a reason.",
+      "oneOf": [
+        { "$ref": "#/$defs/contextKnown" },
+        { "$ref": "#/$defs/contextUnknown" },
+        { "$ref": "#/$defs/contextWithheld" }
+      ]
+    },
+    "contextKnown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "value", "sourceId"],
+      "properties": {
+        "state": { "const": "known" },
+        "value": { "$ref": "#/$defs/text" },
+        "sourceId": { "$ref": "#/$defs/sourceId" }
+      }
+    },
+    "contextUnknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": { "const": "unknown" },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "contextWithheld": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": { "const": "withheld" },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "time": {
+      "description": "value is null if and only if qualifier is unknown. sourceId attributes the time claim.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "qualifier", "sourceId"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "qualifier": { "enum": ["exact", "approximate", "disputed", "inferred", "unknown"] },
+        "sourceId": { "$ref": "#/$defs/sourceId" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "qualifier": { "const": "unknown" } }, "required": ["qualifier"] },
+          "then": { "properties": { "value": { "type": "null" } } },
+          "else": { "properties": { "value": { "$ref": "#/$defs/text" } } }
+        }
+      ]
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "status"],
+      "properties": {
+        "sourceId": { "$ref": "#/$defs/sourceId" },
+        "status": {
+          "description": "'verified' is excluded: verification is a separate finding, never an event status.",
+          "enum": ["asserted", "observed", "disputed", "inferred"]
+        }
+      }
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "$ref": "#/$defs/text" },
+        "digest": { "type": "string", "pattern": "^(?:[0-9a-f]{2})+(?![\\s\\S])" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "algorithm": { "const": "sha-256" } }, "required": ["algorithm"] },
+          "then": { "properties": { "digest": { "type": "string", "minLength": 64, "maxLength": 64 } } }
+        }
+      ]
+    },
+    "disclosureClassification": {
+      "enum": ["public", "restricted", "confidential", "personal-sensitive", "mixed", "unknown"]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    }
+  }
+}

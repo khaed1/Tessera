@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1",
+  "recordType": "change",
+  "changeId": "urn:tessera:change:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "revisionId": "urn:tessera:revision:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab",
+  "action": "correction",
+  "targetRevisionId": "urn:tessera:revision:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab",
+  "scope": "whole-record",
+  "sourceId": "urn:tessera:source:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "assertedAt": {
+    "value": "2026-03-01T10:00:00Z",
+    "qualifier": "exact",
+    "sourceId": "urn:tessera:source:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+  },
+  "disclosure": "public",
+  "reason": "A change cannot target itself."
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1",
+  "recordType": "change",
+  "changeId": "urn:tessera:change:55555555-5555-4555-8555-555555555555",
+  "revisionId": "urn:tessera:revision:55555555-5555-4555-8555-555555555556",
+  "action": "dispute",
+  "targetRevisionId": "urn:tessera:revision:22222222-2222-4222-8222-222222222222",
+  "scope": "whole-record",
+  "sourceId": "urn:tessera:source:66666666-6666-4666-8666-666666666666",
+  "assertedAt": {
+    "value": null,
+    "qualifier": "unknown",
+    "sourceId": "urn:tessera:source:66666666-6666-4666-8666-666666666666"
+  },
+  "disclosure": "public",
+  "supportStatus": "insufficient-support"
+}
