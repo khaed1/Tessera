@@ -1,4 +1,5 @@
 import type { ValidationIssue, ValidationResult } from "../index.js";
+import { BudgetExceeded, DEFAULT_WORK_LIMIT, workBudget } from "./budget.js";
 import { ruleIssue, unwrap, validateCanonicalRecord, type CanonicalRecord, type RecordType } from "./records.js";
 import { checkDerivation } from "./derivation.js";
 import { checkLineage } from "./lineage.js";
@@ -67,6 +68,11 @@ function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<stri
   return members;
 }
 
+export interface RecordSetOptions {
+  /** Steps of cycle-check work to allow, a positive safe integer. Default: `DEFAULT_WORK_LIMIT`. */
+  readonly workLimit?: number;
+}
+
 /**
  * Validate a self-contained array of records of any kind, in any order. It may
  * hold several revisions of one subject. Issue paths start with the record's array index.
@@ -74,8 +80,14 @@ function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<stri
  * are never merged, reordered or chosen between. Artifact derivation and typed
  * lineage cycles are checked independently within each source's current claims.
  * Evidence URNs and acquisition keys are external and never resolved.
+ *
+ * Both cycle checks share one budget of counted steps. When it runs out, one
+ * `validation-budget-exceeded` issue replaces their findings: the set is not
+ * accepted, and nothing is said about whether it has a cycle.
  */
-export function validateRecordSet(value: unknown): ValidationResult<CanonicalRecord[]> {
+export function validateRecordSet(value: unknown, options: RecordSetOptions = {}): ValidationResult<CanonicalRecord[]> {
+  const { workLimit = DEFAULT_WORK_LIMIT } = options;
+  const spend = workBudget(workLimit);
   if (!Array.isArray(value)) {
     return { valid: false, errors: [ruleIssue("", "type", "must be array", { type: "array" })] };
   }
@@ -273,8 +285,15 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
     if (previousId !== undefined) pin("previousRevisionId", previousId, record.recordType, subjectId(record));
   });
 
-  checkDerivation(records, revisions, errors);
-  checkLineage(records, revisions, errors);
+  const decided = errors.length;
+  try {
+    checkDerivation(records, revisions, errors, spend);
+    checkLineage(records, revisions, errors, spend);
+  } catch (error) {
+    if (!(error instanceof BudgetExceeded)) throw error;
+    errors.splice(decided, errors.length, ruleIssue("", "validation-budget-exceeded",
+      "needs more cycle-check work than the limit allows; undecided, not proof of a cycle", { limit: workLimit }));
+  }
   const cycle = cycleMembers(revisions);
   records.forEach((record, index) => {
     if (cycle.has(record.revisionId)) {
@@ -285,6 +304,6 @@ export function validateRecordSet(value: unknown): ValidationResult<CanonicalRec
   return errors.length ? { valid: false, errors } : { valid: true, value: value as CanonicalRecord[], errors: [] };
 }
 
-export function parseRecordSet(value: unknown): CanonicalRecord[] {
-  return unwrap("RecordSet", validateRecordSet(value));
+export function parseRecordSet(value: unknown, options?: RecordSetOptions): CanonicalRecord[] {
+  return unwrap("RecordSet", validateRecordSet(value, options));
 }

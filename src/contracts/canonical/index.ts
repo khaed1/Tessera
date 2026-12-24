@@ -11,6 +11,8 @@ export type {
   SourceAffiliation, SourceControlEvidence, SourceEvidence, SourcePeriod,
 } from "./records.js";
 export { parseRecordSet, validateRecordSet } from "./record-set.js";
+export type { RecordSetOptions } from "./record-set.js";
+export { DEFAULT_WORK_LIMIT } from "./budget.js";
 export { decodeRecordJson } from "./json.js";
 export { parseVerificationResultFor, projectArtifactReference, validateVerificationResultFor } from "./integrity.js";
 

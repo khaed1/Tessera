@@ -247,6 +247,7 @@ Competing and disputed claims remain separately addressable.
 | `ambiguous-model` | Resolved revisions of a single version identify different models. A pending version may later resolve. |
 | `derivation-cycle` | A current affirmative artifact head cannot fit an acyclic reading of one source's derivation claims. |
 | `lineage-cycle` | A current affirmative lineage head cannot fit an acyclic reading of one source's claims for the endpoint kind. |
+| `validation-budget-exceeded` | The cycle checks need more work than the limit allows. The set is undecided and not accepted. |
 
 Artifact `derivedFrom` claims form the artifact graph. Typed lineage assertions
 form separate model and model-version graphs, with an edge for every parent of
@@ -260,7 +261,27 @@ about one child participate independently. All history, disputes and competing
 heads remain in an accepted set. Search cost is polynomial except where
 changing-child lineage forks (heads of one assertion naming different children)
 conflict through shared cycles: it can then grow exponentially with the number
-of such interlocked forks, has no cap, and is never multiplied by unrelated forks.
+of such interlocked forks, but is never multiplied by unrelated forks. Naming
+the edges of a set without any reading can grow the same way.
+
+Each `validateRecordSet` or `parseRecordSet` call therefore bounds the work of
+its derivation and lineage cycle checks, including the search for issue paths.
+Beyond linear preparation, work is counted in steps (graph vertices, edges,
+choices and conflicts visited), never in time, so the same array and limit give
+the same result on every machine. The default limit is 10,000,000 steps
+(`DEFAULT_WORK_LIMIT`), shared by both checks. Trusted callers may change it with
+`validateRecordSet(records, { workLimit })`, a positive safe integer; any other
+value throws a `RangeError`. It cannot be turned off, and must not be taken from
+the input. A set decided within the limit gets the same result under any higher one.
+
+A set that needs more is never accepted. It receives one
+`validation-budget-exceeded` issue at the root path, with the limit in `params`,
+in place of any `derivation-cycle` and `lineage-cycle` findings. Other findings
+remain. It means "too costly to decide": it is no proof of a cycle, nor of its
+absence. Reject untrusted input that receives it. For trusted input, retry with
+a higher limit, and record no cycle finding. Parties who must agree on a result
+must use the same limit and record order, since the order can change the number
+of steps.
 
 References by subject ID name no particular revision. Two revisions may follow
 the same predecessor: such disagreement is kept, and no revision is chosen as
