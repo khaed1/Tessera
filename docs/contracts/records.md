@@ -264,24 +264,40 @@ conflict through shared cycles: it can then grow exponentially with the number
 of such interlocked forks, but is never multiplied by unrelated forks. Naming
 the edges of a set without any reading can grow the same way.
 
-Each `validateRecordSet` or `parseRecordSet` call therefore bounds the work of
-its derivation and lineage cycle checks, including the search for issue paths.
-Beyond linear preparation, work is counted in steps (graph vertices, edges,
-choices and conflicts visited), never in time, so the same array and limit give
-the same result on every machine. The default limit is 10,000,000 steps
-(`DEFAULT_WORK_LIMIT`), shared by both checks. Trusted callers may change it with
-`validateRecordSet(records, { workLimit })`, a positive safe integer; any other
-value throws a `RangeError`. It cannot be turned off, and must not be taken from
-the input. A set decided within the limit gets the same result under any higher one.
+Each call to `validateRecordSet` or `parseRecordSet` shares one work limit
+between the derivation and lineage cycle checks. Work is counted in steps,
+independent of elapsed time. The same array and limit give the same result on
+every machine. Schema checks, ordering and other preparation are not counted.
+The budget covers graph traversal, choices and
+conflicts, and the search for issue paths. Lineage grouping also spends from
+this budget when projecting edges onto strongly connected components, walking
+links to find group roots and joining groups.
+
+For both functions, passing `{ workLimit: undefined }` is equivalent to passing
+`{}` or omitting the options argument. All three select `DEFAULT_WORK_LIMIT`
+(10,000,000 steps). Trusted callers may pass `{ workLimit }` to set a different
+limit. Any defined value that is not a positive safe integer throws a
+`RangeError`. The limit cannot be disabled and must not come from the input.
+A set decided within the limit gets the same result under any higher one.
 
 A set that needs more is never accepted. It receives one
-`validation-budget-exceeded` issue at the root path, with the limit in `params`,
+`validation-budget-exceeded` issue at the root path, with the limit in `params.limit`,
 in place of any `derivation-cycle` and `lineage-cycle` findings. Other findings
 remain. It means "too costly to decide": it is no proof of a cycle, nor of its
 absence. Reject untrusted input that receives it. For trusted input, retry with
-a higher limit, and record no cycle finding. Parties who must agree on a result
-must use the same limit and record order, since the order can change the number
-of steps.
+a higher limit, and record no cycle finding.
+
+If any record fails individual validation, both functions report only individual
+issues. Each record's issues stay together in validator order. Records are
+sorted by their issue keywords joined with a newline, comparing UTF-16 code
+units. Equal sequences retain the caller's order.
+
+Otherwise, relationship and cycle checks use a canonical record order.
+In either case, at the same limit,
+reordering the input records leaves the verdict, issue codes and step count
+unchanged. Issue paths use indexes in the caller's array. On success, both
+functions return the original array in its original order (`validateRecordSet`
+returns it in `value`).
 
 References by subject ID name no particular revision. Two revisions may follow
 the same predecessor: such disagreement is kept, and no revision is chosen as

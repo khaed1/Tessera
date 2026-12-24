@@ -68,18 +68,74 @@ function cycleMembers(revisions: ReadonlyMap<string, CanonicalRecord>): Set<stri
   return members;
 }
 
+/** Compare by UTF-16 code unit: a total order that no locale or runtime setting changes. */
+function compareText(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** A record's content as text that ignores property order. It is only a sort key, not a canonical byte form. */
+function contentKey(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(contentKey).join(",")}]`;
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  const members = Object.entries(value).filter(([, member]) => member !== undefined)
+    .sort(([left], [right]) => compareText(left, right));
+  return `{${members.map(([name, member]) => `${JSON.stringify(name)}:${contentKey(member)}`).join(",")}}`;
+}
+
+/**
+ * The caller's indexes in validation order: by revisionId, then by content for
+ * differing records that share a revisionId. Break equal-content ties by
+ * property order because sourceReferences visits fields in that order.
+ */
+function validationOrder(records: readonly CanonicalRecord[]): number[] {
+  const keys = new Map<number, string>();
+  const keyOf = (index: number): string => {
+    let key = keys.get(index);
+    if (key === undefined) keys.set(index, key = contentKey(records[index]));
+    return key;
+  };
+  const layouts = new Map<number, string>();
+  const layoutOf = (index: number): string => {
+    let layout = layouts.get(index);
+    if (layout === undefined) layouts.set(index, layout = JSON.stringify(records[index]));
+    return layout;
+  };
+  return records.map((_, index) => index).sort((left, right) =>
+    compareText(records[left].revisionId, records[right].revisionId)
+    || compareText(keyOf(left), keyOf(right))
+    || compareText(layoutOf(left), layoutOf(right)) || left - right);
+}
+
+/** Point an issue of the validation view at the caller's array. Only its leading index changes. */
+function atCallerIndex(issue: ValidationIssue, order: readonly number[]): ValidationIssue {
+  const rebase = (path: string) => path.replace(/^\/(\d+)(?=\/|$)/, (_, index: string) => `/${order[Number(index)]}`);
+  return { ...issue, path: rebase(issue.path), instancePath: rebase(issue.instancePath) };
+}
+
 export interface RecordSetOptions {
-  /** Steps of cycle-check work to allow, a positive safe integer. Default: `DEFAULT_WORK_LIMIT`. */
+  /** Steps of cycle-check work to allow, a positive safe integer. Omitting workLimit or passing undefined selects `DEFAULT_WORK_LIMIT`. */
   readonly workLimit?: number;
 }
 
 /**
  * Validate a self-contained array of records of any kind, in any order. It may
- * hold several revisions of one subject. Issue paths start with the record's array index.
- * Relationships are checked only once every record is valid on its own. Records
- * are never merged, reordered or chosen between. Artifact derivation and typed
- * lineage cycles are checked independently within each source's current claims.
+ * hold several revisions of one subject. Issue paths start with the record's index
+ * in the caller's array. Relationships are checked only once every record is valid
+ * on its own. Records are never merged or chosen between, and the caller's array
+ * is never reordered. Artifact derivation and typed lineage cycles are checked
+ * independently within each source's current claims.
  * Evidence URNs and acquisition keys are external and never resolved.
+ *
+ * Relationships and cycles are checked over a view of the records in
+ * `validationOrder`, so permuting a set of individually valid records changes
+ * neither the verdict, the issue keywords and their order, nor the steps
+ * counted. Only the leading index of each path follows the caller's positions.
+ * For individually invalid records, keep each record's issues together in
+ * validator order. Sort records by their newline-joined issue keywords in
+ * UTF-16 order, preserving caller order for equal sequences.
+ *
+ * The same array and limit give the same result on every machine. Schema
+ * checks, ordering and other preparation are uncounted.
  *
  * Both cycle checks share one budget of counted steps. When it runs out, one
  * `validation-budget-exceeded` issue replaces their findings: the set is not
@@ -91,23 +147,33 @@ export function validateRecordSet(value: unknown, options: RecordSetOptions = {}
   if (!Array.isArray(value)) {
     return { valid: false, errors: [ruleIssue("", "type", "must be array", { type: "array" })] };
   }
-  const errors: ValidationIssue[] = [];
+  const invalid: { key: string; issues: ValidationIssue[] }[] = [];
   const records: CanonicalRecord[] = [];
   // An indexed loop also visits the holes of a sparse array.
   for (let index = 0; index < value.length; index++) {
     const result = validateCanonicalRecord(value[index]);
     if (result.valid) records.push(result.value);
-    else for (const error of result.errors) {
-      errors.push({ ...error, path: `/${index}${error.path}`, instancePath: `/${index}${error.instancePath}` });
-    }
+    else invalid.push({
+      key: result.errors.map(error => error.keyword).join("\n"),
+      issues: result.errors.map(error => ({
+        ...error, path: `/${index}${error.path}`, instancePath: `/${index}${error.instancePath}`,
+      })),
+    });
   }
-  if (errors.length) return { valid: false, errors };
+  if (invalid.length) {
+    invalid.sort((left, right) => compareText(left.key, right.key));
+    return { valid: false, errors: invalid.flatMap(record => record.issues) };
+  }
+  const errors: ValidationIssue[] = [];
+  // Every element is now a valid record, so `records` matches the caller's array index for index.
+  const order = validationOrder(records);
 
   const revisions = new Map<string, CanonicalRecord>();
   const subjects = new Map<string, RecordType>();
   const resolvedModels = new Map<string, string>();
   const firstRevisions = new Set<string>();
-  records.forEach((record, index) => {
+  for (const index of order) {
+    const record = records[index];
     if (revisions.has(record.revisionId)) {
       errors.push(ruleIssue(`/${index}/revisionId`, "duplicate-id", "must be unique in the set", { id: record.revisionId }));
     } else {
@@ -127,9 +193,10 @@ export function validateRecordSet(value: unknown, options: RecordSetOptions = {}
       }
       firstRevisions.add(id);
     }
-  });
+  }
 
-  records.forEach((record, index) => {
+  order.forEach((index) => {
+    const record = records[index];
     // An opaque artifactId may have any text, so it can also collide with a revision.
     if (record.recordType === "artifact" && revisions.has(record.artifactId)) {
       errors.push(ruleIssue(`/${index}/artifactId`, "duplicate-id", "already identifies a revision", { id: record.artifactId }));
@@ -285,22 +352,26 @@ export function validateRecordSet(value: unknown, options: RecordSetOptions = {}
     if (previousId !== undefined) pin("previousRevisionId", previousId, record.recordType, subjectId(record));
   });
 
+  // Both cycle checks build their paths from positions in the array they are given.
+  const view = order.map((index) => records[index]);
   const decided = errors.length;
   try {
-    checkDerivation(records, revisions, errors, spend);
-    checkLineage(records, revisions, errors, spend);
+    checkDerivation(view, revisions, errors, spend);
+    checkLineage(view, revisions, errors, spend);
+    for (let at = decided; at < errors.length; at++) errors[at] = atCallerIndex(errors[at], order);
   } catch (error) {
     if (!(error instanceof BudgetExceeded)) throw error;
     errors.splice(decided, errors.length, ruleIssue("", "validation-budget-exceeded",
       "needs more cycle-check work than the limit allows; undecided, not proof of a cycle", { limit: workLimit }));
   }
   const cycle = cycleMembers(revisions);
-  records.forEach((record, index) => {
+  for (const index of order) {
+    const record = records[index];
     if (cycle.has(record.revisionId)) {
       errors.push(ruleIssue(`/${index}/previousRevisionId`, "predecessor-cycle", "must not lead back to this revision",
         { id: record.revisionId }));
     }
-  });
+  }
   return errors.length ? { valid: false, errors } : { valid: true, value: value as CanonicalRecord[], errors: [] };
 }
 

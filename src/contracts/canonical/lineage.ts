@@ -61,9 +61,10 @@ function currentClaims(
   return scopes;
 }
 
-function unionOf(assertions: readonly Assertion[]): Map<string, Parent[]> {
+function unionOf(assertions: readonly Assertion[], spend: Spend): Map<string, Parent[]> {
   const union = new Map<string, Parent[]>();
   for (const { heads } of assertions) for (const head of heads) {
+    spend(1 + (head?.parents.length ?? 0));
     if (head === null) continue;
     const parents = union.get(head.child) ?? [];
     for (const parent of head.parents) parents.push(parent);
@@ -117,45 +118,76 @@ function stronglyConnected(graph: ReadonlyMap<string, readonly string[]>, spend:
  * Drop all other edges and group the components that one assertion's heads
  * span, since its choice affects them together. No cycle, and no assertion on
  * a cycle, crosses two groups. A head without remaining edges becomes null.
+ *
+ * Each pass spends one step per vertex, head, parent, member, link or group it
+ * visits, including heads and parents that it drops. Groups join by size and
+ * finding one compresses its path, so grouping stays near linear.
  */
 function cyclicGroups(assertions: readonly Assertion[], spend: Spend): Assertion[][] {
   const component = new Map<string, number>();
-  const union = unionOf(assertions);
-  stronglyConnected(new Map([...union].map(([child, parents]) => [child, parents.map(({ id }) => id)])), spend)
-    .forEach((members, index) => members.forEach((id) => component.set(id, index)));
+  const graph = new Map<string, string[]>();
+  for (const [child, parents] of unionOf(assertions, spend)) {
+    spend(1 + parents.length);
+    graph.set(child, parents.map(({ id }) => id));
+  }
+  stronglyConnected(graph, spend).forEach((members, index) => {
+    spend(members.length);
+    for (const id of members) component.set(id, index);
+  });
   const linked = new Map<number, number>();
+  const sizes = new Map<number, number>();
   function groupOf(index: number): number {
     let root = index;
-    while (linked.has(root)) root = linked.get(root)!;
+    spend(1);
+    while (linked.has(root)) {
+      spend(1);
+      root = linked.get(root)!;
+    }
     while (index !== root) {
+      spend(1);
       const next = linked.get(index)!;
       linked.set(index, root);
       index = next;
     }
     return root;
   }
+  /** Join two groups, given by their roots, and return the root of the result. */
+  function join(left: number, right: number): number {
+    spend(1);
+    if (left === right) return left;
+    const leftSize = sizes.get(left) ?? 1;
+    const rightSize = sizes.get(right) ?? 1;
+    const [root, child] = leftSize < rightSize ? [right, left] : [left, right];
+    linked.set(child, root);
+    sizes.set(root, leftSize + rightSize);
+    return root;
+  }
   const projected: Assertion[] = [];
   for (const { id, heads } of assertions) {
     const inside = heads.map((head) => {
+      spend(1 + (head?.parents.length ?? 0));
       const parents = head?.parents.filter((parent) => component.get(parent.id) === component.get(head.child));
       return head && parents?.length ? { child: head.child, parents } : null;
     });
+    spend(inside.length);
     const roots = inside.flatMap((head) => head === null ? [] : [component.get(head.child)!]);
     if (!roots.length) continue;
     projected.push({ id, heads: inside });
-    for (const root of roots) {
-      const from = groupOf(root);
-      const to = groupOf(roots[0]);
-      if (from !== to) linked.set(from, to);
-    }
+    let group = groupOf(roots[0]);
+    for (const root of roots) group = join(group, groupOf(root));
   }
   const groups = new Map<number, Assertion[]>();
   for (const assertion of projected) {
-    const root = groupOf(component.get(assertion.heads.find((head) => head !== null)!.child)!);
+    const first = assertion.heads.find((head) => {
+      spend(1);
+      return head !== null;
+    })!;
+    const root = groupOf(component.get(first.child)!);
     const group = groups.get(root) ?? [];
     group.push(assertion);
     groups.set(root, group);
   }
+  spend(groups.size);
   return [...groups.values()];
 }
 
@@ -428,7 +460,7 @@ export function checkLineage(
   }
   for (const scope of currentClaims(records, revisions).values()) for (const group of cyclicGroups(scope, spend)) {
     if (group.every(({ heads }) => heads.length === 1)) {
-      closingEdges(unionOf(group), spend).forEach(report);
+      closingEdges(unionOf(group, spend), spend).forEach(report);
       continue;
     }
 

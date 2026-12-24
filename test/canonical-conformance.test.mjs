@@ -48,7 +48,7 @@ test("a single version identity cannot resolve to two different models across re
   const fork = { ...resolved, revisionId: id("revision", 10), previousRevisionId: resolved.revisionId, modelId: second.modelId };
   const set = [resolved, fork, second, sample("model")];
   assertIssue(validateRecordSet(set), "/1/modelId", "ambiguous-model");
-  assertIssue(validateRecordSet(set.toReversed()), "/3/modelId", "ambiguous-model");
+  assertIssue(validateRecordSet(set.toReversed()), "/2/modelId", "ambiguous-model");
 });
 
 test("sources can disagree on a shared membership and on a parent, independently of identical bytes", () => {

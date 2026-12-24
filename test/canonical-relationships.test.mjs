@@ -147,3 +147,31 @@ test("record set: only a dense array of records is a set", () => {
   assertIssue(validateRecordSet([[sample("model")]]), "/0", "type");
   assertIssue(validateRecordSet([{ ...sample("model"), recordType: "manifest" }]), "/0/recordType", "enum");
 });
+
+
+test("record set: invalid members keep keyword order and caller paths under permutations", () => {
+  const wrongType = { ...sample("model"), name: 42 };
+  const missingName = { ...sample("model"), modelId: id("model", 77), revisionId: id("revision", 77) };
+  delete missingName.name;
+  const valid = { ...sample("model"), modelId: id("model", 78), revisionId: id("revision", 78) };
+  const orders = [[wrongType, missingName, valid], [valid, missingName, wrongType],
+    [missingName, wrongType, valid], [valid, wrongType, missingName],
+    [wrongType, valid, missingName], [missingName, valid, wrongType]];
+  for (const records of orders) {
+    const caller = deepFreeze(records);
+    for (const options of [undefined, { workLimit: 1 }]) {
+      const result = validateRecordSet(caller, options);
+      assert.equal(result.valid, false);
+      assert.deepEqual(result.errors.map(({ keyword }) => keyword), ["required", "type"]);
+      assert.deepEqual(result.errors.map(({ path, instancePath }) => [path, instancePath]), [
+        [`/${caller.indexOf(missingName)}/name`, `/${caller.indexOf(missingName)}`],
+        [`/${caller.indexOf(wrongType)}/name`, `/${caller.indexOf(wrongType)}/name`],
+      ]);
+      assert.throws(() => parseRecordSet(caller, options), error => {
+        assert.ok(error instanceof RecordValidationError);
+        assert.deepEqual(error.errors, result.errors);
+        return true;
+      });
+    }
+  }
+});
