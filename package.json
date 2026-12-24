@@ -26,6 +26,7 @@
     "ajv-formats": "file:vendor/npm/ajv-formats-3.0.1.tgz"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "file:vendor/npm/electric-sql-pglite-0.2.13.tgz",
     "@types/node": "file:vendor/npm/types-node-24.19.5.tgz",
     "typescript": "file:vendor/npm/typescript-6.0.3.tgz"
   },

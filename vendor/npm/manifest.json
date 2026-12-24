@@ -2,6 +2,15 @@
   "$comment": "Vendored npm tarballs. Each file is byte-identical to the npm registry tarball at origin; integrity is the registry sha512 (SRI). Regenerate only together with package-lock.json.",
   "packages": [
     {
+      "name": "@electric-sql/pglite",
+      "version": "0.2.13",
+      "file": "electric-sql-pglite-0.2.13.tgz",
+      "origin": "https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.2.13.tgz",
+      "integrity": "sha512-YRY806NnScVqa21/1L1vaysSQ+0/cAva50z7vlwzaGiBOTS9JhdzIRHN0KfgMhobFAphbznZJ7urMso4RtMBIQ==",
+      "license": "Apache-2.0",
+      "dev": true
+    },
+    {
       "name": "@types/node",
       "version": "24.19.5",
       "file": "types-node-24.19.5.tgz",
