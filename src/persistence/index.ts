@@ -1,5 +1,6 @@
 /** Public persistence API. The host owns the store and issues capability handles. */
 export * from "./contracts.js";
+export { createPgSqlClient } from "./pg-client.js";
 export type { PersistenceLimits } from "./limits.js";
 
 import type {

@@ -52,23 +52,41 @@ check grants again when the serialized transaction starts, including on retries.
 For writes this second check supplies the event timestamp. Use plain JSON data
 for requests. Dynamic proxies are rejected during size checks.
 
-The history
-contains actor and grant IDs, target identifiers, operation reference, event
-type, time, outcome and optional evidence URI. Keep identifiers and evidence
+### History limits
+
+History records only successful state changes, one event per committed
+revision with `outcome: "succeeded"`. Denied, invalid, conflicting and failed
+attempts leave no audit trail in history. A timeout adds no event of its
+own. If the write later commits, only its success events appear. Replay
+adds no events, and import restores existing history without a restore event.
+
+Events include actor and grant IDs, target identifiers, operation reference,
+type, time and optional evidence URI. Keep identifiers and evidence
 references free of secrets, signed links and personal data.
+
+### Revisions and retries
 
 Use one record per subject. To revise, supply a new operation reference,
 `type: "records.revise"`, a fresh revision ID and the same prior revision ID
 in both `previousRevisionId` and `expectedHeads[subject]`. The entire batch
-commits together. Only successful operations reserve references. Reuse the
-same reference and request for retries. The digest covers actor ID and JCS
-request with missing evidence normalized to null. Record order matters.
+commits together. Only a successful write reserves its reference in the
+ledger. Reuse the same reference and request for retries. The digest covers
+actor ID and JCS request with missing evidence normalized to null. Record
+order matters.
 Changed requests, duplicate revisions and stale heads return `conflict`.
 
-An identical in-flight request on the same service returns `pending`. A
-`timeout` (default 30 seconds, also used for abort) ends the wait and can
-still be followed by a commit. Use `status(ref)` and retry with the same
-reference. `unknown` means no visible receipt or local pending work.
+### Status limits
+
+Neither `pending` nor `timeout` is durable. Each operations service tracks
+in-flight requests in memory. An identical retry on that instance returns
+`pending`. Another instance, or a fresh one after restart, can return
+`unknown` from `status(ref)` while the write is still in flight. This means
+only that the instance sees neither local work nor a stored receipt.
+
+A `timeout` (default 30 seconds, also returned on abort) ends the caller's
+wait. The write can still commit. Check `status(ref)` and retry with the
+same reference and request.
+
 `partial` signals missing or inconsistent stored effects and warrants investigation.
 Status and replay read the operation's records and events to verify the receipt
 and recompute the request digest. Their cost scales with the original batch.
@@ -80,7 +98,9 @@ non-successful write. Snapshot and status reads can throw `PersistenceError`.
 
 Replace the memory store with `await openPostgresStore({ client, ownsClient: true })`.
 Supply a `SqlClient` whose transaction callback uses one connection and rolls
-back on throw. The offline tests use vendored PGlite, PostgreSQL compiled
+back on throw. `createPgSqlClient(connectionString)` is that client on
+node-postgres; `TESSERA_PG_URL=<url> npm run test:postgres` runs the store's
+suite against a real server. The offline tests use vendored PGlite, PostgreSQL compiled
 to WebAssembly. See `test/support/persistence/pglite.mjs` for the wrapper.
 Use a directory for persistence, close before reopening it and share one
 client for overlapping operations. The default `ownsClient: false` leaves
@@ -114,7 +134,8 @@ does not authenticate its origin.
    in one transaction without adding events. A nonempty store returns a conflict.
 
 Use compatible [limits](limits.md) for writes, export and restore. Check raw
-input with `checkJsonText` before parsing. Services validate individual records
-and predecessor links. Use `checkValidationRecords` before invoking Job 2's
-separate record-set validator. Archives are materialized in memory, so bound
+input with `checkJsonText` before parsing. A write validates each record, then the
+record set together with the stored records it references (see
+[validated writes](limits.md#validated-writes)). Use `checkValidationRecords`
+before invoking Job 2's record-set validator yourself. Archives are materialized in memory, so bound
 total backup size at the host before loading files.

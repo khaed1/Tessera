@@ -57,6 +57,26 @@ the exact canonical length up to `cap`, else `cap + 1`. It does not recurse, sor
 build the text, and it stops once the length must pass `cap`: a sparse array of four
 billion items is rejected from its length alone.
 
+## Validated writes
+
+A write validates its records together with the stored records they reference, read
+in the same transaction. Two costs grow with stored data, not with the request:
+
+- `maxValidationRecords` counts every earlier revision of each subject the write
+  revises or references, because Job 2 needs each predecessor in the set. At the
+  default, a subject with 4096 revisions cannot be revised or referenced again until
+  the limit is raised.
+- A write holding a current, undisputed lineage assertion reads every stored revision
+  once, in pages of 64, to find the assertions that share an endpoint. Its time grows
+  linearly with the store, and on PostgreSQL other writers wait behind it.
+
+`createOperations({ workLimit })`, by default 10000000, bounds the steps of one
+validation: one for each proposed record, each reference followed, each stored record
+loaded and each revision scanned, then Job 2's own. The limits and this budget are
+applied before the stale-head check, so a request over either is `invalid` even when
+its heads are stale; any other validation issue is reported after that check. An
+identifier that resolves to nothing still counts toward `maxValidationRecords`.
+
 ## Errors
 
 A broken limit throws `PersistenceError` with code `limit-exceeded` (status
