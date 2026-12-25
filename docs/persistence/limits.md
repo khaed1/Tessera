@@ -75,7 +75,19 @@ validation: one for each proposed record, each reference followed, each stored r
 loaded and each revision scanned, then Job 2's own. The limits and this budget are
 applied before the stale-head check, so a request over either is `invalid` even when
 its heads are stale; any other validation issue is reported after that check. An
-identifier that resolves to nothing still counts toward `maxValidationRecords`.
+identifier that resolves to nothing still counts toward `maxValidationRecords`, once,
+whichever order the records come in.
+
+Every validation needs the collection steps plus at least one of Job 2's, so the
+smallest working `workLimit` is above the number of proposed and loaded records: a
+lone new artifact needs 2, a revision of a stored artifact needs 4. Running out
+of steps has two shapes, and clients must handle both:
+
+- during collection: `invalid` with code `limit-exceeded` and
+  `details: { limit: "workLimit", max, actual }`;
+- inside Job 2's checks: `invalid` with code `invalid-record` and an issue whose
+  keyword is `validation-budget-exceeded` (no step counts), possibly after other
+  issues. Look at every issue, not only the first.
 
 ## Errors
 

@@ -199,6 +199,14 @@ async function commit(store: Store, ref: string, digest: string,
           return entry ? replay(reader, entry, digest) : failure(ref, cause);
         });
       } catch (error) {
+        // If the read-back could not reach the store either, keep the write's own
+        // failure and report the read-back's SQLSTATE beside it. Any other read-back
+        // result (such as incomplete effects) is the more specific answer.
+        if (cause instanceof PersistenceError && error instanceof PersistenceError && error.code === "unavailable") {
+          const readBack = error.details?.["sqlstate"];
+          return failure(ref, readBack === undefined ? cause
+            : new PersistenceError(cause.code, cause.message, { ...cause.details, readBackSqlstate: readBack }));
+        }
         return failure(ref, error);
       }
     }

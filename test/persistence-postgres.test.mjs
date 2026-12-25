@@ -268,6 +268,68 @@ test("postgres store: a serialization failure is retried from the start, also at
   }
 });
 
+test("postgres store: a distinct callback throw overrides a retryable statement failure", async (t) => {
+  const client = await database(t);
+  for (const code of ["40P01", "40001"]) {
+    for (const serializationRetries of [1, 0]) {
+      let fail = false, runs = 0;
+      const store = await openPostgresStore({ client: intercept(client, { before: (sql) => {
+        if (fail && sql.includes("INTO tessera_operations")) {
+          fail = false;
+          throw sqlError(code);
+        }
+      } }), serializationRetries });
+      const before = await store.read(dump);
+      for (const veto of [new Error("veto"), undefined]) {
+        fail = true;
+        runs = 0;
+        await assert.rejects(store.transact(async (tx) => {
+          runs++;
+          try {
+            await writeOne(tx);
+          } catch (error) {
+            assert.deepEqual(error.details, { sqlstate: code });
+            throw veto;
+          }
+        }), (error) => error === veto);
+        assert.equal(runs, 1);
+        assert.deepEqual(await store.read(dump), before);
+      }
+    }
+  }
+});
+
+test("postgres store: rethrowing or swallowing a retryable failure still requires a successful transaction", async (t) => {
+  const client = await database(t);
+  for (const swallow of [false, true]) {
+    for (const serializationRetries of [1, 0]) {
+      let runs = 0;
+      const store = await openPostgresStore({ client: intercept(client, { before: (sql) => {
+        if (runs === 1 && sql.includes("INTO tessera_operations")) throw sqlError("40P01");
+      } }), serializationRetries });
+      const before = await store.read(dump);
+      const work = store.transact(async (tx) => {
+        runs++;
+        try {
+          await writeOne(tx);
+        } catch (error) {
+          if (!swallow) throw error;
+          return "ignored";
+        }
+        return "ok";
+      });
+      if (serializationRetries) {
+        assert.equal(await work, "ok");
+        assert.equal((await store.read(dump)).counts.operations, before.counts.operations + 1);
+      } else {
+        await assert.rejects(work, failsWith("unavailable", /serialize/));
+        assert.deepEqual(await store.read(dump), before);
+      }
+      assert.equal(runs, serializationRetries + 1);
+    }
+  }
+});
+
 test("postgres store: a backend failure is unavailable, is not retried, and carries no record content", async (t) => {
   const client = await database(t);
   let code = null;

@@ -72,6 +72,7 @@ export function validationWrites(it, { dump, writeOne }) {
     const after = await snapshot();
     assert.deepEqual({ status: result.status, unchanged: isDeepStrictEqual(after, before) },
       { status: "invalid", unchanged: true });
+    assert.ok(["invalid-record", "limit-exceeded"].includes(result.error.code), result.error.code);
     return result;
   }
 
@@ -91,6 +92,46 @@ export function validationWrites(it, { dump, writeOne }) {
       await accept(store, "attempt", batch);
     });
   }
+
+  for (const stale of [false, true]) {
+    it(`validated writes share the subject and pin limit with a ${stale ? "stale" : "fresh"} head`, async store => {
+      await accept(store, "seed", stale ? [source, a] : [source]);
+      const child = artifact("a", 6, "missing");
+      const record = fixture("change/valid/correction");
+      const correction = { ...record, scope: "whole-record", sourceId: source.sourceId,
+        assertedAt: { ...record.assertedAt, sourceId: source.sourceId },
+        evidenceRevisionIds: [record.targetRevisionId] };
+      // Two proposals, one stored source, one absent parent and one repeated missing pin.
+      for (const records of [[child, correction], [correction, child]]) {
+        const { error } = await reject(store, records, { limits: { maxValidationRecords: 4 } });
+        assert.equal(error.code, "limit-exceeded");
+        assert.deepEqual(error.details, { limit: "maxValidationRecords", max: 4, actual: 5 });
+        const exact = await write(store, "attempt", records, { limits: { maxValidationRecords: 5 } });
+        assert.equal(exact.error.code, stale ? "stale-revision" : "invalid-record");
+      }
+    });
+  }
+
+  it("validated writes count a stored artifact reached by subject and pin once", async store => {
+    await accept(store, "seed", [source, a]);
+    const { evidenceRevisionIds, ...record } = fixture("change/valid/correction");
+    const correction = { ...record, scope: "whole-record", targetRevisionId: a.revisionId,
+      sourceId: source.sourceId, assertedAt: { ...record.assertedAt, sourceId: source.sourceId } };
+    await accept(store, "attempt", [correction, b], { limits: { maxValidationRecords: 4 } });
+  });
+
+  it("validated writes do not charge a missing pin that names an included subject", async store => {
+    const { evidenceRevisionIds, ...record } = fixture("change/valid/correction");
+    const correction = { ...record, scope: "whole-record", sourceId: source.sourceId,
+      assertedAt: { ...record.assertedAt, sourceId: source.sourceId } };
+    const id = correction.targetRevisionId;
+    await accept(store, "seed", [source, artifact(id, 6)]);
+    for (const records of [[artifact("b", 2, id), correction], [correction, artifact("b", 2, id)]]) {
+      const { error } = await reject(store, records, { limits: { maxValidationRecords: 4 } });
+      assert.equal(error.code, "invalid-record");
+      assert.deepEqual(error.details.issues.map(issue => issue.keyword), ["wrong-kind"]);
+    }
+  });
 
   it("validated writes reject a dangling reference beyond the first stored hop", async store => {
     await accept(store, "seed", [source]);

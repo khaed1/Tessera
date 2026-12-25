@@ -73,7 +73,10 @@ commits together. Only a successful write reserves its reference in the
 ledger. Reuse the same reference and request for retries. The digest covers
 actor ID and JCS request with missing evidence normalized to null. Record
 order matters.
-Changed requests, duplicate revisions and stale heads return `conflict`.
+Changed requests, duplicate revisions and stale heads return `conflict`, with
+one exception: limits and the validation budget are checked first, so a request
+over a limit returns `invalid` (`limit-exceeded`) even when its head is also
+stale. Fix the request size or limit first; refresh the head on `conflict`.
 
 ### Status limits
 
@@ -92,7 +95,9 @@ Status and replay read the operation's records and events to verify the receipt
 and recompute the request digest. Their cost scales with the original batch.
 `invalid`, `denied`, `unavailable` and `failed` distinguish input, permission,
 storage availability and execution errors. Inspect `error.code` on a
-non-successful write. Snapshot and status reads can throw `PersistenceError`.
+non-successful write. Snapshot reads and `status(ref)` can reject with a
+`PersistenceError` (for example `unavailable` when the database connection is
+lost); `status` has no `unavailable` lookup value, so catch and retry it.
 
 ## Durable store
 
@@ -105,6 +110,31 @@ to WebAssembly. See `test/support/persistence/pglite.mjs` for the wrapper.
 Use a directory for persistence, close before reopening it and share one
 client for overlapping operations. The default `ownsClient: false` leaves
 client shutdown to the host.
+
+`createPgSqlClient(connectionString, options)` bounds every connection in time:
+
+- `leaseTimeoutMs` (default 60000): longest a transaction may hold its
+  connection, lock waits included. On expiry the socket is destroyed, no COMMIT
+  is sent afterwards and the transaction is `unavailable`. A write whose COMMIT
+  was already sent is read back by the operations service.
+- `idleInTransactionTimeoutMs` (default 30000): sent to the server as
+  `idle_in_transaction_session_timeout`. If the client's network goes silent
+  while a transaction is open, the server ends that session and releases the
+  writer lock, so other writers continue. A value in the connection string wins.
+- `connectionTimeoutMs` (default 30000): longest wait to connect or to obtain a
+  connection from a full pool.
+
+Keep `idleInTransactionTimeoutMs` below `leaseTimeoutMs`, and both above the
+longest validation of one write. Each `query` call must hold one SQL statement;
+a multi-statement string returns no rows.
+
+Remaining limits. A COMMIT sent just before the network went silent may still
+have committed: the result is then read back from the ledger, or reported as
+`unavailable` with an unknown outcome; retry with the same reference. The
+server-side bound applies while the session waits for the client. A statement
+the server is still running is bounded by `statement_timeout` and `lock_timeout`,
+which this client does not set. `npm run test:postgres` covers silent drops with
+a TCP relay that stops forwarding both ways without closing either socket.
 
 Opening applies ordered migrations under a transaction advisory lock, recording
 each version, name and SQL digest in the same transaction. Use `migrate: false`

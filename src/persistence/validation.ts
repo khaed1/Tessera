@@ -91,7 +91,10 @@ export async function validateWriteSet(reader: StoreReader, proposed: readonly C
   const records = [...proposed];
   const revisions = new Set(records.map(r => r.revisionId));
   const resolved = new Set(records.map(subjectIdOf));
-  function checkCount(count: number) {
+  // Both caches remember attempts. Charge only a new row or a final miss.
+  let count = records.length;
+  function charge() {
+    count++;
     if (count > limits.maxValidationRecords) {
       throw new PersistenceError("limit-exceeded", "Too many validation records",
         { limit: "maxValidationRecords", max: limits.maxValidationRecords, actual: count });
@@ -100,20 +103,23 @@ export async function validateWriteSet(reader: StoreReader, proposed: readonly C
   spend(records.length);
   async function include(id: RevisionId, exactPin = false): Promise<void> {
     if (revisions.has(id)) return;
-    checkCount(revisions.size + 1);
     spend(1);
     revisions.add(id);
     const row = await reader.revision(id);
     if (!row) {
       // A missing pin can still name an opaque artifact subject. Include it
       // so Job 2 can distinguish wrong-kind from dangling-reference.
-      if (exactPin && !resolved.has(id)) {
+      if (!exactPin) {
+        charge(); // Subject lookup already missed.
+      } else if (!resolved.has(id)) {
         resolved.add(id);
         const head = await reader.head(id);
         if (head) await include(head.revisionId);
+        else charge();
       }
       return;
     }
+    charge();
     checkRecordSize(row.record, limits);
     if (!validateCanonicalRecord(row.record).valid) {
       throw new PersistenceError("invalid-record", "Invalid referenced record");
@@ -149,11 +155,11 @@ export async function validateWriteSet(reader: StoreReader, proposed: readonly C
         if (pin) {
           await include(id as RevisionId, true);
         } else if (!resolved.has(id)) {
-          checkCount(resolved.size + 1);
           resolved.add(id);
           const head = await reader.head(id);
           if (head) await include(head.revisionId);
           else if (id.startsWith("urn:tessera:revision:")) await include(id as RevisionId);
+          else charge();
         }
       }
     }

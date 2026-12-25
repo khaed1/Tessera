@@ -275,3 +275,18 @@ test("status and ambiguous commit reconciliation require consistent events and r
     assert.equal((await counts(store)).events, 1);
   }
 });
+
+test("a failed read-back after an ambiguous commit keeps the write's SQLSTATE and adds its own", async () => {
+  const store = createMemoryStore();
+  const api = service({ ...store,
+    async transact(fn) {
+      await store.transact(fn);
+      throw new PersistenceError("unavailable", "Lost acknowledgement", { sqlstate: "08006" });
+    },
+    read: async () => { throw new PersistenceError("unavailable", "Read-back failed", { sqlstate: "57P03" }); },
+  });
+  const result = await write(api, create);
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.error.message, "Lost acknowledgement");
+  assert.deepEqual(result.error.details, { sqlstate: "08006", readBackSqlstate: "57P03" });
+});

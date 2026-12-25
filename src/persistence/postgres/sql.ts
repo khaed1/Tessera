@@ -114,6 +114,8 @@ export async function inTransaction<T>(
     } catch (error) {
       const failure = run.session?.failure ?? (run.thrown === undefined ? translate(error) : undefined);
       if (failure?.retryable) {
+        // A callback that replaces the session error has explicitly aborted the operation.
+        if (run.thrown !== undefined && run.thrown.error !== failure.error) throw run.thrown.error;
         if (attempt < retries) continue;
         throw new PersistenceError("unavailable", "the transaction kept failing to serialize", failure.error.details);
       }

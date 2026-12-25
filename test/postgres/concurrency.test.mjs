@@ -171,6 +171,10 @@ test("real PostgreSQL: server SQLSTATE 40001 rolls back all effects and the prod
     })),
   };
   let attempts = 0;
+  // This drives inTransaction directly, not store.transact: a store writer runs
+  // READ COMMITTED behind an exclusive lock, where PostgreSQL never raises 40001.
+  // store.transact's own retry and abort paths are covered offline in
+  // test/persistence-postgres.test.mjs with injected SQLSTATEs.
   const retrying = f.track(inTransaction(observed, [
     "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE",
     "LOCK TABLE tessera_lock IN EXCLUSIVE MODE",
