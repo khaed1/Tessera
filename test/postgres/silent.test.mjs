@@ -30,8 +30,11 @@ function branch(n) {
       previousRevisionId: artifact.revisionId }],
     expectedHeads: { [artifact.artifactId]: artifact.revisionId } };
 }
-const LEASE_MS = 2_000;
+const LEASE_MS = 3_000;
+const STATEMENT_MS = 1_500;
 const IDLE_MS = 1_000;
+const bounds = { leaseTimeoutMs: LEASE_MS, statementTimeoutMs: STATEMENT_MS, idleInTransactionTimeoutMs: IDLE_MS,
+  connectionTimeoutMs: 5_000 };
 
 /**
  * Forwards TCP. Once armed, the first connection that sends `after` (when given) and then
@@ -77,7 +80,9 @@ function relayUrl(schema, port) {
   const url = new URL(process.env.TESSERA_PG_URL);
   url.hostname = "127.0.0.1";
   url.port = String(port);
-  url.searchParams.set("options", `-c search_path=${schema}`);
+  // Hostile session settings: the client's SET LOCAL bounds must still apply.
+  url.searchParams.set("options",
+    `-c search_path=${schema} -c statement_timeout=0 -c idle_in_transaction_session_timeout=0`);
   return url.href;
 }
 
@@ -89,11 +94,10 @@ async function setup(t, trigger, after) {
   if (!real.hostname) return t.skip("TESSERA_PG_URL names no TCP host");
   const relay = await silentRelay(t, { host: real.hostname, port: Number(real.port || 5432) }, Buffer.from(trigger),
     after === undefined ? undefined : Buffer.from(after));
-  const client = createPgSqlClient(relayUrl(f.schema, relay.port),
-    { leaseTimeoutMs: LEASE_MS, idleInTransactionTimeoutMs: IDLE_MS, connectionTimeoutMs: 5_000 });
+  const client = createPgSqlClient(relayUrl(f.schema, relay.port), bounds);
   const silent = await openPostgresStore({ client, migrate: false, ownsClient: true });
   t.after(() => silent.close());
-  return { f, healthy, silent, relay };
+  return { f, healthy, silent, relay, client };
 }
 
 test("real PostgreSQL: silence after the writer lock frees the lock, ends the lease and commits nothing", options, async t => {
@@ -135,4 +139,31 @@ test("real PostgreSQL: silence after COMMIT ends the lease and the outcome is re
   assert.equal(after.counts.revisions, 2);
   assert.equal((await operations(healthy).write(actor, grant, branch(6))).replayed, true);
   await bounded(silent.close(), "close after a silent COMMIT");
+});
+
+test("real PostgreSQL: silence during a running statement that holds the writer lock", options, async t => {
+  const { f, healthy, relay, client } = await setup(t, "pg_sleep");
+  const observer = f.client();
+  relay.arm();
+  const started = Date.now();
+  // The statement keeps running on the server after the network goes silent; the
+  // server-side statement_timeout must end it even though the session asked for none.
+  const stuck = f.track(client.transaction(async tx => {
+    await tx.query("LOCK TABLE tessera_lock IN EXCLUSIVE MODE");
+    await tx.query("SELECT pg_sleep(600)");
+  }));
+  await bounded(relay.fired, "relay silenced during pg_sleep");
+  const other = await bounded(operations(healthy).write(actor, grant, branch(7)), "healthy writer", 10_000);
+  assert.equal(other.status, "succeeded");
+  const freed = Date.now() - started;
+  assert.ok(freed >= STATEMENT_MS - 200 && freed < STATEMENT_MS + IDLE_MS + 3_000, `writer lock freed after ${freed} ms`);
+  await assert.rejects(bounded(stuck, "silent statement result", 10_000), /lease deadline/);
+  assert.ok(Date.now() - started < LEASE_MS + 3_000, "the silent lease ended at its deadline");
+  // The server ended the silent session: no backend of this schema still sleeps.
+  const { rows: [row] } = await observer.query(
+    "SELECT count(*)::int AS n FROM pg_stat_activity WHERE query LIKE 'SELECT pg_sleep(600)%'");
+  assert.equal(row.n, 0);
+  const after = await healthy.read(dump);
+  assert.deepEqual(after.operations.map(o => o.operationRef), ["seed", "branch-7"]);
+  await bounded(client.close(), "close after a silent statement");
 });

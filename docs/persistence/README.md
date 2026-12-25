@@ -111,30 +111,47 @@ Use a directory for persistence, close before reopening it and share one
 client for overlapping operations. The default `ownsClient: false` leaves
 client shutdown to the host.
 
-`createPgSqlClient(connectionString, options)` bounds every connection in time:
+`createPgSqlClient(connectionString, options)` bounds every transaction in time,
+on both sides of the network:
 
 - `leaseTimeoutMs` (default 60000): longest a transaction may hold its
   connection, lock waits included. On expiry the socket is destroyed, no COMMIT
-  is sent afterwards and the transaction is `unavailable`. A write whose COMMIT
-  was already sent is read back by the operations service.
-- `idleInTransactionTimeoutMs` (default 30000): sent to the server as
-  `idle_in_transaction_session_timeout`. If the client's network goes silent
-  while a transaction is open, the server ends that session and releases the
-  writer lock, so other writers continue. A value in the connection string wins.
+  is sent afterwards, the connection is discarded and the transaction is
+  `unavailable`. A write whose COMMIT was already sent is read back by the
+  operations service.
+- `statementTimeoutMs` (default 45000): the server cancels a statement that runs
+  or waits this long, even when the client can no longer be reached.
+- `idleInTransactionTimeoutMs` (default 30000): the server ends a session that
+  holds an open transaction and hears nothing for this long, which releases the
+  writer lock if the client's network goes silent.
 - `connectionTimeoutMs` (default 30000): longest wait to connect or to obtain a
   connection from a full pool.
 
-Keep `idleInTransactionTimeoutMs` below `leaseTimeoutMs`, and both above the
-longest validation of one write. Each `query` call must hold one SQL statement;
-a multi-statement string returns no rows.
+Both server bounds are set with `SET LOCAL` in the same round trip as `BEGIN`, so
+a connection string, role or database setting cannot weaken them inside a
+transaction. Both must be below `leaseTimeoutMs`; the client refuses otherwise.
+They are also sent as session defaults for direct `query` calls, where a
+connection string may override them; the store itself only uses transactions.
+Keep both above the longest single statement and the longest validation of one
+write. Each `query` call must hold one SQL statement; a multi-statement string
+returns no rows.
 
-Remaining limits. A COMMIT sent just before the network went silent may still
-have committed: the result is then read back from the ledger, or reported as
-`unavailable` with an unknown outcome; retry with the same reference. The
-server-side bound applies while the session waits for the client. A statement
-the server is still running is bounded by `statement_timeout` and `lock_timeout`,
-which this client does not set. `npm run test:postgres` covers silent drops with
-a TCP relay that stops forwarding both ways without closing either socket.
+If the network goes silent, the writer lock is released after at most
+`statementTimeoutMs + idleInTransactionTimeoutMs` (a statement still running) or
+`idleInTransactionTimeoutMs` (between statements), and the caller gets
+`unavailable` at `leaseTimeoutMs`. A COMMIT sent just before the silence may
+still have committed: the result is then read back from the ledger, or reported
+as `unavailable` with an unknown outcome; retry with the same reference.
+
+The lease deadline destroys the socket that node-postgres keeps privately, as
+pg 8.23.1 does on its own connection timeout; pg has no public call that drops
+a connection without waiting for the server. The pg version is pinned in
+`package-lock.json`; a connection without that socket is refused before BEGIN,
+and `test/pg-client-socket.test.mjs` checks the behaviour on the real driver.
+Re-run it, and `npm run test:postgres`, when upgrading pg. The live suite covers
+silent drops with a TCP relay that stops forwarding both ways without closing
+either socket: after the lock, during a running statement and after COMMIT,
+with a connection string that tries to disable both server bounds.
 
 Opening applies ordered migrations under a transaction advisory lock, recording
 each version, name and SQL digest in the same transaction. Use `migrate: false`

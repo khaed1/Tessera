@@ -9,9 +9,11 @@ import { createPgSqlClient as publicFactory } from "../dist/persistence/index.js
 import { inTransaction } from "../dist/persistence/postgres/sql.js";
 
 const URL = "postgresql:///tessera";
+// BEGIN with the default server-side bounds, as sent on every lease.
+const BEGIN = "BEGIN; SET LOCAL statement_timeout = 45000; SET LOCAL idle_in_transaction_session_timeout = 30000";
 const sqlError = (code) => Object.assign(new Error("driver failure"), { code });
 
-function transport(t, { statement = async () => ({ rows: [] }), connectError, end = async () => {}, options } = {}) {
+function transport(t, { statement = async () => ({ rows: [] }), connectError, end = async () => {}, options, socket = true } = {}) {
   const calls = [];
   const connections = [];
   let pool;
@@ -37,7 +39,7 @@ function transport(t, { statement = async () => ({ rows: [] }), connectError, en
         });
       },
       release(discard) { calls.push([id, "release", discard]); },
-      connection: { stream: { destroy() {
+      connection: socket && { stream: { destroy() {
         calls.push([id, "destroy"]);
         for (const reject of pending) reject(new Error("Connection terminated unexpectedly"));
       } } },
@@ -80,7 +82,7 @@ test("pg client: one lease for BEGIN, all callback queries and COMMIT, then rele
   assert.deepEqual(result, { committed: true });
   assert.equal(connections.length, 1);
   assert.deepEqual(calls, [
-    ["connect"], [0, "BEGIN", undefined], [0, "SELECT $1", [42]],
+    ["connect"], [0, BEGIN, undefined], [0, "SELECT $1", [42]],
     [0, "SELECT 2", []], [0, "COMMIT", undefined], [0, "release", false],
   ]);
 });
@@ -90,7 +92,7 @@ for (const stage of ["BEGIN", "callback", "SELECT 1", "COMMIT"]) {
     const failure = sqlError("40001");
     const { client, calls } = transport(t, {
       statement: async (sql) => {
-        if (sql === stage) throw failure;
+        if (sql === (stage === "BEGIN" ? BEGIN : stage)) throw failure;
         return { rows: [] };
       },
     });
@@ -107,7 +109,7 @@ for (const stage of ["BEGIN", "callback", "SELECT 1", "COMMIT"]) {
 test("pg client: even a non-Error callback rejection is rethrown unchanged", async (t) => {
   const { client, calls } = transport(t);
   await assert.rejects(client.transaction(async () => { throw null; }), (error) => error === null);
-  assert.deepEqual(statements(calls), [[0, "BEGIN", undefined], [0, "ROLLBACK", undefined], [0, "release", false]]);
+  assert.deepEqual(statements(calls), [[0, BEGIN, undefined], [0, "ROLLBACK", undefined], [0, "release", false]]);
 });
 
 test("pg client: failed rollback destroys the lease without hiding the original error", async (t) => {
@@ -119,7 +121,7 @@ test("pg client: failed rollback destroys the lease without hiding the original 
     },
   });
   await assert.rejects(client.transaction(async () => { throw failure; }), (error) => error === failure);
-  assert.deepEqual(statements(calls), [[0, "BEGIN", undefined], [0, "ROLLBACK", undefined], [0, "release", true]]);
+  assert.deepEqual(statements(calls), [[0, BEGIN, undefined], [0, "ROLLBACK", undefined], [0, "release", true]]);
 });
 
 test("pg client: a rejected checkout never starts the callback or tries to release", async (t) => {
@@ -148,8 +150,8 @@ for (const code of ["40001", "40P01"]) {
     assert.deepEqual(result, [{ n: 1 }]);
     assert.equal(attempts, 2);
     assert.deepEqual(statements(calls), [
-      [0, "BEGIN", undefined], [0, "SELECT 1", []], [0, "ROLLBACK", undefined], [0, "release", false],
-      [1, "BEGIN", undefined], [1, "SELECT 1", []], [1, "COMMIT", undefined], [1, "release", false],
+      [0, BEGIN, undefined], [0, "SELECT 1", []], [0, "ROLLBACK", undefined], [0, "release", false],
+      [1, BEGIN, undefined], [1, "SELECT 1", []], [1, "COMMIT", undefined], [1, "release", false],
     ]);
   });
 }
@@ -172,8 +174,8 @@ test("pg client: concurrent transactions use distinct leases throughout", async 
     await first;
   }
   assert.deepEqual(statements(calls), [
-    [0, "BEGIN", undefined], [0, "SELECT 'first'", []],
-    [1, "BEGIN", undefined], [1, "SELECT 'second'", []], [1, "COMMIT", undefined], [1, "release", false],
+    [0, BEGIN, undefined], [0, "SELECT 'first'", []],
+    [1, BEGIN, undefined], [1, "SELECT 'second'", []], [1, "COMMIT", undefined], [1, "release", false],
     [0, "SELECT 'first again'", []], [0, "COMMIT", undefined], [0, "release", false],
   ]);
 });
@@ -233,14 +235,14 @@ for (const code of ["57P01", "25P03"]) {
     const lost = sqlError(code);
     const { client, calls, connections } = transport(t, {
       statement: async (sql) => {
-        if (sql !== "BEGIN") throw new Error("not queryable");
+        if (sql !== BEGIN) throw new Error("not queryable");
       },
     });
     await assert.rejects(client.transaction(async () => {
       connections[0].emit("error", lost);
       connections[0].emit("error", new Error("connection ended"));
     }), (error) => error === lost);
-    assert.deepEqual(statements(calls), [[0, "BEGIN", undefined], [0, "ROLLBACK", undefined], [0, "release", true]]);
+    assert.deepEqual(statements(calls), [[0, BEGIN, undefined], [0, "ROLLBACK", undefined], [0, "release", true]]);
     assert.equal(connections[0].listenerCount("error"), 0);
   });
 }
@@ -273,9 +275,16 @@ test("pg client: time bounds have defaults, accept overrides and reject invalid 
   await client.query("SELECT 1");
   assert.equal(pool().options.connectionTimeoutMillis, 30_000);
   assert.equal(pool().options.idle_in_transaction_session_timeout, 30_000);
-  const custom = createPgSqlClient(URL, { connectionTimeoutMs: 1234, idleInTransactionTimeoutMs: 567, leaseTimeoutMs: 890 });
+  assert.equal(pool().options.statement_timeout, 45_000);
+  const custom = createPgSqlClient(URL, { connectionTimeoutMs: 1234, idleInTransactionTimeoutMs: 567,
+    statementTimeoutMs: 678, leaseTimeoutMs: 890 });
   t.after(() => custom.close());
-  for (const name of ["leaseTimeoutMs", "idleInTransactionTimeoutMs", "connectionTimeoutMs"]) {
+  // Both server-side bounds must expire before the client's lease.
+  for (const bad of [{ leaseTimeoutMs: 30_000 }, { statementTimeoutMs: 60_000 }, { idleInTransactionTimeoutMs: 70_000 },
+    { leaseTimeoutMs: 100, statementTimeoutMs: 100, idleInTransactionTimeoutMs: 50 }]) {
+    assert.throws(() => createPgSqlClient(URL, bad), /below leaseTimeoutMs/);
+  }
+  for (const name of ["leaseTimeoutMs", "statementTimeoutMs", "idleInTransactionTimeoutMs", "connectionTimeoutMs"]) {
     for (const value of [0, -1, 1.5, Number.NaN, Infinity, "10"]) {
       assert.throws(() => createPgSqlClient(URL, { [name]: value }), RangeError);
     }
@@ -286,7 +295,7 @@ const hang = () => new Promise(() => {});
 for (const stage of ["callback statement", "callback work", "COMMIT"]) {
   test(`pg client: a lease that expires during the ${stage} destroys the socket and sends nothing more`, async (t) => {
     const { client, calls } = transport(t, {
-      options: { leaseTimeoutMs: 50 },
+      options: { leaseTimeoutMs: 50, statementTimeoutMs: 40, idleInTransactionTimeoutMs: 30 },
       statement: async (sql) => {
         if (stage === "callback statement" && sql === "SELECT 1") return hang();
         if (stage === "COMMIT" && sql === "COMMIT") return hang();
@@ -312,10 +321,26 @@ for (const stage of ["callback statement", "callback work", "COMMIT"]) {
   });
 }
 
+test("pg client: server-side bounds are set with SET LOCAL in the BEGIN round trip", async (t) => {
+  const { client, calls } = transport(t, {
+    options: { leaseTimeoutMs: 9000, statementTimeoutMs: 8000, idleInTransactionTimeoutMs: 7000 } });
+  await client.transaction((tx) => tx.query("SELECT 1"));
+  assert.deepEqual(statements(calls)[0], [0,
+    "BEGIN; SET LOCAL statement_timeout = 8000; SET LOCAL idle_in_transaction_session_timeout = 7000", undefined]);
+});
+
+test("pg client: a connection without a reachable socket is refused before BEGIN", async (t) => {
+  const { client, calls } = transport(t, { socket: false });
+  let ran = false;
+  await assert.rejects(client.transaction(async () => { ran = true; }), /lease deadline cannot be enforced/);
+  assert.equal(ran, false);
+  assert.deepEqual(statements(calls), [[0, "release", true]]);
+});
+
 test("pg client: a deadline during ROLLBACK keeps the original SQLSTATE", async (t) => {
   const failure = sqlError("23505");
   const { client, calls } = transport(t, {
-    options: { leaseTimeoutMs: 50 },
+    options: { leaseTimeoutMs: 50, statementTimeoutMs: 40, idleInTransactionTimeoutMs: 30 },
     statement: async (sql) => {
       if (sql === "SELECT 1") throw failure;
       if (sql === "ROLLBACK") return hang();
@@ -328,7 +353,7 @@ test("pg client: a deadline during ROLLBACK keeps the original SQLSTATE", async 
 });
 
 test("pg client: a transaction that finishes in time clears its deadline", async (t) => {
-  const { client, calls } = transport(t, { options: { leaseTimeoutMs: 40 } });
+  const { client, calls } = transport(t, { options: { leaseTimeoutMs: 40, statementTimeoutMs: 30, idleInTransactionTimeoutMs: 20 } });
   assert.equal(await client.transaction(async (tx) => { await tx.query("SELECT 1"); return 7; }), 7);
   await new Promise((resolve) => setTimeout(resolve, 100));
   assert.ok(!calls.some(([, sql]) => sql === "destroy"));
@@ -382,7 +407,7 @@ for (const stage of ["COMMIT", "ROLLBACK"]) {
       return 12;
     });
     await started.promise;
-    assert.deepEqual(statements(calls), [[0, "BEGIN", undefined], [0, stage, undefined]]);
+    assert.deepEqual(statements(calls), [[0, BEGIN, undefined], [0, stage, undefined]]);
     finish.resolve();
     if (stage === "ROLLBACK") await assert.rejects(work, (error) => error === failure);
     else assert.equal(await work, 12);
