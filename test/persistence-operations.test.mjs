@@ -202,17 +202,25 @@ test("concurrent retries through separate services publish one receipt and one e
 test("matching predecessor cannot change a subject's type, and changes have no predecessor", async () => {
   const model = JSON.parse(readFileSync(new URL("../fixtures/canonical/model/valid/minimal.json", import.meta.url)));
   const change = JSON.parse(readFileSync(new URL("../fixtures/canonical/change/valid/correction.json", import.meta.url)));
+  const source = JSON.parse(readFileSync(new URL("../fixtures/canonical/source/valid/minimal.json", import.meta.url)));
+  model.sources = [{ relation: "asserted-by", sourceId: source.sourceId }];
+  change.sourceId = source.sourceId;
+  change.assertedAt.sourceId = source.sourceId;
+  change.targetRevisionId = model.revisionId;
+  delete change.evidenceRevisionIds;
+  change.scope = ["/name"];
   const store = createMemoryStore();
   const api = service(store);
-  const batch = { operationRef: "mixed-types", type: "records.create", records: [model, change],
-    expectedHeads: { [model.modelId]: null, [change.changeId]: null } };
-  assert.equal((await write(api, batch)).status, "succeeded");
+  const batch = { operationRef: "mixed-types", type: "records.create", records: [source, model, change],
+    expectedHeads: { [source.sourceId]: null, [model.modelId]: null, [change.changeId]: null } };
+  const created = await write(api, batch);
+  assert.equal(created.status, "succeeded", JSON.stringify(created.error));
   const collision = request("collision", artifact(4, model.modelId, model));
   assert.equal((await write(api, collision)).error.code, "stale-revision");
   const revise = { operationRef: "revise-change", type: "records.revise", records: [change],
     expectedHeads: { [change.changeId]: change.revisionId } };
   assert.equal((await write(api, revise)).error.code, "invalid-request");
-  assert.equal((await counts(store)).events, 2);
+  assert.equal((await counts(store)).events, 3);
 });
 
 test("grant expiry while queued prevents publication", async () => {

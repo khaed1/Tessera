@@ -6,6 +6,7 @@
 // Nothing here needs a read and a transact to run at the same time, or a
 // transact inside a transact, so a single-connection engine can pass it.
 import assert from "node:assert/strict";
+import { validationWrites } from "./validation-writes.mjs";
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -20,13 +21,13 @@ const canonical = (value) =>
 const sha256 = (value) => createHash("sha256").update(canonical(value)).digest("hex");
 
 export function revisionRow(sequence, { subjectId = `subject-${sequence}`, revisionId = `revision-${sequence}`,
-  previousRevisionId = null, operationRef = `op-${sequence}`, extra = {} } = {}) {
-  const record = {
+  previousRevisionId = null, operationRef = `op-${sequence}`, extra = {},
+  record = {
     recordType: "artifact", artifactId: subjectId, revisionId,
     ...(previousRevisionId === null ? {} : { previousRevisionId }), ...extra,
-  };
+  } } = {}) {
   return {
-    sequence, recordType: "artifact", subjectId, revisionId, previousRevisionId, operationRef,
+    sequence, recordType: record.recordType, subjectId, revisionId, previousRevisionId, operationRef,
     sha256: sha256(record), record,
   };
 }
@@ -99,6 +100,7 @@ export function storeConformance(test, { name, open, reopen }) {
     }
   });
   const snapshot = (store) => store.read(dump);
+  validationWrites(it, { dump, writeOne });
 
   it("an empty store has nothing", async (store) => {
     await store.read(async (r) => {

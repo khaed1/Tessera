@@ -1,4 +1,4 @@
-import { validateCanonicalRecord } from "../contracts/canonical/index.js";
+import { DEFAULT_WORK_LIMIT, validateCanonicalRecord } from "../contracts/canonical/index.js";
 import {
   EVIDENCE_REF_MAX_LENGTH, EVIDENCE_REF_PATTERN, HISTORY_EVENT_TYPE, MAX_PAGE,
   OPERATION_ACTION, OPERATION_REF_PATTERN, OPERATION_TYPES, PersistenceError,
@@ -8,7 +8,8 @@ import {
   type Store, type StoreReader, type StoreTransaction, type WriteRequest,
 } from "./contracts.js";
 import { canonicalDigest, canonicalize } from "./jcs.js";
-import { checkWriteRequest, resolveLimits } from "./limits.js";
+import { checkWriteRequest, resolveLimits, type PersistenceLimits } from "./limits.js";
+import { validateWriteSet } from "./validation.js";
 
 export function requestDigest(actorId: ActorId, request: WriteRequest): string {
   return canonicalDigest({ actorId, request: { ...request, evidenceRef: request.evidenceRef ?? null } });
@@ -126,7 +127,7 @@ async function replay(reader: StoreReader, entry: LedgerEntry, digest: string): 
 
 async function apply(tx: StoreTransaction, request: WriteRequest,
   identity: Pick<OperationReceipt, "actorId" | "capabilityId" | "requestDigest" | "revisions">,
-  committedAt: string): Promise<OperationResult> {
+  committedAt: string, limits: PersistenceLimits, workLimit: number): Promise<OperationResult> {
   const { operationRef, type, records } = request;
   const { revisions, actorId, capabilityId } = identity;
   const entry = await tx.operation(operationRef);
@@ -145,6 +146,7 @@ async function apply(tx: StoreTransaction, request: WriteRequest,
     }
   }
 
+  await validateWriteSet(tx, records, limits, workLimit);
   const counts = await tx.counts();
   const events = { first: counts.events + 1, last: counts.events + records.length };
   const receipt = { ...identity, operationRef, type, committedAt, events };
@@ -206,9 +208,12 @@ async function waitForResult(work: Promise<OperationResult>, ref: string, ms: nu
   }
 }
 
-export function createOperations({ store, authorizer, limits: overrides,
+export function createOperations({ store, authorizer, limits: overrides, workLimit = DEFAULT_WORK_LIMIT,
   clock = () => new Date().toISOString(), timeoutMs = 30_000 }: OperationsOptions): OperationsService {
   const limits = resolveLimits(overrides);
+  if (!Number.isSafeInteger(workLimit) || workLimit < 1) {
+    throw new RangeError("workLimit must be a positive safe integer");
+  }
   const pending = new Map<string, string>();
 
   return {
@@ -246,7 +251,7 @@ export function createOperations({ store, authorizer, limits: overrides,
           if (current.actorId !== actorId || current.capabilityId !== capabilityId) {
             throw new PersistenceError("denied", "Write identity changed");
           }
-          return apply(tx, request, { actorId, capabilityId, revisions, requestDigest: digest }, at);
+          return apply(tx, request, { actorId, capabilityId, revisions, requestDigest: digest }, at, limits, workLimit);
         })
           .finally(() => pending.delete(request.operationRef));
         return await waitForResult(work, ref, ms, signal);

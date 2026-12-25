@@ -72,7 +72,7 @@ test("package is private ESM with the required scripts and bin wiring", () => {
 
 test("every dependency is pinned to a vendored tarball (direct and transitive)", () => {
   const direct = { ...pkg.dependencies, ...pkg.devDependencies };
-  assert.deepEqual(Object.keys(direct).sort(), ["@electric-sql/pglite", "@types/node", "ajv", "ajv-formats", "typescript"]);
+  assert.deepEqual(Object.keys(direct).sort(), ["@electric-sql/pglite", "@types/node", "@types/pg", "ajv", "ajv-formats", "pg", "typescript"]);
   for (const [name, spec] of Object.entries({ ...direct, ...pkg.overrides })) {
     assert.match(spec, VENDOR_SPEC, `${name} must resolve to vendor/npm`);
   }

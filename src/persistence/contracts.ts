@@ -578,7 +578,9 @@ export interface PostgresApi {
 export interface OperationsOptions {
   readonly store: Store;
   readonly authorizer: Authorizer;
-  readonly limits?: Partial<Limits>;
+  readonly limits?: Partial<Limits & { maxValidationRecords: number }>;
+  /** Per transaction attempt, for reference collection and Job 2 cycle checks together. */
+  readonly workLimit?: number;
   readonly clock?: Clock;
   /** Default deadline of one write, in ms (default 30000). */
   readonly timeoutMs?: number;
