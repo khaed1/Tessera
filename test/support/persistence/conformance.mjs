@@ -6,6 +6,7 @@
 // Nothing here needs a read and a transact to run at the same time, or a
 // transact inside a transact, so a single-connection engine can pass it.
 import assert from "node:assert/strict";
+import { discoveryConformance } from "./discovery-conformance.mjs";
 import { validationWrites } from "./validation-writes.mjs";
 import { createHash } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -101,6 +102,7 @@ export function storeConformance(test, { name, open, reopen }) {
   });
   const snapshot = (store) => store.read(dump);
   validationWrites(it, { dump, writeOne });
+  discoveryConformance(it, { dump, revisionRow, reopen });
 
   it("an empty store has nothing", async (store) => {
     await store.read(async (r) => {

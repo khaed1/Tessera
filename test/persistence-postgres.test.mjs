@@ -82,7 +82,8 @@ const recorded = async (client) =>
   (await client.query("SELECT version, name, sha256 FROM tessera_schema_migrations ORDER BY version")).rows;
 const tables = async (client) => (await client.query(
   "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name")).rows.map((r) => r.table_name);
-const ALL_TABLES = ["tessera_events", "tessera_heads", "tessera_lock", "tessera_operations", "tessera_revisions", "tessera_schema_migrations"];
+const V1_TABLES = ["tessera_events", "tessera_heads", "tessera_lock", "tessera_operations", "tessera_revisions", "tessera_schema_migrations"];
+const ALL_TABLES = [...V1_TABLES, "tessera_discovery", "tessera_links", "tessera_names"].sort();
 
 test("postgres migrations: opening again changes nothing, and the schema holds tables only", async (t) => {
   const client = await database(t);
@@ -134,7 +135,7 @@ test("postgres migrations: a failed migration leaves the last complete version, 
   await assert.rejects(
     migrateSchema(client, second("CREATE TABLE tessera_extra (id integer);\nCREATE TABLE tessera_heads (id integer);\n"), true, 3),
     failsWith("integrity"));
-  assert.deepEqual(await tables(client), ALL_TABLES);
+  assert.deepEqual(await tables(client), V1_TABLES);
   assert.equal((await recorded(client)).length, 1);
   await migrateSchema(client, second("CREATE TABLE tessera_extra (id integer);\n"), true, 3);
   assert.deepEqual((await recorded(client)).map((row) => row.version), [1, 2]);
@@ -487,6 +488,9 @@ test("postgres store: records, operations and events are the same after the dire
   const first = await store.transact((tx) => writeOne(tx, { subjectId: "s", revisionId: "r1", extra: { edges: EDGES } }));
   const second = await store.transact((tx) => writeOne(tx, { subjectId: "s", revisionId: "r2", previousRevisionId: "r1" }));
   const before = await store.read(dump);
+  const history = (reader) => reader.discover({ kind: "history", id: "s" });
+  const indexed = await store.read(history);
+  assert.deepEqual(indexed.items, before.revisions);
   await store.close();
   store = await openDirectory(dir);
   try {
@@ -496,6 +500,7 @@ test("postgres store: records, operations and events are the same after the dire
     assert.deepEqual(after.operations, [first.entry, second.entry]);
     assert.deepEqual(after.events, [first.event, second.event]);
     assert.equal(after.heads[0].revisionId, "r2");
+    assert.deepEqual(await store.read(history), indexed);
   } finally {
     await store.close();
   }
@@ -528,6 +533,9 @@ test("postgres store: after a process is killed inside a transaction, the commit
     const state = await store.read(dump);
     assert.deepEqual(state.counts, { revisions: 1, subjects: 1, operations: 1, events: 1 });
     assert.equal(state.operations[0].operationRef, "kept");
+    const page = await store.read((r) => r.discover({ kind: "type", recordType: "artifact" }));
+    assert.deepEqual(page.items, state.revisions);
+    assert.equal(page.index.indexedThrough, 1);
     await store.transact((tx) => writeOne(tx, { subjectId: "lost", revisionId: "lost", operationRef: "lost" }));
     assert.equal((await store.read((r) => r.counts())).operations, 2);
   } finally {

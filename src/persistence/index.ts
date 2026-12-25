@@ -27,3 +27,4 @@ export const { createOperations, requestDigest } = operations satisfies Operatio
 export const {
   createArchiveService, readArchive, readArchiveDir, writeArchiveDir,
 } = archive satisfies ArchiveApi;
+export { discover, prepareDiscovery } from "./discovery.js";

@@ -10,7 +10,6 @@ import {
   MAX_PAGE,
   PersistenceError,
   SUBJECT_FIELDS,
-  type CanonicalRecord,
   type Head,
   type HistoryEvent,
   type LedgerEntry,
@@ -25,10 +24,13 @@ import {
   type StoreTransaction,
 } from "../contracts.js";
 import { canonicalDigest, canonicalize, sha256Hex } from "../jcs.js";
-import { migrateSchema, MIGRATIONS } from "./migrations.js";
+import { prepareDiscovery } from "../discovery.js";
+import { discoverPostgres, indexRevisions, INDEX_VERSION } from "./discovery.js";
+import { decodeRevision, insertAll, parse, REVISION_COLUMNS, toInteger, type RevisionColumns } from "./rows.js";
+import { migrateSchema, MIGRATIONS, rebuildDiscoveryIndex } from "./migrations.js";
 import { inTransaction, integrity, READER, WRITER, type Session } from "./sql.js";
 
-export { MIGRATIONS };
+export { MIGRATIONS, rebuildDiscoveryIndex };
 
 // ---------------------------------------------------------------------------
 // Values in and out of SQL
@@ -41,13 +43,6 @@ const storable = (value: unknown): value is string =>
 /** The lookup key of a subject, or null for a string that no stored record can hold. */
 const subjectKey = (subjectId: string): string | null =>
   typeof subjectId === "string" && !/\p{Surrogate}/u.test(subjectId) ? canonicalDigest(subjectId) : null;
-
-/** bigint arrives as a number, a string or a bigint, depending on the driver. */
-function toInteger(value: unknown): number {
-  const number = typeof value === "string" && /^\d+$/.test(value) || typeof value === "bigint" ? Number(value) : value;
-  if (typeof number !== "number" || !Number.isSafeInteger(number) || number < 0) throw integrity("a stored number is out of range");
-  return number;
-}
 
 /** Canonical text of a row to store and a private parsed copy, the only form that is checked. */
 function encode<T>(row: T): { text: string; copy: T } {
@@ -62,19 +57,13 @@ function encode<T>(row: T): { text: string; copy: T } {
   return { text, copy };
 }
 
-function parse<T>(text: string): T {
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    throw integrity("a stored row is not JSON");
-  }
-}
-
 // Row sets travel as one JSON text parameter: the statement text stays constant for any
 // number of rows, and drivers differ in how they encode SQL arrays.
+// index_version declares that this transaction also maintains the discovery index, as
+// insertRevisions does. Code from before migration v2 does not name the column and is refused.
 const INSERT_REVISIONS = `INSERT INTO tessera_revisions
-  (sequence, revision_id, subject_key, record_type, previous_revision_id, operation_ref, sha256, canonical)
-SELECT sequence, revision_id, subject_key, record_type, previous_revision_id, operation_ref, sha256, canonical
+  (sequence, revision_id, subject_key, record_type, previous_revision_id, operation_ref, sha256, canonical, index_version)
+SELECT sequence, revision_id, subject_key, record_type, previous_revision_id, operation_ref, sha256, canonical, ${INDEX_VERSION}
 FROM json_to_recordset($1::text::json) AS r (sequence bigint, revision_id text, subject_key text, record_type text,
   previous_revision_id text, operation_ref text, sha256 text, canonical text)`;
 const UPSERT_HEADS = `INSERT INTO tessera_heads (subject_key, subject_id, record_type, revision_id, sequence)
@@ -86,53 +75,9 @@ const INSERT_EVENTS = `INSERT INTO tessera_events (sequence, operation_ref, cano
 SELECT sequence, operation_ref, canonical
 FROM json_to_recordset($1::text::json) AS r (sequence bigint, operation_ref text, canonical text)`;
 
-/** Runs a row-set statement over parts bounded in rows and size, since an import appends a whole store at once. */
-async function insertAll(session: Session, sql: string, rows: readonly object[]): Promise<void> {
-  let part: string[] = [];
-  let size = 0;
-  for (const row of rows) {
-    const text = JSON.stringify(row);
-    if (part.length > 0 && (part.length === 1_000 || size + text.length > 4_194_304)) {
-      await session.query(sql, [`[${part.join(",")}]`]);
-      part = [];
-      size = 0;
-    }
-    part.push(text);
-    size += text.length;
-  }
-  if (part.length > 0) await session.query(sql, [`[${part.join(",")}]`]);
-}
-
 // ---------------------------------------------------------------------------
 // Reads
 // ---------------------------------------------------------------------------
-
-interface RevisionColumns {
-  sequence: unknown;
-  revision_id: RevisionId;
-  record_type: RecordType;
-  previous_revision_id: RevisionId | null;
-  operation_ref: string;
-  sha256: string;
-  canonical: string;
-}
-const REVISION_COLUMNS = "sequence, revision_id, record_type, previous_revision_id, operation_ref, sha256, canonical";
-
-function decodeRevision(row: RevisionColumns): StoredRevision {
-  if (sha256Hex(row.canonical) !== row.sha256) throw integrity("a stored record does not match its digest");
-  const recordType = row.record_type;
-  const record = parse<CanonicalRecord>(row.canonical);
-  return {
-    sequence: toInteger(row.sequence),
-    recordType,
-    subjectId: (record as unknown as Record<string, string>)[SUBJECT_FIELDS[recordType]],
-    revisionId: row.revision_id,
-    previousRevisionId: row.previous_revision_id,
-    operationRef: row.operation_ref,
-    sha256: row.sha256,
-    record,
-  };
-}
 
 const decodeOperation = (row: { sequence: unknown; canonical: string }): LedgerEntry =>
   ({ sequence: toInteger(row.sequence), ...parse<OperationReceipt>(row.canonical) });
@@ -190,6 +135,10 @@ type Run = <T>(body: (session: Session) => Promise<T>) => Promise<T>;
 
 function readerOf(run: Run): StoreReader {
   return {
+    discover: async (query) => {
+      const plan = prepareDiscovery(query);
+      return run((session) => discoverPostgres(session, plan));
+    },
     counts: () => run(async (session) => {
       const [row] = await session.query<{ subjects: unknown }>("SELECT count(*) AS subjects FROM tessera_heads");
       return {
@@ -301,6 +250,7 @@ async function insertRevisions(session: Session, rows: ReturnType<typeof encodeR
   const heads = new Map(rows.map(({ subject_key, subject_id, record_type, revision_id, sequence }) =>
     [subject_key, { subject_key, subject_id, record_type, revision_id, sequence }]));
   await insertAll(session, UPSERT_HEADS, [...heads.values()]);
+  await indexRevisions(session, rows);
 }
 
 async function insertOperation(session: Session, row: ReturnType<typeof encodeOperation>): Promise<void> {

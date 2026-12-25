@@ -137,8 +137,8 @@ test("real PostgreSQL: a server-observed lock waiter proceeds after the holder r
 // fabricating driver errors. Ordinary store writers remain READ COMMITTED.
 async function appendRetryFixture(session, row, event, entry) {
   await session.query(`INSERT INTO tessera_revisions
-    (sequence, revision_id, subject_key, record_type, previous_revision_id, operation_ref, sha256, canonical)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [row.sequence, row.revisionId, canonicalDigest(row.subjectId),
+    (sequence, revision_id, subject_key, record_type, previous_revision_id, operation_ref, sha256, canonical, index_version)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,2)`, [row.sequence, row.revisionId, canonicalDigest(row.subjectId),
     row.recordType, row.previousRevisionId, row.operationRef, row.sha256, canonicalize(row.record)]);
   await session.query(`UPDATE tessera_heads SET revision_id=$1, sequence=$2 WHERE subject_key=$3`,
     [row.revisionId, row.sequence, canonicalDigest(row.subjectId)]);
