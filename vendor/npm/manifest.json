@@ -1,6 +1,15 @@
 {
-  "$comment": "Vendored npm tarballs. Each file is byte-identical to the npm registry tarball at origin; integrity is the registry sha512 (SRI). Regenerate only together with package-lock.json.",
+  "$comment": "Vendored npm tarballs. Each file is byte-identical to the npm registry tarball at origin; integrity is the registry sha512 (SRI). Regenerate only together with package-lock.json. pg-native is an optional peer, deliberately not installed: this client uses the pure JavaScript pg driver, requires no libpq or native build, and the optional pg-cloudflare package is included only to close pg's declared offline dependency graph.",
   "packages": [
+    {
+      "name": "@electric-sql/pglite",
+      "version": "0.2.13",
+      "file": "electric-sql-pglite-0.2.13.tgz",
+      "origin": "https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.2.13.tgz",
+      "integrity": "sha512-YRY806NnScVqa21/1L1vaysSQ+0/cAva50z7vlwzaGiBOTS9JhdzIRHN0KfgMhobFAphbznZJ7urMso4RtMBIQ==",
+      "license": "Apache-2.0",
+      "dev": true
+    },
     {
       "name": "@types/node",
       "version": "24.19.5",
@@ -9,6 +18,16 @@
       "integrity": "sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==",
       "license": "MIT",
       "dev": true
+    },
+    {
+      "name": "@types/pg",
+      "version": "8.23.1",
+      "file": "types-pg-8.23.1.tgz",
+      "origin": "https://registry.npmjs.org/@types/pg/-/pg-8.23.1.tgz",
+      "integrity": "sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==",
+      "license": "MIT",
+      "dev": true,
+      "purpose": "Development-only type declarations for the pg Pool and PoolClient API; reuses existing @types/node and the runtime pg-types/pg-protocol."
     },
     {
       "name": "ajv",
@@ -56,6 +75,126 @@
       "dev": false
     },
     {
+      "name": "pg",
+      "version": "8.23.1",
+      "file": "pg-8.23.1.tgz",
+      "origin": "https://registry.npmjs.org/pg/-/pg-8.23.1.tgz",
+      "integrity": "sha512-aL96AHANtWjPLDOLqnhx+ngp9+UK7ETEU8VJrDCGvsSSi/mGLcWYsS6Herg7lmaBJe4uwrfqsa7gTEFaSizDoQ==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "Production PostgreSQL driver; Pool and checked-out clients implement SqlClient."
+    },
+    {
+      "name": "pg-cloudflare",
+      "version": "1.4.1",
+      "file": "pg-cloudflare-1.4.1.tgz",
+      "origin": "https://registry.npmjs.org/pg-cloudflare/-/pg-cloudflare-1.4.1.tgz",
+      "integrity": "sha512-6PQbsFWZcp9EmJEwy5cGQ2La+AMWpP46lgbb8X+U/XsHIUweYDNCpeuKck5RxL2MdVFi7krbbEi5nX4Zh7JhrQ==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "Optional dependency declared by pg for its Cloudflare socket path; retained for a complete offline package closure, unused by the Node.js TCP path."
+    },
+    {
+      "name": "pg-connection-string",
+      "version": "2.14.1",
+      "file": "pg-connection-string-2.14.1.tgz",
+      "origin": "https://registry.npmjs.org/pg-connection-string/-/pg-connection-string-2.14.1.tgz",
+      "integrity": "sha512-qR3kGNPBLpCNtz0evbKA0Y/MRFXwSSdT+pTJvYp/bXTcReZbvX1kzF0IyTc1QnxqF7AZbOeBhNL8R5mYQZV/MA==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "Parses PostgreSQL connection strings and their SSL options for pg."
+    },
+    {
+      "name": "pg-int8",
+      "version": "1.0.1",
+      "file": "pg-int8-1.0.1.tgz",
+      "origin": "https://registry.npmjs.org/pg-int8/-/pg-int8-1.0.1.tgz",
+      "integrity": "sha512-WCtabS6t3c8SkpDBUlb1kjOs7l66xsGdKpIPZsg4wR+B3+u9UAum2odSsF9tnvxg80h4ZxLWMy4pRjOsFIqQpw==",
+      "license": "ISC",
+      "dev": false,
+      "purpose": "Binary int8 decoder used by pg-types; preserves PostgreSQL bigint values as strings."
+    },
+    {
+      "name": "pg-pool",
+      "version": "3.14.0",
+      "file": "pg-pool-3.14.0.tgz",
+      "origin": "https://registry.npmjs.org/pg-pool/-/pg-pool-3.14.0.tgz",
+      "integrity": "sha512-gKtPkFdQPU3DksooVLi9LsjZxrsBUZIpa+7aVx+LV5pNh0KzP4Zleud2po+ConrxbuXGBJ6Hfer6hdgpIBpBaw==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "pg connection pool; checks connections out for the full transaction and ends them on close."
+    },
+    {
+      "name": "pg-protocol",
+      "version": "1.16.1",
+      "file": "pg-protocol-1.16.1.tgz",
+      "origin": "https://registry.npmjs.org/pg-protocol/-/pg-protocol-1.16.1.tgz",
+      "integrity": "sha512-p9VOFMiHB/ZbJATetbg+99PxssTVSQRnyuPSQ67mN1+1KBOjZaZ83ZQzltnxPhJwSsC3nwVjJ10DVJlerbFzLg==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "PostgreSQL wire message parser/serializer used by pg; also provides driver protocol types."
+    },
+    {
+      "name": "pg-types",
+      "version": "2.2.0",
+      "file": "pg-types-2.2.0.tgz",
+      "origin": "https://registry.npmjs.org/pg-types/-/pg-types-2.2.0.tgz",
+      "integrity": "sha512-qTAAlrEsl8s4OiEQY69wDvcMIdQN6wdz5ojQiOy6YRMuynxenON0O5oCpJI6lshc6scgAY8qvJ2On/p+CXY0GA==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "Default PostgreSQL text and binary value decoders used by pg and @types/pg."
+    },
+    {
+      "name": "pgpass",
+      "version": "1.0.5",
+      "file": "pgpass-1.0.5.tgz",
+      "origin": "https://registry.npmjs.org/pgpass/-/pgpass-1.0.5.tgz",
+      "integrity": "sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "pg password-file support when a password is not supplied in the connection string."
+    },
+    {
+      "name": "postgres-array",
+      "version": "2.0.0",
+      "file": "postgres-array-2.0.0.tgz",
+      "origin": "https://registry.npmjs.org/postgres-array/-/postgres-array-2.0.0.tgz",
+      "integrity": "sha512-VpZrUqU5A69eQyW2c5CA1jtLecCsN2U/bD6VilrFDWq5+5UIEVO7nazS3TEcHf1zuPYO/sqGvUvW62g86RXZuA==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "PostgreSQL array text decoding used by pg-types."
+    },
+    {
+      "name": "postgres-bytea",
+      "version": "1.0.1",
+      "file": "postgres-bytea-1.0.1.tgz",
+      "origin": "https://registry.npmjs.org/postgres-bytea/-/postgres-bytea-1.0.1.tgz",
+      "integrity": "sha512-5+5HqXnsZPE65IJZSMkZtURARZelel2oXUEO8rH83VS/hxH5vv1uHquPg5wZs8yMAfdv971IU+kcPUczi7NVBQ==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "PostgreSQL bytea text decoding used by pg-types."
+    },
+    {
+      "name": "postgres-date",
+      "version": "1.0.7",
+      "file": "postgres-date-1.0.7.tgz",
+      "origin": "https://registry.npmjs.org/postgres-date/-/postgres-date-1.0.7.tgz",
+      "integrity": "sha512-suDmjLVQg78nMK2UZ454hAG+OAW+HQPZ6n++TNDUX+L0+uUlLywnoxJKDou51Zm+zTCjrCl0Nq6J9C5hP9vK/Q==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "PostgreSQL date/time text decoding used by pg-types."
+    },
+    {
+      "name": "postgres-interval",
+      "version": "1.2.0",
+      "file": "postgres-interval-1.2.0.tgz",
+      "origin": "https://registry.npmjs.org/postgres-interval/-/postgres-interval-1.2.0.tgz",
+      "integrity": "sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "PostgreSQL interval text decoding used by pg-types."
+    },
+    {
       "name": "require-from-string",
       "version": "2.0.2",
       "file": "require-from-string-2.0.2.tgz",
@@ -63,6 +202,16 @@
       "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
       "license": "MIT",
       "dev": false
+    },
+    {
+      "name": "split2",
+      "version": "4.2.0",
+      "file": "split2-4.2.0.tgz",
+      "origin": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
+      "integrity": "sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==",
+      "license": "ISC",
+      "dev": false,
+      "purpose": "Line splitter used by pgpass when reading a PostgreSQL password file."
     },
     {
       "name": "typescript",
@@ -81,6 +230,16 @@
       "integrity": "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==",
       "license": "MIT",
       "dev": true
+    },
+    {
+      "name": "xtend",
+      "version": "4.0.2",
+      "file": "xtend-4.0.2.tgz",
+      "origin": "https://registry.npmjs.org/xtend/-/xtend-4.0.2.tgz",
+      "integrity": "sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==",
+      "license": "MIT",
+      "dev": false,
+      "purpose": "Object-copy helper required by postgres-interval."
     }
   ]
 }

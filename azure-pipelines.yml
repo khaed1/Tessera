@@ -2,6 +2,17 @@
 # Runs on pushes to any GitHub branch and on pull requests targeting main.
 # Network is used only to provision the pinned Node.js/npm; the check itself
 # installs exclusively from vendor/npm with an empty cache and a dead registry.
+#
+# Optional second job `postgres` (off by default): starts a PostgreSQL service
+# container and runs `npm run test:postgres` against it. It is added to a run
+# only when the run is queued manually with the `runPostgres` parameter ticked;
+# pushes and pull requests always use the default (false) and run `check` only.
+
+parameters:
+  - name: runPostgres
+    displayName: Also run npm run test:postgres against a PostgreSQL service container
+    type: boolean
+    default: false
 
 trigger:
   branches:
@@ -22,38 +33,166 @@ variables:
   # Makes test/toolchain.test.mjs require the exact pinned Node.js patch.
   TESSERA_STRICT_RUNTIME: '1'
 
-steps:
-  - checkout: self
-    clean: true
-    fetchDepth: 1
-    submodules: false
-    lfs: false
-    persistCredentials: false
+resources:
+  containers:
+    # Used only by the opt-in `postgres` job; never pulled by the `check` job.
+    # Throwaway server: the role, password and database exist only inside this
+    # container for the lifetime of one job. The password is not a secret.
+    # Image, role, password, database and host port must match the PG_* variables
+    # of the `postgres` job below.
+    - container: tessera_postgres
+      image: postgres:17.7
+      ports:
+        - 54329:5432
+      env:
+        POSTGRES_USER: tessera
+        POSTGRES_PASSWORD: tessera_ci_only
+        POSTGRES_DB: tessera_test
+      options: >-
+        --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U tessera -d tessera_test"
+        --health-interval 5s
+        --health-timeout 5s
+        --health-retries 24
 
-  - task: UseNode@1
-    displayName: Provision pinned Node.js
-    inputs:
-      version: $(NODE_VERSION)
+jobs:
+  - job: check
+    displayName: npm run check (offline)
+    steps:
+      - checkout: self
+        clean: true
+        fetchDepth: 1
+        submodules: false
+        lfs: false
+        persistCredentials: false
 
-  - script: |
-      set -eu
-      if [ "$(npm --version)" != "$(NPM_VERSION)" ]; then
-        npm install --global "npm@$(NPM_VERSION)" --no-audit --no-fund
-      fi
-      test "$(node --version)" = "v$(NODE_VERSION)"
-      test "$(node --version)" = "v$(cat .nvmrc)"
-      test "$(npm --version)" = "$(NPM_VERSION)"
-      echo "node $(node --version), npm $(npm --version)"
-    displayName: Provision and assert pinned npm
+      - task: UseNode@1
+        displayName: Provision pinned Node.js
+        inputs:
+          version: $(NODE_VERSION)
 
-  - script: npm run check
-    displayName: npm run check (offline install, typecheck, build, test)
+      - script: |
+          set -eu
+          if [ "$(npm --version)" != "$(NPM_VERSION)" ]; then
+            npm install --global "npm@$(NPM_VERSION)" --no-audit --no-fund
+          fi
+          test "$(node --version)" = "v$(NODE_VERSION)"
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          test "$(npm --version)" = "$(NPM_VERSION)"
+          echo "node $(node --version), npm $(npm --version)"
+        displayName: Provision and assert pinned npm
 
-  - script: |
-      set -eu
-      if [ -n "$(git status --porcelain --untracked-files=all --ignored=no)" ]; then
-        git status --porcelain --untracked-files=all
-        echo "check modified tracked files or left unignored output" >&2
-        exit 1
-      fi
-    displayName: Assert working tree unchanged
+      - script: npm run check
+        displayName: npm run check (offline install, typecheck, build, test)
+
+      - script: |
+          set -eu
+          if [ -n "$(git status --porcelain --untracked-files=all --ignored=no)" ]; then
+            git status --porcelain --untracked-files=all
+            echo "check modified tracked files or left unignored output" >&2
+            exit 1
+          fi
+        displayName: Assert working tree unchanged
+
+  - ${{ if eq(parameters.runPostgres, true) }}:
+      - job: postgres
+        displayName: npm run test:postgres (PostgreSQL service container, opt-in)
+        timeoutInMinutes: 20
+        services:
+          postgres: tessera_postgres
+        variables:
+          PG_IMAGE: postgres:17.7
+          PG_HOST_PORT: '54329'
+          PG_USER: tessera
+          PG_PASSWORD: tessera_ci_only
+          PG_DATABASE: tessera_test
+          # The job runs on the host, so the service is reached on the mapped port.
+          TESSERA_PG_URL: postgres://$(PG_USER):$(PG_PASSWORD)@127.0.0.1:$(PG_HOST_PORT)/$(PG_DATABASE)
+        steps:
+          - checkout: self
+            clean: true
+            fetchDepth: 1
+            submodules: false
+            lfs: false
+            persistCredentials: false
+
+          - task: UseNode@1
+            displayName: Provision pinned Node.js
+            inputs:
+              version: $(NODE_VERSION)
+
+          - script: |
+              set -eu
+              if [ "$(npm --version)" != "$(NPM_VERSION)" ]; then
+                npm install --global "npm@$(NPM_VERSION)" --no-audit --no-fund
+              fi
+              test "$(node --version)" = "v$(NODE_VERSION)"
+              test "$(node --version)" = "v$(cat .nvmrc)"
+              test "$(npm --version)" = "$(NPM_VERSION)"
+              echo "node $(node --version), npm $(npm --version)"
+            displayName: Provision and assert pinned npm
+
+          - script: |
+              set -eu
+              cid="$(docker ps --quiet --filter "ancestor=$(PG_IMAGE)" --filter "publish=$(PG_HOST_PORT)")"
+              if [ -z "$cid" ] || [ "$(printf '%s\n' "$cid" | wc -l)" -ne 1 ]; then
+                docker ps --all
+                echo "expected exactly one running $(PG_IMAGE) service container publishing port $(PG_HOST_PORT)" >&2
+                exit 1
+              fi
+              ready=0
+              for attempt in $(seq 1 60); do
+                # TCP inside the container: the image's init-time server listens on
+                # its unix socket only, so this passes only for the final server.
+                if docker exec "$cid" pg_isready -q -h 127.0.0.1 -p 5432 -U "$(PG_USER)" -d "$(PG_DATABASE)"; then
+                  ready=1
+                  break
+                fi
+                sleep 2
+              done
+              if [ "$ready" -ne 1 ]; then
+                docker logs "$cid" || true
+                echo "PostgreSQL service container did not become ready within 120 s" >&2
+                exit 1
+              fi
+              # The isolated test database exists, accepts the role, and is empty.
+              docker exec -e "PGPASSWORD=$(PG_PASSWORD)" "$cid" \
+                psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U "$(PG_USER)" -d "$(PG_DATABASE)" -At \
+                -c "select 'server_version ' || current_setting('server_version')" \
+                -c "select 'database ' || current_database()" \
+                -c "select 'user_tables ' || count(*) from pg_stat_user_tables"
+              # The mapped port answers from the host, where the tests run.
+              (exec 3<>"/dev/tcp/127.0.0.1/$(PG_HOST_PORT)") || {
+                echo "host port $(PG_HOST_PORT) is not reachable" >&2
+                exit 1
+              }
+            displayName: Wait for PostgreSQL and report the server version
+
+          - script: |
+              set -eu
+              rm -rf .npm-check-cache
+              mkdir -p .npm-check-cache
+              npm run install:offline
+              npm run build
+            displayName: Offline install from vendor/npm and build
+            env:
+              npm_config_cache: $(Build.SourcesDirectory)/.npm-check-cache
+              npm_config_offline: 'true'
+              npm_config_registry: http://127.0.0.1:9/
+              npm_config_audit: 'false'
+              npm_config_fund: 'false'
+              npm_config_ignore_scripts: 'true'
+              npm_config_update_notifier: 'false'
+
+          - script: npm run test:postgres
+            displayName: npm run test:postgres (conformance and multi-connection tests)
+            env:
+              TESSERA_PG_URL: $(TESSERA_PG_URL)
+
+          - script: |
+              set -eu
+              if [ -n "$(git status --porcelain --untracked-files=all --ignored=no)" ]; then
+                git status --porcelain --untracked-files=all
+                echo "test:postgres modified tracked files or left unignored output" >&2
+                exit 1
+              fi
+            displayName: Assert working tree unchanged
