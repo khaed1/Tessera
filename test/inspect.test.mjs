@@ -261,3 +261,18 @@ test("PostgreSQL URL errors and an unreachable Unix socket never expose connecti
     checkFailure(args, 5, "postgresql://private@localhost/db?host=" + encodeURIComponent(missing));
   }
 });
+
+test("Arabic names retain directional and zero-width marks except in text display", async () => {
+  const path = join(root, "arabic");
+  const name = "كتاب\u061c\u200b\u200c\u200d\u200e\u200f\u2060\ufeffعربي";
+  await archive(path, [[{ ...first, name }]]);
+  const args = ["--archive", path, "--name", name];
+  const text = run(args).stdout;
+  assert.ok(text.includes("كتاب\\u061c\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060\\ufeffعربي"));
+  assert.doesNotMatch(text, /[\u061c\u200b-\u200f\u2060\ufeff]/);
+  const json = run([...args, "--json"]).stdout;
+  assert.ok(json.includes(name));
+  assert.equal(JSON.parse(json).items[0].record.name, name);
+  assert.deepEqual(JSON.parse(run(["--archive", path, "--name", "كتابعربي", "--json"]).stdout).items, []);
+  assert.ok((await readFile(join(path, "revisions.jsonl"), "utf8")).includes(name));
+});

@@ -88,6 +88,16 @@ ALTER TABLE tessera_revisions ADD COLUMN index_version integer NOT NULL DEFAULT 
 ALTER TABLE tessera_revisions ALTER COLUMN index_version DROP DEFAULT;
 `,
   }),
+  // Keep inbound order distinct from the outbound primary key so ORDER BY
+  // cannot be satisfied by scanning an unrelated prefix of that key.
+  Object.freeze({
+    version: 3,
+    name: "target-ordered-inbound",
+    sql: `LOCK TABLE tessera_lock IN EXCLUSIVE MODE;
+DROP INDEX tessera_inbound;
+CREATE INDEX tessera_inbound ON tessera_links (target_kind, target_key, (sequence + 0), ordinal);
+`,
+  }),
 ]);
 
 /**

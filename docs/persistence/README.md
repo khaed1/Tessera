@@ -71,14 +71,24 @@ transaction as revisions and can be rebuilt from them during migration or
 restore. `index.indexedThrough` is the indexed revision sequence.
 `--postgres` uses only the PostgreSQL URL in `TESSERA_PG_URL`, never echoes
 it and never runs migrations. It reports the store's `index.updatedAt`.
+It ignores all `PG*` environment settings and password files, including
+`PGPASSFILE` and `~/.pgpass`. Supply a host in the authority or a `host`
+query parameter (a socket directory is allowed). A missing host is a usage
+error (exit **4**). The defaults are port `5432`, user `tessera`, database
+named after the effective user, empty password, SSL off and no application
+name or session options. Specify TLS in the URL when required. Connection
+checkout has a two-second timeout. Connection failures exit **5**.
 If supplied, the authority port and every `port` query parameter must each
 contain only decimal digits and represent a value from 1 through 65535.
 
 Each `--archive` call, even for a single page, validates and replays the
 entire export in memory using default [limits](limits.md) and builds a
-temporary index. Before reading file contents, `inspect` sums the sizes of
-the manifest and three data files. A total above 256 MiB (268,435,456 bytes)
-causes a store failure (exit **5**). Keep the export unchanged during the read.
+temporary index. Fetching N pages costs N full reads, validations and index
+builds. Peak memory can exceed the input size. The manifest and three data
+files share a 256 MiB (268,435,456 byte) budget. Inspection checks sizes
+before opening files and counts bytes as it reads, including growth or
+replacement after preflight. Overflow causes a store failure (exit **5**).
+Keep the export unchanged during the read. There is no directory snapshot.
 Inspection leaves the directory unchanged and needs no restore grant. For archives,
 `timeBasis: "source-ledger"` means `index.updatedAt` comes from the last
 operation's `committedAt` in ledger order. That clock can move backwards.
@@ -239,6 +249,12 @@ with a connection string that tries to disable both server bounds.
 
 Stop all writers running older code before upgrading to schema v2. After the
 upgrade the database rejects their appends. Resume writes with v2-aware code.
+
+Migration 3 rebuilds the inbound index under the writer lock. Allow time
+and disk space for that operation before running read-only clients. The
+target kind and key select a range ordered by sequence plus zero and ordinal.
+The expression keeps the inbound order distinct from the global outbound
+primary key while preserving existing cursor positions and link contents.
 
 Opening applies ordered migrations under a transaction advisory lock, recording
 each version, name and SQL digest in the same transaction. Use `migrate: false`

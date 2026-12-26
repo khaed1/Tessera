@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { access, constants, lstat, opendir } from "node:fs/promises";
 import { join } from "node:path";
+import { defaults as pgDefaults } from "pg";
 import {
   createMemoryStore, createPgSqlClient, discover, openPostgresStore, prepareDiscovery,
-  readArchive, readArchiveDir, type DiscoveryQuery, type DiscoveryResult,
+  readArchive, type DiscoveryQuery, type DiscoveryResult,
 } from "../persistence/index.js";
+import { ArchiveTooLarge, readArchiveDirBounded } from "../persistence/export.js";
 import { TOOL_ID } from "../version.js";
 import {
   INSPECT_EXIT_CODES, inspectHelp, inspectUsage, parseInspectOptions,
@@ -31,7 +33,6 @@ function discoveryQuery(input: InspectQuery): DiscoveryQuery {
 }
 
 class UsageError extends Error {}
-class ArchiveTooLarge extends Error {}
 
 const ARCHIVE_LIMIT_MIB = 256;
 
@@ -83,7 +84,8 @@ async function checkArchiveSize(directory: string): Promise<void> {
 
 async function fromArchive(directory: string, query: DiscoveryQuery): Promise<DiscoveryResult> {
   await checkArchiveSize(directory);
-  const archive = await readArchiveDir(directory).catch(async () => {
+  const archive = await readArchiveDirBounded(directory, ARCHIVE_LIMIT_MIB * 1024 * 1024).catch(async error => {
+    if (error instanceof ArchiveTooLarge) throw error;
     // readArchiveDir folds I/O errors into archive-invalid. Recheck directory
     // and file access only on failure, without following non-file entries.
     let count = 0;
@@ -104,7 +106,15 @@ async function fromArchive(directory: string, query: DiscoveryQuery): Promise<Di
 }
 
 async function fromPostgres(query: DiscoveryQuery): Promise<DiscoveryResult> {
-  const client = createPgSqlClient(postgresUrl());
+  const url = postgresUrl();
+  // This executable owns the process. Keep pg's lazy pool connections isolated
+  // for their entire lifetime, including settings without URL counterparts.
+  for (const key of Object.keys(process.env)) {
+    if (/^PG/i.test(key)) delete process.env[key];
+  }
+  pgDefaults.user = "tessera"; // Override pg's import-time OS user default.
+  pgDefaults.password = ""; // Only null triggers pg 8's password-file lookup.
+  const client = createPgSqlClient(url, { connectionTimeoutMs: 2_000 });
   try {
     const store = await openPostgresStore({ client, migrate: false });
     try {
@@ -123,6 +133,11 @@ function encode(value: unknown): string {
     c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 }
 
+function display(value: unknown): string {
+  return encode(value).replace(/[\u061c\u200b-\u200f\u2060\ufeff]/g,
+    c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+
 function report(source: InspectSource, result: DiscoveryResult, json: boolean): string {
   const { index, items, nextCursor } = result;
   const timeBasis = source.kind === "archive" ? "source-ledger" : "index";
@@ -131,14 +146,14 @@ function report(source: InspectSource, result: DiscoveryResult, json: boolean): 
   if (json) return encode({ toolId: TOOL_ID, source: source.kind, timeBasis, index, items, nextCursor, message, notice });
   const lines = [
     `toolId: ${TOOL_ID}`, `source: ${source.kind}`, `index.indexedThrough: ${index.indexedThrough}`,
-    `index.updatedAt (${timeBasis} time): ${encode(index.updatedAt)}`,
+    `index.updatedAt (${timeBasis} time): ${display(index.updatedAt)}`,
   ];
   if (message) lines.push(message);
   for (const item of items) {
     lines.push("record" in item ? "Revision" : "Reference");
-    for (const [key, value] of Object.entries(item)) lines.push(`  ${key}: ${encode(value)}`);
+    for (const [key, value] of Object.entries(item)) lines.push(`  ${key}: ${display(value)}`);
   }
-  lines.push(`nextCursor: ${encode(nextCursor)}`, notice);
+  lines.push(`nextCursor: ${display(nextCursor)}`, notice);
   return lines.join("\n");
 }
 

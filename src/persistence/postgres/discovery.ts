@@ -237,8 +237,8 @@ WHERE record_type = $1 AND sequence > $2 ORDER BY sequence LIMIT $3`,
     case "inbound": {
       const postings = await session.query<LinkPosting>(
         `SELECT ${LINK} FROM tessera_links
-WHERE target_kind = $1 AND target_key = $2 AND (sequence, ordinal) > ($3, $4)
-ORDER BY sequence, ordinal LIMIT $5`,
+WHERE target_kind = $1 AND target_key = $2 AND (sequence + 0, ordinal) > ($3, $4)
+ORDER BY sequence + 0, ordinal LIMIT $5`,
         [query.targetKind, canonicalDigest(query.id), after.sequence, after.ordinal, count]);
       const sources = await hydrate(session, postings);
       // Repeated references can span a page. Project each distinct source once.

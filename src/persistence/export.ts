@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { opendir, readFile, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, opendir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { validateCanonicalRecord } from "../contracts/canonical/index.js";
 import {
@@ -283,6 +284,13 @@ export async function writeArchiveDir(dir: string, archive: Archive,
 }
 
 export async function readArchiveDir(dir: string): Promise<Archive> {
+  return readArchiveDirBounded(dir, Infinity);
+}
+
+// Internal to inspect. The public reader keeps its existing size policy.
+export class ArchiveTooLarge extends Error {}
+
+export async function readArchiveDirBounded(dir: string, remaining: number): Promise<Archive> {
   try {
     const found = new Set<string>();
     for await (const item of await opendir(dir)) {
@@ -292,7 +300,29 @@ export async function readArchiveDir(dir: string): Promise<Archive> {
     const names = found.has(RECORD_FILES[0]) ? RECORD_FILES : ARCHIVE_FILES;
     requireValid(found.has(ARCHIVE_MANIFEST_FILE) && names.every(name => found.has(name)));
     const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-    const read = async (name: string) => decoder.decode(await readFile(join(dir, name)));
+    const buffer = Buffer.allocUnsafe(64 * 1024);
+    const read = async (name: string) => {
+      const file = await open(join(dir, name), constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+      try {
+        const stat = await file.stat();
+        requireValid(stat.isFile());
+        if (stat.size > remaining) throw new ArchiveTooLarge();
+        const chunks: string[] = [];
+        for (;;) {
+          // Probe one byte beyond the shared budget, even at the exact limit.
+          const length = Math.min(buffer.length, remaining + 1);
+          const { bytesRead } = await file.read(buffer, 0, length, null);
+          if (bytesRead > remaining) throw new ArchiveTooLarge();
+          if (!bytesRead) break;
+          remaining -= bytesRead;
+          chunks.push(decoder.decode(buffer.subarray(0, bytesRead), { stream: true }));
+        }
+        chunks.push(decoder.decode());
+        return chunks.join("");
+      } finally {
+        await file.close();
+      }
+    };
     const text = await read(ARCHIVE_MANIFEST_FILE);
     const manifest = names === ARCHIVE_FILES ? text : renameManifest(text, names, ARCHIVE_FILES);
     return {
@@ -303,7 +333,8 @@ export async function readArchiveDir(dir: string): Promise<Archive> {
         [ARCHIVE_FILES[2]]: await read(names[2]),
       },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof ArchiveTooLarge) throw error;
     return invalid();
   }
 }

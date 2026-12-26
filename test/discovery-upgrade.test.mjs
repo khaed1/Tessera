@@ -258,3 +258,27 @@ test("discovery upgrade: rebuilding an empty store, or one that was not migrated
   await migrateSchema(old, [MIGRATIONS[0]], true, 0);
   await assert.rejects(postgres.rebuildDiscoveryIndex(old), integrity);
 });
+
+test("v3 replaces only the inbound index and rolls back a failed replacement", async t => {
+  const client = await database(t);
+  await migrateSchema(client, MIGRATIONS.slice(0, 1), true, 0);
+  for (const row of ROWS) await v1Append(client, row);
+  await migrateSchema(client, MIGRATIONS.slice(0, 2), true, 0);
+  const definition = async () => (await client.query(
+    "SELECT pg_get_indexdef('tessera_inbound'::regclass) AS ddl")).rows[0].ddl;
+  const links = async () => (await client.query("SELECT * FROM tessera_links ORDER BY sequence, ordinal")).rows;
+  const old = await definition();
+  const postings = await links();
+  assert.match(old, /target_kind, target_key, sequence, ordinal/);
+  await assert.rejects(openPostgresStore({ client, migrate: false }), integrity);
+  const broken = [...MIGRATIONS.slice(0, 2), { ...MIGRATIONS[2],
+    sql: MIGRATIONS[2].sql + "SELECT * FROM missing_after_replace;\n" }];
+  await assert.rejects(migrateSchema(client, broken, true, 0), integrity);
+  assert.equal(await definition(), old);
+  assert.deepEqual(await links(), postings);
+  await migrateSchema(client, MIGRATIONS, true, 0);
+  assert.match(await definition(), /target_kind, target_key, .*sequence \+ 0.*ordinal/);
+  assert.deepEqual(await links(), postings);
+  const store = await openPostgresStore({ client, migrate: false });
+  assert.deepEqual((await read(store, inbound)).items.map(item => item.sequence), [2]);
+});
