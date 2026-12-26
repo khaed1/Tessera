@@ -8,6 +8,10 @@
  * mutated again, which is what gives readers their snapshot. Nothing is durable.
  */
 import { discoverMemory, indexRevision, memoryIndex } from "./discovery-memory.js";
+import {
+  bindIntakeState, copyMemoryIntakeState, emptyMemoryIntakeState, intakeCallsSettled, memoryIntakeBackend,
+  type MemoryIntakeState,
+} from "./intake-state.js";
 import { canonicalDigest, canonicalize } from "./jcs.js";
 import {
   ISO_INSTANT_PATTERN,
@@ -33,11 +37,14 @@ interface State {
   /** operationRef to index in operations. */
   readonly operationRefs: Map<string, number>;
   readonly heads: Map<string, Head>;
+  /** Private intake state (intake-state.ts). No reader method, count, discovery or archive touches it. */
+  readonly intake: MemoryIntakeState;
 }
 
 const emptyState = (): State => ({
   discovery: memoryIndex(),
   revisions: [], operations: [], events: [], revisionIds: new Map(), operationRefs: new Map(), heads: new Map(),
+  intake: emptyMemoryIntakeState(),
 });
 
 const copyState = (state: State): State => ({
@@ -48,6 +55,7 @@ const copyState = (state: State): State => ({
   revisionIds: new Map(state.revisionIds),
   operationRefs: new Map(state.operationRefs),
   heads: new Map(state.heads),
+  intake: copyMemoryIntakeState(state.intake),
 });
 
 const integrity = (message: string): PersistenceError => new PersistenceError("integrity", message);
@@ -209,8 +217,16 @@ export function createMemoryStore({ sourceWatermark }: MemoryStoreOptions = {}):
         append(() => events, appendEvent);
       },
     });
+    // Intake helpers write to the same staged copy, so they commit or vanish with the appends.
+    bindIntakeState(tx, memoryIntakeBackend(() => current().intake, () => {
+      current();
+      if (staged === published) staged = copyState(published);
+      return staged.intake;
+    }));
     try {
       const result = await fn(tx);
+      // Intake helpers fn did not wait for still finish before the transaction ends.
+      await intakeCallsSettled(tx);
       // Swallowing an integrity error inside fn must not commit what preceded it.
       if (failure !== undefined) throw failure.error;
       published = staged;
@@ -227,10 +243,11 @@ export function createMemoryStore({ sourceWatermark }: MemoryStoreOptions = {}):
       const snapshot = published;
       let open = true;
       try {
-        return await fn(Object.freeze(readerOf(() => {
+        const state = (): State => {
           if (!open) throw ended();
           return snapshot;
-        })));
+        };
+        return await fn(bindIntakeState(Object.freeze(readerOf(state)), memoryIntakeBackend(() => state().intake)));
       } finally {
         open = false;
       }

@@ -195,3 +195,92 @@ export async function rebuildDiscoveryIndex(client: SqlClient, retries = 3): Pro
     await rebuildDiscovery(session);
   });
 }
+
+// ---------------------------------------------------------------------------
+// Private migration track
+// ---------------------------------------------------------------------------
+
+/**
+ * Schema of state that is not part of the public store: intake claims, per-file
+ * progress and checkpoints, and sealed payloads. The same rules apply as above
+ * (plain DDL, never edit a released migration, append the next version), but the
+ * track has its own history table and is applied by applyPrivateSchema inside the
+ * first writer transaction that needs it, not when a store opens. A database that
+ * never ran an intake therefore keeps exactly the public tables and history.
+ *
+ * A consumed seal keeps its row with canonical NULL, so its id cannot be sealed again.
+ */
+export const PRIVATE_MIGRATIONS: readonly Migration[] = Object.freeze([
+  Object.freeze({
+    version: 1,
+    name: "intake-private-state",
+    sql: `CREATE TABLE tessera_intake_claims (
+  operation_ref text PRIMARY KEY,
+  request_digest text NOT NULL,
+  canonical text NOT NULL
+);
+CREATE TABLE tessera_intake_files (
+  kind text NOT NULL CHECK (kind IN ('progress', 'checkpoint')),
+  operation_ref text NOT NULL REFERENCES tessera_intake_claims (operation_ref),
+  path_key text NOT NULL,
+  canonical text NOT NULL,
+  PRIMARY KEY (kind, operation_ref, path_key)
+);
+CREATE INDEX tessera_intake_files_claim ON tessera_intake_files (operation_ref);
+CREATE TABLE tessera_intake_sealed (
+  seal_id text PRIMARY KEY,
+  release_ms bigint NOT NULL,
+  digest text NOT NULL,
+  canonical text
+);
+CREATE INDEX tessera_intake_due ON tessera_intake_sealed (release_ms, seal_id) WHERE canonical IS NOT NULL;
+`,
+  }),
+]);
+
+const PRIVATE_HISTORY_EXISTS = "SELECT to_regclass('tessera_private_migrations') IS NOT NULL AS present";
+const CREATE_PRIVATE_HISTORY = `CREATE TABLE tessera_private_migrations (
+  version integer PRIMARY KEY,
+  name text NOT NULL,
+  sha256 text NOT NULL
+)`;
+
+/**
+ * Checks the recorded private migrations against the code. `present` says whether the
+ * track was ever started; `pending` is the first migration still to run. Reads only.
+ */
+export async function privateSchemaState(
+  session: Session, migrations: readonly Migration[] = PRIVATE_MIGRATIONS,
+): Promise<{ present: boolean; pending: Migration | undefined }> {
+  const [table] = await session.query<{ present: boolean }>(PRIVATE_HISTORY_EXISTS);
+  if (!table.present) return { present: false, pending: migrations[0] };
+  const applied = await session.query<{ version: number; name: string; sha256: string }>(
+    "SELECT version, name, sha256 FROM tessera_private_migrations ORDER BY version");
+  applied.forEach((row, index) => {
+    const known = migrations[index];
+    if (known === undefined) throw integrity("the private schema is newer than this code");
+    if (Number(row.version) !== known.version) throw integrity("the recorded private migrations are not contiguous");
+    if (row.name !== known.name || row.sha256 !== sha256Hex(known.sql)) {
+      throw integrity(`private migration ${known.version} differs from the one this database was built with`);
+    }
+  });
+  return { present: true, pending: migrations[applied.length] };
+}
+
+/**
+ * Applies every pending private migration on the caller's session, which must be a
+ * writer transaction holding the store lock: the DDL and its record commit or roll
+ * back with that transaction, and two writers cannot run it at once.
+ */
+export async function applyPrivateSchema(
+  session: Session, migrations: readonly Migration[] = PRIVATE_MIGRATIONS,
+): Promise<void> {
+  for (;;) {
+    const { present, pending } = await privateSchemaState(session, migrations);
+    if (pending === undefined) return;
+    if (!present) await session.query(CREATE_PRIVATE_HISTORY);
+    for (const statement of statementsOf(pending.sql)) await session.query(statement);
+    await session.query("INSERT INTO tessera_private_migrations (version, name, sha256) VALUES ($1, $2, $3)",
+      [pending.version, pending.name, sha256Hex(pending.sql)]);
+  }
+}

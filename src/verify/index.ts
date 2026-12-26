@@ -18,8 +18,9 @@
  * rejection is reproducible against a file that does not exist (AC-8).
  *
  * Streaming never buffers the whole file: bytes are hashed chunk by chunk
- * with a bounded, fixed-size read buffer, byte counts accumulate as plain
- * numbers, and the read stops as soon as more than the reference's byteLength
+ * with a bounded, fixed-size read buffer through the reusable bounded hash in
+ * `./sha256.ts`, byte counts accumulate as plain numbers, and the read stops
+ * as soon as more than the reference's byteLength
  * has been seen - a run past the expected length is `length-exceeded`
  * mismatch, not a fully-hashed oversized file (AC-12). A read that ends
  * before byteLength is `truncated` partial, and a partial observation is
@@ -39,6 +40,7 @@ import {
   type VerificationResult,
 } from "../contracts/index.js";
 import { TOOL_ID } from "../version.js";
+import { bindBoundedHash } from "./sha256.js";
 
 /** Fixed read-buffer size; bounds memory regardless of file size. */
 export const DEFAULT_CHUNK_SIZE = 64 * 1024;
@@ -169,33 +171,31 @@ interface StreamFailure {
 
 function hashBoundedStream(filePath: string, byteLength: number, chunkSize: number): Promise<StreamOutcome> {
   return new Promise((resolve, reject) => {
-    const hash = createHash("sha256");
-    let bytesRead = 0;
-    let exceeded = false;
+    // The reference schema bounds byteLength to a non-negative safe integer,
+    // which is exactly what the bounded hash accepts as its limit.
+    const hash = bindBoundedHash(byteLength, createHash("sha256"));
     let settled = false;
     const stream = createReadStream(filePath, { highWaterMark: chunkSize });
 
     const fail = (cause: unknown) => {
       if (settled) return;
       settled = true;
-      reject({ bytesRead, cause } satisfies StreamFailure);
+      reject({ bytesRead: hash.bytesRead, cause } satisfies StreamFailure);
     };
 
     stream.on("error", fail);
     stream.on("data", (chunk: string | Buffer) => {
       if (settled) return;
       const buffer = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
-      bytesRead += buffer.length;
-      hash.update(buffer);
-      if (bytesRead > byteLength) {
-        exceeded = true;
-        stream.destroy();
-      }
+      // The first chunk past byteLength is still counted, then the hash is
+      // closed: no digest exists for an over-length read.
+      if (!hash.update(buffer)) stream.destroy();
     });
     stream.on("close", () => {
       if (settled) return;
       settled = true;
-      resolve({ bytesRead, digest: exceeded ? null : hash.digest("hex"), exceeded });
+      const exceeded = hash.exceeded;
+      resolve({ bytesRead: hash.bytesRead, digest: exceeded ? null : hash.finish(), exceeded });
     });
   });
 }

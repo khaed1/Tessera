@@ -1,5 +1,7 @@
 import { DEFAULT_WORK_LIMIT, validateCanonicalRecord } from "../contracts/canonical/index.js";
+import { authorizeIntakeAction, authorizedIntakeReplay, isIntakeAction, type IntakeAction } from "../intake/identity.js";
 import {
+  ACTOR_ID_PATTERN, CAPABILITY_ID_PATTERN,
   EVIDENCE_REF_MAX_LENGTH, EVIDENCE_REF_PATTERN, HISTORY_EVENT_TYPE, MAX_PAGE,
   OPERATION_ACTION, OPERATION_REF_PATTERN, OPERATION_TYPES, PersistenceError,
   previousRevisionOf, subjectIdOf,
@@ -10,6 +12,8 @@ import {
 import { canonicalDigest, canonicalize } from "./jcs.js";
 import { checkWriteRequest, resolveLimits, type PersistenceLimits } from "./limits.js";
 import { validateWriteSet } from "./validation.js";
+
+type AppliedOperation = Extract<OperationResult, { status: "succeeded" }>;
 
 export function requestDigest(actorId: ActorId, request: WriteRequest): string {
   return canonicalDigest({ actorId, request: { ...request, evidenceRef: request.evidenceRef ?? null } });
@@ -119,7 +123,7 @@ async function verified(reader: StoreReader, entry: LedgerEntry): Promise<Operat
   return receipt;
 }
 
-async function replay(reader: StoreReader, entry: LedgerEntry, digest: string): Promise<OperationResult> {
+async function replay(reader: StoreReader, entry: LedgerEntry, digest: string): Promise<AppliedOperation> {
   if (entry.requestDigest !== digest) throw reused();
   return { status: "succeeded", operationRef: entry.operationRef, replayed: true,
     receipt: await verified(reader, entry) };
@@ -133,7 +137,7 @@ function overBudget(error: PersistenceError): boolean {
 
 async function apply(tx: StoreTransaction, request: WriteRequest,
   identity: Pick<OperationReceipt, "actorId" | "capabilityId" | "requestDigest" | "revisions">,
-  committedAt: string, limits: PersistenceLimits, workLimit: number): Promise<OperationResult> {
+  committedAt: string, limits: PersistenceLimits, workLimit: number): Promise<AppliedOperation> {
   const { operationRef, type, records } = request;
   const { revisions, actorId, capabilityId } = identity;
   const entry = await tx.operation(operationRef);
@@ -177,6 +181,122 @@ async function apply(tx: StoreTransaction, request: WriteRequest,
   })));
   await tx.appendOperation({ ...receipt, sequence: counts.operations + 1 });
   return { status: "succeeded", operationRef, replayed: false, receipt };
+}
+
+/** Internal service port. Not re-exported by persistence/index.ts. */
+export interface IntakeCreateOptions {
+  readonly authorizer: OperationsOptions["authorizer"];
+  readonly actor: unknown;
+  readonly capability: unknown;
+  readonly action: IntakeAction;
+  /** Identity captured from the service's earlier authenticated decision. */
+  readonly identity: Pick<OperationReceipt, "actorId" | "capabilityId">;
+  readonly clock?: OperationsOptions["clock"];
+  readonly limits?: OperationsOptions["limits"];
+  readonly workLimit?: number;
+}
+
+// Private state and validation paths can contain embargoed content. Neither
+// backend/authorizer text nor details (including paths and head IDs) cross this port.
+function intakeFailure(cause: unknown): PersistenceError {
+  return new PersistenceError(cause instanceof PersistenceError ? cause.code : "internal", "Intake operation failed");
+}
+
+/**
+ * Apply a bounded records.create inside the service's live writer transaction.
+ * The caller authenticates before starting work, captures identity, and calls
+ * this with the same actor/capability at commit, on every transaction retry.
+ * Authorization uses only a registered intake action and empty targets; it is
+ * required even for replay. No records grant is substituted for a missing action.
+ *
+ * Await this and all private state writes in that same transaction. Let every
+ * failure escape its callback: this function throws rather than returning a
+ * failed OperationResult, so staged claims, seals and public effects roll back
+ * together. It never starts a transaction, waits for a deadline, or reconciles
+ * an uncertain COMMIT. The service owns those policies and the private claim's
+ * request digest; receipts retain Job 3's public requestDigest/archive format.
+ */
+export async function applyIntakeCreate(tx: StoreTransaction, input: unknown,
+  options: IntakeCreateOptions): Promise<AppliedOperation> {
+  try {
+    const { action, actor, capability, authorizer, identity, clock = () => new Date().toISOString(),
+      workLimit = DEFAULT_WORK_LIMIT } = options;
+    if (!isIntakeAction(action)) throw new PersistenceError("denied", "Intake action denied");
+    const limits = resolveLimits(options.limits);
+    if (!Number.isSafeInteger(workLimit) || workLimit < 1) invalid("Invalid validation work limit");
+    const ref = reference(input);
+    checkWriteRequest(input, limits);
+    const request: WriteRequest = JSON.parse(canonicalize(input));
+    if (request.type !== "records.create") invalid("Intake requires records.create");
+    const revisions = validate(request, ref);
+    const { actorId, capabilityId } = identity;
+    if (typeof actorId !== "string" || !ACTOR_ID_PATTERN.test(actorId)
+      || typeof capabilityId !== "string" || !CAPABILITY_ID_PATTERN.test(capabilityId)) {
+      throw new PersistenceError("denied", "Intake identity denied");
+    }
+    // Shared with every replay/status check on this action: no records grant is
+    // ever substituted for a missing or unregistered intake.run/intake.release.
+    const at = clock();
+    const current = authorizeIntakeAction(authorizer, actor, capability, action, at);
+    if (current.actorId !== actorId || current.capabilityId !== capabilityId) {
+      throw new PersistenceError("denied", "Intake identity denied");
+    }
+    const entry = await tx.operation(ref);
+    if (entry && (entry.actorId !== actorId || entry.capabilityId !== capabilityId)) throw reused();
+    return await apply(tx, request, { actorId, capabilityId, revisions,
+      requestDigest: requestDigest(actorId, request) }, at, limits, workLimit);
+  } catch (cause) {
+    throw intakeFailure(cause);
+  }
+}
+
+/**
+ * Internal receipt integrity check, including the original evidenceRef. No
+ * authorization is implied: the service must authorize before looking up a
+ * public receipt for its private claim, and compare its expected digest/identity.
+ * Usable in a read snapshot after an uncertain commit; never writes or retries.
+ */
+export async function verifyOperationReceipt(reader: StoreReader, entry: LedgerEntry): Promise<OperationReceipt> {
+  try {
+    return await verified(reader, entry);
+  } catch (cause) {
+    throw intakeFailure(cause);
+  }
+}
+
+/** Internal service port for a status or replay check of one intake.run/intake.release operation. */
+export interface IntakeReplayOptions {
+  readonly authorizer: OperationsOptions["authorizer"];
+  readonly actor: unknown;
+  readonly capability: unknown;
+  readonly action: IntakeAction;
+  readonly operationRef: string;
+  /** The requestDigest the caller's canonical bounded request computes; see src/intake/identity.ts. */
+  readonly requestDigest: string;
+  readonly clock?: OperationsOptions["clock"];
+}
+
+/**
+ * A status or replay check of one intake operation reference, on one read
+ * snapshot. Requires a fresh intake.run/intake.release grant first -- the
+ * same gate applyIntakeCreate enforces before work -- then looks up the
+ * ledger entry and, when present, verifies it against `requestDigest`.
+ * Returns null only when nothing has been recorded yet for the reference,
+ * so a caller that lost a COMMIT reply can safely tell "never started" from
+ * "already committed" without retrying a blind write.
+ */
+export async function verifyIntakeOperation(reader: StoreReader, options: IntakeReplayOptions): Promise<OperationReceipt | null> {
+  try {
+    const { authorizer, actor, capability, action, operationRef, requestDigest: digest,
+      clock = () => new Date().toISOString() } = options;
+    return await authorizedIntakeReplay(reader, authorizer, actor, capability, action, clock(), operationRef, digest, verified);
+  } catch (cause) {
+    throw intakeFailure(cause);
+  }
+}
+
+function reservedIntakeType(recordType: unknown): boolean {
+  return recordType === "intake-disposition" || recordType === "finding";
 }
 
 async function commit(store: Store, ref: string, digest: string,
@@ -248,6 +368,9 @@ export function createOperations({ store, authorizer, limits: overrides, workLim
         ref = reference(input);
         checkWriteRequest(input, limits);
         const request: WriteRequest = JSON.parse(canonicalize(input));
+        if (request.records.some(record => reservedIntakeType(record?.recordType))) {
+          throw new PersistenceError("denied", "Reserved intake record type");
+        }
         const revisions = validate(request, ref);
         function authorize(at: string) {
           const decision = authorizer.authorize({

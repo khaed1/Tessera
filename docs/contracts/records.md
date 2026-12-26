@@ -1,6 +1,6 @@
 # Canonical records v1
 
-Eleven record kinds and their relationships, for later Tessera jobs to build on.
+Thirteen record kinds and their relationships, for later Tessera jobs to build on.
 The first four are described field by field below:
 
 | Record | Identifies | Schema |
@@ -10,7 +10,7 @@ The first four are described field by field below:
 | Artifact | one specific digital object | [artifact-record](../../schemas/artifact-record.v1.schema.json) |
 | Source | an origin or channel of a claim | [source-record](../../schemas/source-record.v1.schema.json) |
 
-The other seven are under [Further records](#further-records).
+The other nine are under [Further records](#further-records).
 
 Types, validators and parsers are in `src/contracts/canonical/`. They follow the
 [canonical data contracts](../architecture/canonical-data-contracts-and-domain-interface-specifications.md)
@@ -169,6 +169,8 @@ opaque `artifactId`.
 | `occurrence` | `occurrenceId` | [occurrence-record](../../schemas/occurrence-record.v1.schema.json) | `validateOccurrenceRecord`, `parseOccurrenceRecord` | §5.4 |
 | `transformation` | `transformationId` | [transformation-record](../../schemas/transformation-record.v1.schema.json) | `validateTransformationRecord`, `parseTransformationRecord` | §5.9 |
 | `change` | `changeId` | [change-record](../../schemas/change-record.v1.schema.json) | `validateChangeRecord` | §5.11, §12.7 |
+| `intake-disposition` | `intakeId` | [intake-disposition-record](../../schemas/intake-disposition-record.v1.schema.json) | `validateIntakeDispositionRecord` | Job 5 |
+| `finding` | `findingId` | [finding-record](../../schemas/finding-record.v1.schema.json) | `validateFindingRecord` | §12.6, Job 5 |
 
 - A release assertion names a model version, artifacts or both, with an
   attributed event time. It is a claim, not proof of publication.
@@ -186,6 +188,36 @@ opaque `artifactId`.
   `scope` pointer against the target.
 
 `ARTIFACT_EVENTS_SCHEMA_VERSION` is the version of the two event records.
+
+### Intake records
+
+The canonical index exports the union `IntakeRecord` and both envelope types.
+Each validator above accepts decoded JSON. `parseIntakeDispositionRecord` and
+`parseFindingRecord` return the validated input or throw
+`IntakeRecordValidationError` with `contract` and `errors`. Both envelopes use
+`INTAKE_RECORD_SCHEMA_VERSION` ("1"). Every field is required. Neither accepts
+`previousRevisionId`. A reassessment needs a new subject ID and revision ID.
+
+- `IntakeDispositionRecord` records one inspection. Its `status` contains only
+  `schemaVersion` and `intakeDisposition`. Acceptance permits further review.
+  No archive class or custody state is assigned. `profile` must be `process`,
+  the sole member of `INTAKE_PROFILES`. `SCANNER_VERSION_PATTERN` requires
+  1–128 ASCII letters, digits or `._:-` with an alphanumeric first character.
+  `POLICY_DIGEST_PATTERN` requires the policy SHA-256 as 64 lowercase hex digits.
+- `FindingRecord` wraps a standalone `finding`. Register the
+  [Finding schema](../../schemas/finding.v1.schema.json) by its ID locally
+  with date-time validation. The schema requires a manifest record subject
+  and distinct, nonempty evidence URNs. The validator also rejects self-links
+  and checks that the inner and outer `findingId` agree and that
+  `finding.scope.subject.recordId` equals `manifest.manifestId`.
+  History links are opaque. Validation never looks up sealed findings.
+
+Use `validateRecordSet` for both envelopes to resolve `manifest.manifestRevisionId`
+to the exact package manifest belonging to `manifest.manifestId`. That revision
+must have basis `INTAKE_MANIFEST_BASIS` (`intake-observed`), even if a newer
+revision exists. A source assessor must resolve in the set. Evidence IDs are
+external. The intake projector uses the revision UUID in the evidence namespace,
+while the manifest pin supplies the checked reference.
 
 ### Unknown fingerprint
 
@@ -238,11 +270,11 @@ Competing and disputed claims remain separately addressable.
 
 | Finding | Cause |
 | --- | --- |
-| `duplicate-id` | A repeated `revisionId`; one identifier used for two kinds; two first revisions of one subject; or a repeated `changeId`. |
+| `duplicate-id` | A repeated `revisionId`; one identifier used for two kinds; two first revisions of one subject; or a repeated `changeId`, `intakeId` or `findingId`. |
 | `dangling-reference` | A referenced subject or revision is not in the set. |
 | `wrong-kind` | The identifier belongs to another kind of record. |
 | `wrong-subject` | A predecessor, exact pin or same-subject replacement names another subject. |
-| `consistency` | A change pointer, assessment coverage or transformation occurrence does not match its target. |
+| `consistency` | An intake pin has the wrong basis, or a change pointer, assessment coverage or transformation occurrence does not match its target. |
 | `predecessor-cycle` | Predecessors lead back to the same revision. |
 | `ambiguous-model` | Resolved revisions of a single version identify different models. A pending version may later resolve. |
 | `derivation-cycle` | A current affirmative artifact head cannot fit an acyclic reading of one source's derivation claims. |
@@ -318,8 +350,10 @@ current. Several artifacts may share a version, and one artifact several version
 `validateModelRecord`, `validateModelVersionRecord`, `validateArtifactRecord`,
 `validateSourceRecord`, `validateCanonicalRecord` (any kind, by `recordType`),
 `validateRecordSet` and `validateVerificationResultFor` return Job 1's
-`ValidationResult`. Each has a `parse*` counterpart that returns the value or
-throws `RecordValidationError`. Accepted values are returned as is, never copied
+`ValidationResult`. The corresponding parsers are `parseModelRecord`,
+`parseModelVersionRecord`, `parseArtifactRecord`, `parseSourceRecord`,
+`parseCanonicalRecord`, `parseRecordSet` and `parseVerificationResultFor`.
+Each returns the value or throws `RecordValidationError`. Accepted values are returned as is, never copied
 or changed.
 
 Records are JSON. Decode text with `decodeRecordJson`, which rejects repeated

@@ -26,6 +26,8 @@ import {
 import { canonicalDigest, canonicalize, sha256Hex } from "../jcs.js";
 import { prepareDiscovery } from "../discovery.js";
 import { discoverPostgres, indexRevisions, INDEX_VERSION } from "./discovery.js";
+import { intakeCallsSettled } from "../intake-state.js";
+import { createPostgresIntakeState } from "./intake-state.js";
 import { decodeRevision, insertAll, parse, REVISION_COLUMNS, toInteger, type RevisionColumns } from "./rows.js";
 import { migrateSchema, MIGRATIONS, rebuildDiscoveryIndex } from "./migrations.js";
 import { inTransaction, integrity, READER, WRITER, type Session } from "./sql.js";
@@ -321,6 +323,13 @@ const transactionOf = (run: Run, append: Append): StoreTransaction => Object.fre
   appendEvents: (events: readonly HistoryEvent[]) => append(() => Array.from(events, encodeEvent), insertEvents),
 });
 
+/** Intake helpers fn did not wait for are queued on the handle; they finish while it is still open. */
+const draining = <H extends object, T>(fn: (handle: H) => Promise<T>) => async (handle: H): Promise<T> => {
+  const result = await fn(handle);
+  await intakeCallsSettled(handle);
+  return result;
+};
+
 /** Checks the schema, applies pending migrations unless `migrate` is false, and returns the store. */
 export async function openPostgresStore(options: PostgresStoreOptions): Promise<Store> {
   const { client, migrate = true, serializationRetries = 3, ownsClient = false } = options;
@@ -329,6 +338,8 @@ export async function openPostgresStore(options: PostgresStoreOptions): Promise<
   }
   await migrateSchema(client, MIGRATIONS, migrate, serializationRetries);
 
+  // Private intake state rides on the same sessions; its tables are made on first use.
+  const intake = createPostgresIntakeState(migrate);
   const running = new Set<Promise<unknown>>();
   let closing: Promise<void> | undefined;
 
@@ -346,8 +357,10 @@ export async function openPostgresStore(options: PostgresStoreOptions): Promise<
 
   return Object.freeze<Store>({
     kind: "postgres",
-    read: (fn) => start(READER, (session) => withHandle(session, (run) => Object.freeze(readerOf(run)), fn)),
-    transact: (fn) => start(WRITER, (session) => withHandle(session, transactionOf, fn)),
+    read: (fn) => start(READER, (session) => withHandle(session,
+      (run) => intake.bind(Object.freeze(readerOf(run)), run, false), draining(fn))),
+    transact: (fn) => start(WRITER, (session) => withHandle(session,
+      (run, append) => intake.bind(transactionOf(run, append), run, true), draining(fn))),
     /** Work that has started still finishes first. */
     close: () => closing ??= (async () => {
       await Promise.all(running);

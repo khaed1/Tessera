@@ -33,7 +33,9 @@ export function recordReferences(record: CanonicalRecord): readonly Reference[] 
     revision(`${path}/artifactRevisionId`, pin?.artifactRevisionId);
   }
 
-  if (record.recordType !== "change") revision("/previousRevisionId", record.previousRevisionId);
+  if (record.recordType !== "change" && record.recordType !== "intake-disposition" && record.recordType !== "finding") {
+    revision("/previousRevisionId", record.previousRevisionId);
+  }
   if (record.recordType === "package-manifest" || record.recordType === "completeness-assessment") {
     subject("/revisionContext/sourceId", record.revisionContext?.sourceId);
     subject("/revisionContext/time/sourceId", record.revisionContext?.time?.sourceId);
@@ -129,6 +131,16 @@ export function recordReferences(record: CanonicalRecord): readonly Reference[] 
       each(record.evidenceRevisionIds, (id, i) => revision(`/evidenceRevisionIds/${i}`, id));
       subject("/sourceId", record.sourceId);
       subject("/assertedAt/sourceId", record.assertedAt?.sourceId);
+      break;
+    case "intake-disposition":
+    case "finding":
+      subject("/manifest/manifestId", record.manifest?.manifestId);
+      revision("/manifest/manifestRevisionId", record.manifest?.manifestRevisionId);
+      // A Finding's links and scope are not pointers. Links may name findings
+      // that are sealed or unknown, and the scope repeats the manifest subject.
+      if (record.recordType === "finding" && record.finding?.assessor?.kind === "source") {
+        subject("/finding/assessor/sourceId", record.finding.assessor.sourceId);
+      }
       break;
     default:
       record satisfies never;

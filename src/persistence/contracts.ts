@@ -62,6 +62,8 @@ export const SUBJECT_FIELDS = Object.freeze({
   "occurrence": "occurrenceId",
   "transformation": "transformationId",
   "change": "changeId",
+  "intake-disposition": "intakeId",
+  "finding": "findingId",
 } as const satisfies Record<RecordType, string>);
 
 /** A record's subject id. The record must already be valid. */
@@ -69,9 +71,13 @@ export function subjectIdOf(record: CanonicalRecord): SubjectId {
   return (record as unknown as Record<string, string>)[SUBJECT_FIELDS[record.recordType]];
 }
 
-/** A record's predecessor revision, or null. A Change Record has none and cannot be revised. */
+/**
+ * A record's predecessor revision, or null. A Change Record, an Intake Disposition
+ * Record and a Finding Record have none and cannot be revised.
+ */
 export function previousRevisionOf(record: CanonicalRecord): RevisionId | null {
-  return record.recordType === "change" ? null : record.previousRevisionId ?? null;
+  return record.recordType === "change" || record.recordType === "intake-disposition" || record.recordType === "finding"
+    ? null : record.previousRevisionId ?? null;
 }
 
 /** Wall-clock source: ISO 8601 UTC with milliseconds, `YYYY-MM-DDTHH:mm:ss.sssZ`. Injected for tests. */
@@ -196,10 +202,24 @@ export interface Actor {
   readonly id: ActorId;
 }
 
+/**
+ * `intake.run` lets an actor run an intake to a persisted disposition;
+ * `intake.release` lets an actor publish a sealed Finding on or after its date.
+ * Neither is implied by the other or by any records.* or archive.* action, and
+ * neither is a ledger operation type: OPERATION_TYPES is unchanged.
+ */
 export const CAPABILITY_ACTIONS = Object.freeze([
-  "records.create", "records.revise", "archive.export", "archive.import",
+  "records.create", "records.revise", "archive.export", "archive.import", "intake.run", "intake.release",
 ] as const);
 export type CapabilityAction = typeof CAPABILITY_ACTIONS[number];
+
+/**
+ * Actions that name no record target. A request for one carries empty targets,
+ * and only a grant with recordTypes "*" and no subject filter allows it.
+ */
+export const TARGETLESS_ACTIONS = Object.freeze([
+  "archive.export", "archive.import", "intake.run", "intake.release",
+] as const satisfies readonly CapabilityAction[]);
 
 /** Most entries in a capability's `subjects`; a longer list is malformed. Bounds the work of a decision. */
 export const MAX_CAPABILITY_SUBJECTS = 10_000;
@@ -235,7 +255,7 @@ export interface AuthzRequest {
   readonly actor: unknown;
   readonly capability: unknown;
   readonly action: CapabilityAction;
-  /** Empty for archive actions; every record target otherwise. */
+  /** Empty for archive and intake actions; every record target otherwise. */
   readonly targets: readonly AuthzTarget[];
   /** Evaluation instant from the Clock. */
   readonly at: string;
