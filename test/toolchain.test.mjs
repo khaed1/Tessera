@@ -58,12 +58,13 @@ test("npm is pinned via packageManager and engines", () => {
 test("package is private ESM with the required scripts and bin wiring", () => {
   assert.equal(pkg.private, true);
   assert.equal(pkg.type, "module");
-  assert.deepEqual(pkg.bin, { verify: "dist/cli/verify.js" });
+  assert.deepEqual(pkg.bin, { inspect: "dist/cli/inspect.js", verify: "dist/cli/verify.js" });
   assert.equal(pkg.scripts["install:offline"], "npm ci --offline --ignore-scripts --no-audit --no-fund");
   assert.equal(pkg.scripts.typecheck, "tsc -p tsconfig.json --noEmit");
   assert.equal(pkg.scripts.build, "tsc -p tsconfig.json");
   assert.equal(pkg.scripts.test, "node --test test/*.test.mjs");
   assert.equal(pkg.scripts.verify, "node dist/cli/verify.js");
+  assert.equal(pkg.scripts.inspect, "node dist/cli/inspect.js");
   assert.equal(pkg.scripts.check, "node scripts/check.mjs");
   for (const hook of ["preinstall", "install", "postinstall", "prepare", "prepublish", "preprepare", "postprepare", "prepack", "postpack"]) {
     assert.equal(pkg.scripts[hook], undefined, `lifecycle hook "${hook}" is not allowed`);

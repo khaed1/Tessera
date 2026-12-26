@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import fs, { appendFile, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { id, sample } from "./support/canonical/index.mjs";
 import { createAuthorizer } from "../dist/persistence/authz.js";
 import { ARCHIVE_FILES, PersistenceError, maxArchiveLineBytes } from "../dist/persistence/contracts.js";
-import { createArchiveService, readArchive, readArchiveDir, writeArchiveDir } from "../dist/persistence/export.js";
+import { ArchiveTooLarge, createArchiveService, readArchive, readArchiveDir, readArchiveDirBounded, writeArchiveDir } from "../dist/persistence/export.js";
 import { canonicalDigest, canonicalize } from "../dist/persistence/jcs.js";
 import { createMemoryStore } from "../dist/persistence/memory-store.js";
 
@@ -346,3 +347,59 @@ test("archive: expired restore authority is checked again inside the transaction
   assert.equal(result.status, "denied");
   assert.deepEqual(await counts(store), empty);
 });
+
+for (const mode of ["exact", "growth", "replacement", "read error", "invalid UTF-8"]) {
+  test("bounded archive reads close every handle on " + mode, async t => {
+    const dir = await mkdtemp(join(tmpdir(), "bounded-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const files = ["manifest.json", ...ARCHIVE_FILES];
+    const content = "\ufeffكتاب";
+    const total = files.length * Buffer.byteLength(content);
+    for (const file of files) await writeFile(join(dir, file), content);
+    const last = join(dir, EVT);
+    const openFile = fs.open;
+    let opened = 0, closed = 0, bytes = 0;
+    const requests = [];
+    t.mock.method(fs, "open", async (path, flags) => {
+      if (path === last && mode === "replacement") {
+        await writeFile(last + ".new", content + "!");
+        await rename(last + ".new", last);
+      }
+      const file = await openFile(path, flags);
+      opened++;
+      let initial = true;
+      return {
+        stat: () => file.stat(),
+        async read(buffer, offset, length, position) {
+          if (path === last && initial) {
+            if (mode === "read error") throw new Error("read failed");
+            if (mode === "growth") await appendFile(last, Buffer.of(255));
+            if (mode === "invalid UTF-8") await writeFile(last, Buffer.of(255));
+          }
+          initial = false;
+          requests.push([length, total - bytes + 1]);
+          const result = await file.read(buffer, offset, Math.min(1, length), position);
+          bytes += result.bytesRead;
+          return result;
+        },
+        async close() { await file.close(); closed++; },
+      };
+    });
+    syncBuiltinESMExports();
+    t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+    const result = readArchiveDirBounded(dir, total);
+    if (mode === "exact") {
+      const archive = await result;
+      assert.deepEqual([archive.manifest, ...Object.values(archive.files)], files.map(() => content));
+      assert.equal(bytes, total);
+    } else if (mode === "growth" || mode === "replacement") {
+      await assert.rejects(result, ArchiveTooLarge);
+      if (mode === "growth") assert.equal(bytes, total + 1);
+    } else {
+      await assert.rejects(result, { code: "archive-invalid" });
+    }
+    assert.equal(opened, 4);
+    assert.equal(closed, opened);
+    assert.ok(requests.every(([length, max]) => length > 0 && length <= max));
+  });
+}

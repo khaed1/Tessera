@@ -1,11 +1,109 @@
 # Persistence
 
 Use `src/persistence/index.ts` from TypeScript or `dist/persistence/index.js`
-after building. The host owns the store, authenticates the actor outside this
-module and issues capability handles. Give callers access to the operations
-they need. Keep raw SQL, `Store.transact`, snapshot reads and status lookups
-inside the trusted host. The storage port enforces structural integrity and
-has no caller identity.
+after building. Discovery reads are public. They require no Tessera login,
+grant or capability. The host owns the store and authenticates actors for
+writes, export and restore as before. Keep raw SQL, transaction handles and
+status lookups inside the host. The storage port enforces structural integrity
+and has no caller identity.
+
+## Inspect stored records
+
+After `npm run build`, use `node dist/cli/inspect.js --help` for the full list
+of types and options. Choose one source and one query. For example, with an
+export in `./backup` or an already migrated database configured in `TESSERA_PG_URL`:
+
+```sh
+node dist/cli/inspect.js --archive ./backup --type model --limit 10 --json
+node dist/cli/inspect.js --archive ./backup --name "Fixture Model" --ignore-case
+node dist/cli/inspect.js --postgres --subject urn:tessera:model:00000001-0000-4000-8000-000000000001 --history
+```
+
+For an open store, run the same queries in a snapshot. Use `prepareDiscovery`
+to validate external queries and cursors before opening a source. Pass the
+original query, including page options, to `discover`.
+
+```js
+import { discover, prepareDiscovery } from "./dist/persistence/index.js";
+
+async function models(store, name, cursor) {
+  const query = { kind: "name", name, match: "insensitive", limit: 10 };
+  if (cursor !== undefined) query.cursor = cursor;
+  prepareDiscovery(query);
+  return store.read(reader => discover(reader, query));
+}
+```
+
+| CLI query | Discovery query fields | Result |
+|---|---|---|
+| `--subject ID` | `kind: "head", id` | Current revision of the opaque subject |
+| `--revision URN` | `kind: "revision", id` | That exact revision, including a superseded one |
+| `--subject ID --history` | `kind: "history", id` | All revisions including the head, oldest sequence first |
+| `--type TYPE` | `kind: "type", recordType` | Current heads of this type |
+| `--name NAME` | `kind: "name", name, match` | All matching model heads, once each |
+| `--outgoing` with subject or revision | `kind: "outbound", targetKind, id` | References recorded by the head or specified revision |
+| `--incoming` with subject or revision | `kind: "inbound", targetKind, id` | References to that literal target from any revision |
+
+Names and `alternativeNames` match exactly after NFC normalization. Use
+`--ignore-case` (`match: "insensitive"`) to apply the same Unicode operations
+to both names in order — NFC, lowercase, uppercase, lowercase, NFC. This also
+matches dotless `ı` with `i` and the ligature `ﬁ` with `fi`. There is no fuzzy
+search. Links follow one hop. Choose `--subject` or
+`--revision` (`targetKind` of `"subject"` or `"revision"`). Each link names
+the source subject and revision, the JSON Pointer `field` and the target
+`kind` and `id`. The target need not be present.
+
+The first two queries return at most one item. The others take `--limit`
+(default 25, range 1–100) and `--cursor` (API fields `limit` and `cursor`).
+Results use ascending stored revision sequence, then one-based reference
+ordinal for links. Pass the opaque `nextCursor` to the same query to continue
+after the last item. Stop at `null`. A cursor does not freeze a snapshot.
+Separate invocations can see intervening writes, including a new head.
+
+Text output quotes stored strings and shows every invisible format character
+(Unicode category Cf: directional marks, zero-width characters, invisible
+operators, byte order mark, tags) as a `\uXXXX` escape (two for a character
+beyond U+FFFF, as in JSON), so two names that render
+alike stay distinguishable. JSON output, stored values and search are unchanged. `--json` prints one object with `items`
+(stored revision rows including the literal record, or links), `nextCursor`,
+`index`, `source`, `timeBasis`, `message`, `notice` and `toolId`. Empty means
+“not in this store” for the requested query and page. Record validity implies
+no verification, admission, trust, availability or ranking.
+
+Canonical rows remain authoritative. The derived index changes in the same
+transaction as revisions and can be rebuilt from them during migration or
+restore. `index.indexedThrough` is the indexed revision sequence.
+`--postgres` uses only the PostgreSQL URL in `TESSERA_PG_URL`, never echoes
+it and never runs migrations. It reports the store's `index.updatedAt`.
+It ignores all `PG*` environment settings and password files, including
+`PGPASSFILE` and `~/.pgpass`. Supply a host in the authority or a `host`
+query parameter (a socket directory is allowed). A missing host, an empty
+`host`, or a repeated `host` or `hostaddr` parameter is a usage error (exit **4**). The defaults are port `5432`, user `tessera`, database
+named after the effective user, empty password, SSL off and no application
+name or session options. Specify TLS in the URL when required. Connection
+checkout has a two-second timeout. Connection failures exit **5**.
+If supplied, the authority port and every `port` query parameter must each
+contain only decimal digits and represent a value from 1 through 65535.
+
+Each `--archive` call, even for a single page, validates and replays the
+entire export in memory using default [limits](limits.md) and builds a
+temporary index. Fetching N pages costs N full reads, validations and index
+builds. Peak memory can exceed the input size. The manifest and three data
+files share a 256 MiB (268,435,456 byte) budget. Inspection checks sizes
+before opening files and counts bytes as it reads, including growth or
+replacement after preflight. Overflow causes a store failure (exit **5**).
+Keep the export unchanged during the read. There is no directory snapshot.
+Inspection leaves the directory unchanged and needs no restore grant. For archives,
+`timeBasis: "source-ledger"` means `index.updatedAt` comes from the last
+operation's `committedAt` in ledger order. That clock can move backwards.
+It says nothing about the time of export, index reconstruction or later
+changes at the source. An unavailable timestamp is `null`.
+
+Exit **0** includes empty results, help and version. Exit **4** covers usage,
+malformed URLs, invalid cursors and invalid archive content. Exit **5** covers
+I/O, connection, schema and store failures. Diagnostics go to stderr.
+With `--json`, failures also print `toolId`, `reasonCode` and `exitCode` as
+one object on stdout.
 
 ## Write and replay
 
@@ -152,6 +250,15 @@ Re-run it, and `npm run test:postgres`, when upgrading pg. The live suite covers
 silent drops with a TCP relay that stops forwarding both ways without closing
 either socket: after the lock, during a running statement and after COMMIT,
 with a connection string that tries to disable both server bounds.
+
+Stop all writers running older code before upgrading to schema v2. After the
+upgrade the database rejects their appends. Resume writes with v2-aware code.
+
+Migration 3 rebuilds the inbound index under the writer lock. Allow time
+and disk space for that operation before running read-only clients. The
+target kind and key select a range ordered by sequence plus zero and ordinal.
+The expression keeps the inbound order distinct from the global outbound
+primary key while preserving existing cursor positions and link contents.
 
 Opening applies ordered migrations under a transaction advisory lock, recording
 each version, name and SQL digest in the same transaction. Use `migrate: false`

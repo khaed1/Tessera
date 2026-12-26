@@ -21,7 +21,10 @@ const complete = (tag) => message("C", Buffer.from(`${tag}\0`));
 const ready = (status) => message("Z", Buffer.from(status));
 
 async function silentPeer(t) {
-  const dir = await mkdtemp(path.join(tmpdir(), "pgsock-"));
+  const socket = ".s.PGSQL.5432";
+  const prefix = "pgsock-";
+  const full = path.join(tmpdir(), prefix + "XXXXXX", socket);
+  const dir = await mkdtemp(path.join(Buffer.byteLength(full) <= 100 ? tmpdir() : "/tmp", prefix));
   const seen = [];
   const closed = [];
   const server = net.createServer((socket) => {
@@ -58,10 +61,16 @@ async function silentPeer(t) {
       }
     });
   });
-  await new Promise((resolve) => server.listen(path.join(dir, ".s.PGSQL.5432"), resolve));
   t.after(async () => {
     server.close();
     await rm(dir, { recursive: true, force: true });
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(path.join(dir, socket), () => {
+      server.off("error", reject);
+      resolve();
+    });
   });
   return { url: `postgresql://tessera@localhost/tessera?host=${encodeURIComponent(dir)}`, seen, closed };
 }

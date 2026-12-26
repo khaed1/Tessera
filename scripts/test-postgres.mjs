@@ -5,7 +5,8 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const suites = ["test/postgres/conformance.test.mjs", "test/postgres/concurrency.test.mjs", "test/postgres/silent.test.mjs"];
+const suites = ["test/postgres/conformance.test.mjs", "test/postgres/concurrency.test.mjs", "test/postgres/silent.test.mjs",
+  "test/postgres/inbound.test.mjs"];
 function fail(message) {
   console.error(`[test:postgres] ${message}`);
   process.exit(1);

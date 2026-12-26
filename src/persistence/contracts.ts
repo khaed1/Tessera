@@ -395,8 +395,64 @@ export interface StoreCounts {
 /** Page sizes for list* are 1..MAX_PAGE. */
 export const MAX_PAGE = 10_000;
 
+// Public discovery uses smaller pages than bulk archive operations.
+export const DEFAULT_DISCOVERY_PAGE = 25;
+export const MAX_DISCOVERY_PAGE = 100;
+
+export interface DiscoveryIndex {
+  readonly updatedAt: string | null;
+  readonly indexedThrough: number;
+}
+
+export interface DiscoveryPageOptions {
+  readonly limit?: number;
+  readonly cursor?: string;
+}
+
+export type DiscoveryTarget = "subject" | "revision";
+export type NameMatch = "exact" | "insensitive";
+
+export type DiscoveryQuery =
+  | { readonly kind: "head" | "revision"; readonly id: string }
+  | ({ readonly kind: "history"; readonly id: SubjectId } & DiscoveryPageOptions)
+  | ({ readonly kind: "type"; readonly recordType: RecordType } & DiscoveryPageOptions)
+  | ({ readonly kind: "name"; readonly name: string; readonly match?: NameMatch } & DiscoveryPageOptions)
+  | ({
+    readonly kind: "inbound" | "outbound";
+    readonly targetKind: DiscoveryTarget;
+    readonly id: string;
+  } & DiscoveryPageOptions);
+
+/** An edge names its immutable source and the literal target. No resolution is implied. */
+export interface DiscoveryLink {
+  readonly sequence: number;
+  /** One-based position in recordReferences(source.record). */
+  readonly ordinal: number;
+  readonly subjectId: SubjectId;
+  readonly revisionId: RevisionId;
+  readonly field: string;
+  readonly kind: DiscoveryTarget;
+  readonly id: string;
+}
+
+export interface DiscoveryPage<T> {
+  readonly items: readonly T[];
+  readonly nextCursor: string | null;
+  readonly index: DiscoveryIndex;
+}
+
+/** Point lookups also return a page, with zero or one item and no continuation. */
+export type DiscoveryResult = DiscoveryPage<StoredRevision> | DiscoveryPage<DiscoveryLink>;
+
+export interface MemoryStoreOptions {
+  /** For an archive snapshot, label the initial load with its last operation's committedAt. */
+  readonly sourceWatermark?: string;
+}
+
 /** A consistent snapshot: every call sees the same committed state. */
 export interface StoreReader {
+  /** Optional for legacy adapters. Inbound includes historical sources, outbound subject uses its head. */
+  discover?(query: DiscoveryQuery): Promise<DiscoveryResult>;
   counts(): Promise<StoreCounts>;
   head(subjectId: SubjectId): Promise<Head | null>;
   /** Only subjects that have a head appear in the map. */
