@@ -62,7 +62,8 @@ Separate invocations can see intervening writes, including a new head.
 
 Text output quotes stored strings and shows every invisible format character
 (Unicode category Cf: directional marks, zero-width characters, invisible
-operators, byte order mark) as a `\uXXXX` escape, so two names that render
+operators, byte order mark, tags) as a `\uXXXX` escape (two for a character
+beyond U+FFFF, as in JSON), so two names that render
 alike stay distinguishable. JSON output, stored values and search are unchanged. `--json` prints one object with `items`
 (stored revision rows including the literal record, or links), `nextCursor`,
 `index`, `source`, `timeBasis`, `message`, `notice` and `toolId`. Empty means

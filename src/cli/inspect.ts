@@ -142,8 +142,10 @@ function encode(value: unknown): string {
 function display(value: unknown): string {
   // Every invisible format character (Unicode Cf: directional marks, zero-width
   // characters, invisible operators, BOM): display only, stored values are unchanged.
-  return encode(value).replace(/\p{Cf}/gu,
-    c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  // A character beyond U+FFFF (such as a Unicode tag) is one match of two UTF-16
+  // units: escape both, as JSON does, so distinct characters stay distinct.
+  return encode(value).replace(/\p{Cf}/gu, c => Array.from({ length: c.length },
+    (_, i) => "\\u" + c.charCodeAt(i).toString(16).padStart(4, "0")).join(""));
 }
 
 function report(source: InspectSource, result: DiscoveryResult, json: boolean): string {

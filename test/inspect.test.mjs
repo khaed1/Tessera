@@ -260,6 +260,19 @@ test("inspect refuses repeated or empty host overrides before connecting", () =>
   }
 });
 
+test("text display escapes format characters beyond U+FFFF in full and keeps them distinct", async () => {
+  const path = join(root, "tags");
+  const a = "model\u{E0001}x", b = "model\u{E0041}x";
+  await archive(path, [[{ ...first, name: a }]]);
+  const text = run(["--archive", path, "--name", a]).stdout;
+  assert.ok(text.includes("model\\udb40\\udc01x"));
+  assert.doesNotMatch(text, /\p{Cf}|\\udb40x/u);
+  const json = JSON.parse(run(["--archive", path, "--name", a, "--json"]).stdout);
+  assert.equal(json.items[0].record.name, a);
+  assert.deepEqual(JSON.parse(run(["--archive", path, "--name", b, "--json"]).stdout).items, []);
+  assert.ok((await readFile(join(path, "revisions.jsonl"), "utf8")).includes(a));
+});
+
 test("PostgreSQL URL errors and an unreachable Unix socket never expose connection details", () => {
   const args = ["--postgres", "--type", "model"];
   for (const url of [undefined, "private", "https://private", "postgresql://", "postgres://private:99999/db",
