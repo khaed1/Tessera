@@ -250,6 +250,16 @@ test("inspect validates authority ports and every decoded port override before c
   }
 });
 
+test("inspect refuses repeated or empty host overrides before connecting", () => {
+  const args = ["--postgres", "--type", "model"];
+  const host = encodeURIComponent(missing);
+  for (const query of [`host=${host}&host=`, `host=&host=${host}`, `host=${host}&host=${host}`, "host=",
+    `host=${host}&hostaddr=127.0.0.1&hostaddr=127.0.0.2`, `host=${host}&hostaddr=`]) {
+    checkFailure(args, 4, "postgres:///catalog?" + query);
+    checkFailure(args, 4, "postgresql://private@localhost/db?" + query);
+  }
+});
+
 test("PostgreSQL URL errors and an unreachable Unix socket never expose connection details", () => {
   const args = ["--postgres", "--type", "model"];
   for (const url of [undefined, "private", "https://private", "postgresql://", "postgres://private:99999/db",
@@ -264,12 +274,12 @@ test("PostgreSQL URL errors and an unreachable Unix socket never expose connecti
 
 test("Arabic names retain directional and zero-width marks except in text display", async () => {
   const path = join(root, "arabic");
-  const name = "كتاب\u061c\u200b\u200c\u200d\u200e\u200f\u2060\ufeffعربي";
+  const name = "كتاب\u061c\u200b\u200c\u200d\u200e\u200f\u2060\u2061\u2062\u2063\u2064\ufeffعربي";
   await archive(path, [[{ ...first, name }]]);
   const args = ["--archive", path, "--name", name];
   const text = run(args).stdout;
-  assert.ok(text.includes("كتاب\\u061c\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060\\ufeffعربي"));
-  assert.doesNotMatch(text, /[\u061c\u200b-\u200f\u2060\ufeff]/);
+  assert.ok(text.includes("كتاب\\u061c\\u200b\\u200c\\u200d\\u200e\\u200f\\u2060\\u2061\\u2062\\u2063\\u2064\\ufeffعربي"));
+  assert.doesNotMatch(text, /\p{Cf}/u);
   const json = run([...args, "--json"]).stdout;
   assert.ok(json.includes(name));
   assert.equal(JSON.parse(json).items[0].record.name, name);

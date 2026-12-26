@@ -60,7 +60,10 @@ ordinal for links. Pass the opaque `nextCursor` to the same query to continue
 after the last item. Stop at `null`. A cursor does not freeze a snapshot.
 Separate invocations can see intervening writes, including a new head.
 
-Text output quotes stored strings. `--json` prints one object with `items`
+Text output quotes stored strings and shows every invisible format character
+(Unicode category Cf: directional marks, zero-width characters, invisible
+operators, byte order mark) as a `\uXXXX` escape, so two names that render
+alike stay distinguishable. JSON output, stored values and search are unchanged. `--json` prints one object with `items`
 (stored revision rows including the literal record, or links), `nextCursor`,
 `index`, `source`, `timeBasis`, `message`, `notice` and `toolId`. Empty means
 “not in this store” for the requested query and page. Record validity implies
@@ -73,8 +76,8 @@ restore. `index.indexedThrough` is the indexed revision sequence.
 it and never runs migrations. It reports the store's `index.updatedAt`.
 It ignores all `PG*` environment settings and password files, including
 `PGPASSFILE` and `~/.pgpass`. Supply a host in the authority or a `host`
-query parameter (a socket directory is allowed). A missing host is a usage
-error (exit **4**). The defaults are port `5432`, user `tessera`, database
+query parameter (a socket directory is allowed). A missing host, an empty
+`host`, or a repeated `host` or `hostaddr` parameter is a usage error (exit **4**). The defaults are port `5432`, user `tessera`, database
 named after the effective user, empty password, SSL off and no application
 name or session options. Specify TLS in the URL when required. Connection
 checkout has a two-second timeout. Connection failures exit **5**.

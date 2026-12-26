@@ -61,6 +61,12 @@ function postgresUrl(): string {
     if ((url.port && !validPort(url.port)) || !url.searchParams.getAll("port").every(validPort)) {
       throw new UsageError();
     }
+    // pg keeps the last of repeated host values; this check reads the first. Refuse the
+    // ambiguity, and an empty host, which pg would replace with localhost.
+    for (const key of ["host", "hostaddr"]) {
+      const values = url.searchParams.getAll(key);
+      if (values.length > 1 || values.some(v => v === "")) throw new UsageError();
+    }
     // URL alone accepts malformed percent escapes. pg decodes them on connect.
     if (decodeURIComponent(value).includes("\0") || !(url.hostname || url.searchParams.get("host"))) {
       throw new UsageError();
@@ -134,7 +140,9 @@ function encode(value: unknown): string {
 }
 
 function display(value: unknown): string {
-  return encode(value).replace(/[\u061c\u200b-\u200f\u2060\ufeff]/g,
+  // Every invisible format character (Unicode Cf: directional marks, zero-width
+  // characters, invisible operators, BOM): display only, stored values are unchanged.
+  return encode(value).replace(/\p{Cf}/gu,
     c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 }
 
