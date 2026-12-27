@@ -11,6 +11,7 @@ import {
 } from "./contracts.js";
 import { canonicalDigest, canonicalize } from "./jcs.js";
 import { checkWriteRequest, resolveLimits, type PersistenceLimits } from "./limits.js";
+import { batchCount, batchEvidence, readParts } from "./manifest-parts.js";
 import { validateWriteSet } from "./validation.js";
 
 type AppliedOperation = Extract<OperationResult, { status: "succeeded" }>;
@@ -85,7 +86,7 @@ function incomplete(): PersistenceError {
   return new PersistenceError("incomplete", "Stored operation has incomplete effects");
 }
 
-async function verified(reader: StoreReader, entry: LedgerEntry): Promise<OperationReceipt> {
+async function verified(reader: StoreReader, entry: LedgerEntry, expand = true): Promise<OperationReceipt> {
   const { sequence: _, ...receipt } = entry;
   const { revisions, events, operationRef } = receipt;
   if (!revisions.length || events.last - events.first + 1 !== revisions.length) throw incomplete();
@@ -112,9 +113,32 @@ async function verified(reader: StoreReader, entry: LedgerEntry): Promise<Operat
         || row.sha256 !== canonicalDigest(row.record) || canonicalize(page[j]) !== canonicalize(expected)) {
         throw incomplete();
       }
+      if (expand && row.record?.recordType === "intake-disposition" && row.record.schemaVersion === "2") {
+        for (const part of await readParts(reader, row.record)) {
+          const operation = await reader.operation(part.operationRef);
+          if (!operation || !operation.revisions.some(r => r.revisionId === part.revisionId)) throw incomplete();
+          await verified(reader, operation, false);
+        }
+      }
       records.push(row.record);
       expectedHeads[target.subjectId] = target.previousRevisionId;
     }
+  }
+  if (expand && records.length === 1 && records[0].recordType === "intake-disposition") {
+    const count = batchCount(evidenceRef, entry.sequence);
+    const digests: string[] = [];
+    let cursor = entry.sequence - count - 1;
+    while (digests.length < count) {
+      const page = await reader.listOperations(cursor, Math.min(MAX_PAGE, count - digests.length));
+      if (!page.length) throw incomplete();
+      for (const op of page) {
+        if (op.sequence !== ++cursor || op.actorId !== entry.actorId || op.capabilityId !== entry.capabilityId) throw incomplete();
+        const stored = await reader.operation(op.operationRef);
+        if (!stored || canonicalize(op) !== canonicalize(stored)) throw incomplete();
+        digests.push((await verified(reader, op, false)).requestDigest);
+      }
+    }
+    if (count && batchEvidence(digests) !== evidenceRef) throw incomplete();
   }
   // Bind even a consistent change to every event's evidence to the original request.
   if (receipt.requestDigest !== requestDigest(receipt.actorId, {

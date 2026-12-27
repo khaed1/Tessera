@@ -9,7 +9,7 @@
 
 import { createHash } from "node:crypto";
 import {
-  INTAKE_ERROR_CODES, assertValidLimits, createPackageAccounting, isIntakeErrorCode,
+  INTAKE_ERROR_CODES, MAX_INSPECTION_RESULT_BYTES, assertValidLimits, createPackageAccounting, isIntakeErrorCode,
   type ByteScaledBudget, type IntakeErrorCode, type IntakeLimits,
 } from "./policy.js";
 import { validateEntryPath } from "./paths.js";
@@ -20,7 +20,7 @@ export const INSPECTION_WIRE_LIMITS = Object.freeze({
   /** Encoded bytes of one frame, and so the most the parent ever buffers for one. */
   maxFrameBytes: 1_048_576,
   /** All file results of one inspection together, as JSON: the inspection's own output cap. */
-  maxResultBytes: 67_108_864,
+  maxResultBytes: MAX_INSPECTION_RESULT_BYTES,
   maxFindingsPerFile: 4096,
   /** UTF-16 code units. */
   maxFindingKindLength: 256,

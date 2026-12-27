@@ -157,6 +157,70 @@ describe("inspection child", { timeout: 300_000 }, () => {
     assert.ok(builtins.has("node:util/types"));
   });
 
+  test("checkpoint aliases scan stored and deflated pickles with member attribution", async () => {
+    const data = Buffer.from("cos\nsystem\n.");
+    const checkpoint = zip([["net/data.pkl", data], ["net/extra.pickle", Buffer.from("cmath\nsqrt\n."), true],
+      ["net/data/0", Buffer.alloc(20, 1)]]);
+    const { result, files } = await inspect(directory(Object.fromEntries(
+      ["pt", "pth", "ckpt", "bin"].map(ext => ["weights." + ext, checkpoint]))));
+    assert.deepEqual(result, observed);
+    assert.equal(files.length, 4);
+    for (const file of files) {
+      assert.equal(file.sha256, sha256(checkpoint));
+      assert.equal(file.incomplete, false, JSON.stringify(file.findings));
+      const imports = file.findings.filter(f => f.kind === "pickle-import").map(f => JSON.parse(f.detail));
+      assert.deepEqual(imports.map(f => f.member), ["net/data.pkl", "net/extra.pickle"]);
+      assert.match(imports[0].detail, /system/);
+      assert.match(imports[1].detail, /sqrt/);
+    }
+  });
+
+  test("an extensionless protocol 0 or 1 member cannot hide behind data.pkl", async () => {
+    const data = zip([["net/data.pkl", Buffer.from("N."), true], ["net/hidden", Buffer.from("cos\nsystem\n."), true],
+      ["net/binary", Buffer.from("K\x01.")]]);
+    const { files, result } = await inspect(directory(Object.fromEntries(
+      ["pt", "pth", "ckpt", "bin"].map(suffix => ["model." + suffix, data]))));
+    assert.deepEqual(result, observed);
+    assert.equal(files.length, 4);
+    for (const file of files) {
+      assert.equal(file.incomplete, false);
+      assert.deepEqual(file.findings.filter(f => f.kind === "pickle-opcodes").map(f => JSON.parse(f.detail).member),
+        ["net/data.pkl", "net/hidden", "net/binary"]);
+      const fact = JSON.parse(file.findings.find(f => f.kind === "pickle-import").detail);
+      assert.equal(fact.member, "net/hidden");
+      assert.match(fact.detail, /system/);
+    }
+  });
+
+  test("checkpoint bomb, traversal, duplicate, truncation and deeper ZIP cannot claim complete coverage", async () => {
+    const data = Buffer.from("cos\nsystem\n.");
+    const good = ["data.pkl", data];
+    const valid = zip([good]);
+    const damaged = Buffer.from(valid);
+    damaged[30 + good[0].length] ^= 0xff;
+    const cases = {
+      bomb: zip([["data.pkl", Buffer.alloc(200000)]]),
+      traversal: zip([["../data.pkl", data]]),
+      duplicate: zip([good, good]),
+      truncated: zip([good, ["other.pkl", data.subarray(0, -2)]]),
+      damaged, short: valid.subarray(0, -8),
+      nested: zip([good, ["inner.zip", valid]]),
+    };
+    const { result, files } = await inspect(directory(Object.fromEntries(
+      Object.entries(cases).map(([name, bytes]) => [name + ".pt", bytes]))));
+    assert.deepEqual(result, observed);
+    assert.equal(files.length, Object.keys(cases).length);
+    for (const file of files) {
+      assert.equal(file.incomplete, true, file.path);
+      assert.ok(file.findings.length);
+    }
+    for (const [name, reason] of [["bomb", "compression-ratio"], ["traversal", "path-traversal"], ["duplicate", "path-collision"]]) {
+      assert.match(JSON.stringify(files.find(f => f.path === name + ".pt").findings), new RegExp(reason));
+    }
+    const limited = await inspect(directory({ "count.pt": zip([good, ["other.pkl", data]]) }), { policy: { maxEntries: 1 } });
+    assert.match(JSON.stringify(limited.files[0].findings), /too-many-entries/);
+  });
+
   test("a directory, tar, gzip tar and ZIP of one package give the same files, digests and findings", async () => {
     const entries = Object.entries(PACKAGE);
     const plain = tar(entries);

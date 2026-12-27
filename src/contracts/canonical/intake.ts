@@ -1,5 +1,5 @@
 /**
- * Intake records v1 (Job 5): the two immutable public envelopes an intake
+ * Intake records v1 and multipart dispositions v2: the two immutable public envelopes an intake
  * leaves behind. An Intake Disposition Record states the outcome of one
  * bounded inspection; a Finding Record publishes one Finding. Both pin the
  * exact `intake-observed` Package Manifest revision they speak about.
@@ -14,6 +14,7 @@
  * Inputs are decoded JSON values and are never changed. Checks that need
  * other records (the pin's kind, subject and basis) are in ./record-set.ts.
  */
+import { MAX_MANIFEST_PARTS } from "./manifest-limits.js";
 import type { ValidationIssue, ValidationResult } from "../index.js";
 import { validateFinding, type Finding, type FindingId } from "./finding.js";
 import { validateStatus, type IntakeDisposition } from "./status.js";
@@ -62,6 +63,15 @@ export interface IntakeDispositionRecord {
   scannerVersion: string;
   policyDigest: string;
 }
+
+export interface MultipartIntakeDispositionRecord extends Omit<IntakeDispositionRecord, "schemaVersion"> {
+  schemaVersion: "2";
+  /** The first revision repeats the primary manifest pin. */
+  partRevisionIds: IntakeRevisionId[];
+  partsDigest: string;
+}
+
+export type VersionedIntakeDispositionRecord = IntakeDispositionRecord | MultipartIntakeDispositionRecord;
 
 export interface FindingRecord {
   schemaVersion: typeof INTAKE_RECORD_SCHEMA_VERSION;
@@ -155,7 +165,8 @@ function nested(errors: ValidationIssue[], prefix: string, found: readonly Valid
 
 /** The members both envelopes share. Returns the pinned manifest's subject when it is well formed. */
 function envelope(fields: Fields, recordType: IntakeRecord["recordType"], errors: ValidationIssue[]): string | undefined {
-  constant(fields, "schemaVersion", "", INTAKE_RECORD_SCHEMA_VERSION, errors);
+  constant(fields, "schemaVersion", "", recordType === "intake-disposition" && "partRevisionIds" in fields
+    ? "2" : INTAKE_RECORD_SCHEMA_VERSION, errors);
   constant(fields, "recordType", "", recordType, errors);
   text(fields, "revisionId", "", REVISION_ID, errors);
   if (!("manifest" in fields)) return undefined;
@@ -174,11 +185,21 @@ const FINDING_FIELDS = Object.freeze(["schemaVersion", "recordType", "findingId"
  * Validate a decoded Intake Disposition Record on its own. A previousRevisionId,
  * like any other unknown member, is rejected: the record is closed.
  */
-export function validateIntakeDispositionRecord(value: unknown): ValidationResult<IntakeDispositionRecord> {
+export function validateVersionedIntakeDispositionRecord(value: unknown): ValidationResult<VersionedIntakeDispositionRecord> {
   const errors: ValidationIssue[] = [];
-  const fields = closed(value, "", DISPOSITION_FIELDS, errors);
+  const multi = value !== null && typeof value === "object" && "schemaVersion" in value && value.schemaVersion === "2";
+  const fields = closed(value, "", multi ? [...DISPOSITION_FIELDS, "partRevisionIds", "partsDigest"] : DISPOSITION_FIELDS, errors);
   if (!fields) return { valid: false, errors };
   envelope(fields, "intake-disposition", errors);
+  if (multi) {
+    text(fields, "partsDigest", "", POLICY_DIGEST_PATTERN, errors);
+    const ids = fields.partRevisionIds;
+    if (!Array.isArray(ids) || ids.length < 2 || ids.length > MAX_MANIFEST_PARTS ||
+        new Set(ids).size !== ids.length || Array.from(ids).some(id => typeof id !== "string" || !REVISION_ID.test(id)) ||
+        ids[0] !== (fields.manifest as IntakeManifestPin | undefined)?.manifestRevisionId) {
+      errors.push(issue("/partRevisionIds", "consistency", "must pin distinct ordered revisions starting with the primary pin"));
+    }
+  }
   text(fields, "intakeId", "", INTAKE_ID, errors);
   if ("profile" in fields && !(INTAKE_PROFILES as readonly unknown[]).includes(fields.profile)) {
     errors.push(issue("/profile", "enum", "must be equal to one of the allowed values", { allowedValues: [...INTAKE_PROFILES] }));
@@ -204,7 +225,21 @@ export function validateIntakeDispositionRecord(value: unknown): ValidationResul
       }
     }
   }
-  return errors.length ? { valid: false, errors } : { valid: true, value: value as IntakeDispositionRecord, errors: [] };
+  return errors.length ? { valid: false, errors } : { valid: true, value: value as VersionedIntakeDispositionRecord, errors: [] };
+}
+
+/** Preserve the original v1 contract, including the literal schemaVersion. */
+export function validateIntakeDispositionRecord(value: unknown): ValidationResult<IntakeDispositionRecord> {
+  const result = validateVersionedIntakeDispositionRecord(value);
+  if (!result.valid) return result;
+  if (result.value.schemaVersion !== INTAKE_RECORD_SCHEMA_VERSION) {
+    return { valid: false, errors: [issue("/schemaVersion", "const", "expected schema version 1")] };
+  }
+  return { valid: true, value: result.value, errors: [] };
+}
+
+export function parseVersionedIntakeDispositionRecord(value: unknown): VersionedIntakeDispositionRecord {
+  return unwrap("IntakeDispositionRecord", validateVersionedIntakeDispositionRecord(value));
 }
 
 /**

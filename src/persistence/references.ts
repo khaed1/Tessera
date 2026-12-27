@@ -136,6 +136,9 @@ export function recordReferences(record: CanonicalRecord): readonly Reference[] 
     case "finding":
       subject("/manifest/manifestId", record.manifest?.manifestId);
       revision("/manifest/manifestRevisionId", record.manifest?.manifestRevisionId);
+      if (record.recordType === "intake-disposition" && record.schemaVersion === "2") {
+        each(record.partRevisionIds, (id, i) => revision(`/partRevisionIds/${i}`, id));
+      }
       // A Finding's links and scope are not pointers. Links may name findings
       // that are sealed or unknown, and the scope repeats the manifest subject.
       if (record.recordType === "finding" && record.finding?.assessor?.kind === "source") {

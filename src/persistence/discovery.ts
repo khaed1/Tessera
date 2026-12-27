@@ -1,4 +1,5 @@
 /** Shared query validation, key projection and exclusive keyset pagination. */
+import { readParts } from "./manifest-parts.js";
 import { isProxy } from "node:util/types";
 import {
   DEFAULT_DISCOVERY_PAGE, MAX_DISCOVERY_PAGE, PersistenceError, SUBJECT_FIELDS,
@@ -163,5 +164,12 @@ export function projectDiscovery(row: StoredRevision): DiscoveryProjection {
 /** Grant-free read inside a snapshot. Never substitute a full scan on older stores. */
 export async function discover(reader: StoreReader, query: DiscoveryQuery): Promise<DiscoveryResult> {
   if (!reader.discover) throw new PersistenceError("unavailable", "Discovery is unavailable on this store");
-  return reader.discover(query);
+  const result = await reader.discover(query);
+  const items = [];
+  for (const item of result.items) {
+    if ("record" in item && item.record?.recordType === "intake-disposition" && item.record.schemaVersion === "2") {
+      items.push({ ...item, manifestParts: await readParts(reader, item.record) });
+    } else items.push(item);
+  }
+  return { ...result, items } as DiscoveryResult;
 }

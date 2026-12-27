@@ -16,7 +16,7 @@ import {
 } from "./artifact-events.js";
 import { validateChangeRecord, type ChangeRecord } from "./changes.js";
 import {
-  validateFindingRecord, validateIntakeDispositionRecord, type FindingRecord, type IntakeDispositionRecord,
+  validateFindingRecord, validateVersionedIntakeDispositionRecord, type FindingRecord, type VersionedIntakeDispositionRecord,
 } from "./intake.js";
 import {
   validateCompletenessAssessmentRecord, validatePackageManifestRecord,
@@ -175,7 +175,7 @@ export type CanonicalRecord =
   | ModelRecord | ModelVersionRecord | ArtifactRecord | SourceRecord
   | ReleaseAssertionRecord | LineageAssertionRecord | PackageManifestRecord | CompletenessAssessmentRecord
   | OccurrenceRecord | TransformationRecord | ChangeRecord
-  | IntakeDispositionRecord | FindingRecord;
+  | VersionedIntakeDispositionRecord | FindingRecord;
 export type RecordType = CanonicalRecord["recordType"];
 export type RecordContractName =
   | "ModelRecord" | "ModelVersionRecord" | "ArtifactRecord" | "SourceRecord"
@@ -330,7 +330,7 @@ const validators: Record<RecordType, (value: unknown) => ValidationResult<Canoni
   "occurrence": validateOccurrenceRecord,
   "transformation": validateTransformationRecord,
   "change": validateChangeRecord,
-  "intake-disposition": validateIntakeDispositionRecord,
+  "intake-disposition": validateVersionedIntakeDispositionRecord,
   "finding": validateFindingRecord,
 };
 

@@ -243,6 +243,7 @@ function fileVisit(
 ) {
   let active = true;
   let opened = false;
+  let source: SizedRandomAccessSource | undefined;
   let cancelled = false;
   let iterator: AsyncGenerator<Uint8Array, void> | undefined;
 
@@ -255,6 +256,7 @@ function fileVisit(
   async function* read(extra?: CancellationToken): AsyncGenerator<Uint8Array, void> {
     checkpoint(extra);
     const file = await acquire(item);
+    source = sourceFor(item, file, chunk);
     try {
       let position = 0n;
       while (position < item.size) {
@@ -268,7 +270,8 @@ function fileVisit(
       }
       checkpoint(extra);
     } finally {
-      await release(item, file);
+      await source.close();
+      source = undefined;
     }
   }
 
@@ -283,6 +286,7 @@ function fileVisit(
       if (opened) throw new Error("Member already opened");
       opened = true;
       return {
+        get source() { return source; },
         chunks() {
           checkpoint(extra);
           if (iterator) throw new Error("Member already streamed");

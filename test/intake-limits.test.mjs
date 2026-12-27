@@ -102,7 +102,7 @@ test("malformed overrides fail with serializable policy errors", () => {
 
 for (const [key, min, max] of [
   ["maxConcurrency", 1, 16], ["maxReadChunkBytes", 1, 16 * Number(MiB)],
-  ["maxEntries", 1, 10_000], ["maxSmallFiles", 0, 10_000],
+  ["maxEntries", 1, 100_000], ["maxSmallFiles", 0, 10_000],
   ["maxPathBytes", 1, 4096], ["maxCompressionRatio", 1, Number.MAX_SAFE_INTEGER],
 ]) {
   test(`${key} override boundaries`, () => {

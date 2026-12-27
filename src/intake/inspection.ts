@@ -24,9 +24,9 @@
 
 import { createBoundedHash } from "../verify/sha256.js";
 import { createGgufScanner, GGUF_SCANNER_VERSION } from "./gguf.js";
-import { createPickleScanner, PICKLE_SCANNER_VERSION } from "./pickle.js";
+import { createPickleScanner, PICKLE_SCANNER_VERSION, startsWithPickleOpcode } from "./pickle.js";
 import { createSafetensorsScanner, SAFETENSORS_SCANNER_VERSION } from "./safetensors.js";
-import { IntakeError, isIntakeErrorCode, type IntakeErrorCode, type IntakeLimits } from "./policy.js";
+import { IntakeError, isIntakeErrorCode, manifestFits, measurementReserve, MAX_INSPECTION_RESULT_BYTES, type IntakeErrorCode, type IntakeLimits } from "./policy.js";
 import { PathRegistry, validateEntryPath, type ValidatedPath } from "./paths.js";
 import type {
   CancellationToken,
@@ -36,6 +36,7 @@ import type {
   PickleScanResult,
   ReadTar,
   ReadZip,
+  SizedRandomAccessSource,
   TensorScanResult,
   WithInput,
 } from "./ports.js";
@@ -64,7 +65,7 @@ export type InspectionReason = InspectionReasonCode | IntakeErrorCode;
  * may be reused on resume only if this string (and hash and policy) match.
  */
 export const INSPECTION_SCANNER_VERSION =
-  `inspection/2;${SAFETENSORS_SCANNER_VERSION};${GGUF_SCANNER_VERSION};${PICKLE_SCANNER_VERSION}`;
+  `inspection/4;${SAFETENSORS_SCANNER_VERSION};${GGUF_SCANNER_VERSION};${PICKLE_SCANNER_VERSION}`;
 
 /** Finding kinds this loop adds itself. Stable; consumers must keep them with `incomplete`. */
 export const INSPECTION_FINDING_KINDS = Object.freeze({
@@ -134,7 +135,7 @@ export interface InspectionOutputLimits {
   readonly maxFindingDetailChars: number;
   /** Serialized size cap of one `file` event; below the 64 KiB checkpoint bound. Default 48 KiB. */
   readonly maxFileEventBytes: number;
-  /** Cap on all `file` events together. Default 64 MiB (200k default entries at ~320 B each). */
+  /** Cap on all `file` events together. Default 512 MiB including escaped paths. */
   readonly maxRetainedOutputBytes: number;
   /** A progress event is sent once this many bytes passed since the last one... Default 64 MiB. */
   readonly progressIntervalBytes: number;
@@ -147,7 +148,7 @@ export const DEFAULT_INSPECTION_OUTPUT_LIMITS: InspectionOutputLimits = Object.f
   maxFindingKindChars: 64,
   maxFindingDetailChars: 8192,
   maxFileEventBytes: 48 * 1024,
-  maxRetainedOutputBytes: 64 * 1024 * 1024,
+  maxRetainedOutputBytes: MAX_INSPECTION_RESULT_BYTES,
   progressIntervalBytes: 64 * 1024 * 1024,
   progressIntervalMs: 250,
 });
@@ -435,6 +436,14 @@ export async function inspectPackage(deps: InspectionDeps, request: InspectionRe
     if (typeof request.inputPath !== "string" || request.inputPath.length === 0 || request.inputPath.includes("\u0000")) {
       throw new InspectionFailure("inspection/invalid-input");
     }
+    if (!manifestFits(limits)) {
+      throw new IntakeError("intake/result-too-large", "Manifest capacity exceeded before hashing", {});
+    }
+    // For large policies keep the measurement reserve out of the scanner
+    // budget. In the default policy every possible 48 KiB event fits.
+    const needsReserve = limits.maxEntries * out.maxFileEventBytes > out.maxRetainedOutputBytes;
+    let extra = out.maxRetainedOutputBytes - measurementReserve(limits);
+    if (needsReserve && extra < 0) throw new InspectionFailure("inspection/output-too-large");
     await deps.withInput(request.inputPath, limits, async (handle) => {
       token?.throwIfCancelled();
       let members: AsyncIterable<IntakeMember>;
@@ -481,8 +490,11 @@ export async function inspectPackage(deps: InspectionDeps, request: InspectionRe
         }
         if (typeof member.openStream !== "function") throw new InspectionFailure("inspection/reader-failed");
 
-        const file = await inspectFile(deps, member, path, limits, out, token, now, send);
+        const reserve = 512 + 6 * utf8Bytes(path.raw);
+        const frame = needsReserve ? { ...out, maxFileEventBytes: Math.min(out.maxFileEventBytes, reserve + extra) } : out;
+        const file = await inspectFile(deps, member, path, limits, frame, token, now, send);
         const size = utf8Bytes(JSON.stringify(file));
+        if (needsReserve) extra -= size - reserve;
         retained += size;
         if (retained > out.maxRetainedOutputBytes) throw new InspectionFailure("inspection/output-too-large");
         await send({ type: "file", file });
@@ -500,6 +512,66 @@ export async function inspectPackage(deps: InspectionDeps, request: InspectionRe
   }
   if (reason === undefined && token?.isCancelled === true) reason = "inspection/cancelled";
   await emit(reason === undefined ? { type: "end", outcome: "observed" } : { type: "end", outcome: "rejected", reason });
+}
+
+// ZIP metadata needs seeks. Directory streams lend their pinned descriptor
+// during the hash pass. Never recurse into another archive inside a checkpoint.
+async function scanTorch(deps: InspectionDeps, source: SizedRandomAccessSource, limits: IntakeLimits,
+  out: InspectionOutputLimits, token?: CancellationToken): Promise<MergedFindings> {
+  const merged: MergedFindings = { observations: [], summaries: [], incomplete: false };
+  let scanned = 0;
+  let remaining = limits.maxPickleScanBytes;
+  let memberPath = "";
+  try {
+    for await (const inner of deps.readZip(source, limits, token)) {
+      if (inner.kind === "directory") continue;
+      memberPath = inner.path.normalized;
+      const iterator = inner.openStream!(token).chunks()[Symbol.asyncIterator]();
+      const head: Uint8Array[] = [];
+      let size = 0;
+      while (size < SNIFF_BYTES) {
+        const chunk = await iterator.next();
+        if (chunk.done) break;
+        head.push(chunk.value);
+        size += chunk.value.length;
+      }
+      const prefix = Buffer.concat(head, Math.min(size, SNIFF_BYTES));
+      const nested = containerMagic(prefix) || isZipMagic(prefix) || CONTAINER_EXTENSIONS.includes(extensionOf(memberPath));
+      const pickle = !nested && (PICKLE_EXTENSIONS.has(extensionOf(memberPath)) || startsWithPickleOpcode(prefix));
+      const scanner = pickle && remaining > 0n
+        ? deps.createPickleScanner(inner, { ...limits, maxPickleScanBytes: remaining }, token) : undefined;
+      // Drain even non-pickle members for CRC, length and inflation checks.
+      for await (const chunk of withPrefix(head, iterator)) scanner?.push(chunk);
+      if (scanner) {
+        const result = scanner.finish();
+        remaining -= result.scannedBytes;
+        scanned++;
+        const facts = mergeResultFindings(result, "pickle");
+        merged.incomplete ||= facts.incomplete;
+        for (const fact of [...facts.observations, ...facts.summaries]) {
+          if (merged.observations.length >= out.maxFindingsPerFile) { merged.incomplete = true; break; }
+          merged.observations.push({ kind: fact.kind, detail: JSON.stringify({ member: memberPath, detail: fact.detail }) });
+        }
+      } else if (nested || pickle) {
+        merged.incomplete = true;
+        if (merged.summaries.length < out.maxFindingsPerFile) {
+          merged.summaries.push({ kind: INSPECTION_FINDING_KINDS.nestedUnscanned, detail: memberPath });
+        }
+      }
+    }
+  } catch (error) {
+    token?.throwIfCancelled();
+    const reason = reasonOf(error, token);
+    if (reason === "intake/input-changed") throw error;
+    merged.incomplete = true;
+    merged.summaries.push({ kind: INSPECTION_FINDING_KINDS.nestedUnscanned,
+      detail: JSON.stringify({ member: memberPath, reason }) });
+  }
+  if (!scanned) {
+    merged.incomplete = true;
+    merged.summaries.push({ kind: INSPECTION_FINDING_KINDS.nestedUnscanned, detail: "No pickle scanned" });
+  }
+  return merged;
 }
 
 async function inspectFile(
@@ -553,6 +625,8 @@ async function inspectFile(
     } catch (error) {
       throw scannerFailure(error, token);
     }
+    const torch = klass === "torch-zip" && stream.source
+      ? await scanTorch(deps, stream.source, limits, out, token) : undefined;
     scannerOpen = scanner !== undefined;
     phase = klass === "pickle" ? "pickle-scan" : scanner !== undefined ? "header-scan" : "hashing";
 
@@ -615,6 +689,8 @@ async function inspectFile(
       } catch {
         throw new InspectionFailure("inspection/scanner-failed");
       }
+    } else if (torch) {
+      merged = torch;
     } else if (klass === "torch-zip") {
       merged.incomplete = true;
       merged.summaries.push({

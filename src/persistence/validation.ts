@@ -17,7 +17,7 @@ const subjects = new Set([
   "artifactId", "artifactIds", "manifestId", "occurrenceId",
 ]);
 const pins = new Set([
-  "previousRevisionId", "manifestRevisionId", "artifactRevisionId", "occurrenceRevisionId",
+  "partRevisionIds", "previousRevisionId", "manifestRevisionId", "artifactRevisionId", "occurrenceRevisionId",
   "targetRevisionId", "replacementRevisionId", "evidenceRevisionIds",
 ]);
 

@@ -26,7 +26,7 @@ export const SAFETENSORS_SCANNER_VERSION = "safetensors-header/1";
 const MAX_HEADER_BYTES = 64n * 1024n * 1024n;
 const MAX_STRING_BYTES = 64 * 1024;
 const MAX_DECODED_UNITS = 4 * 1024 * 1024;
-// Equal to the policy's hard maxEntries ceiling; a lower configured maxEntries lowers it further.
+// Independent tensor property cap; a lower configured maxEntries lowers it further.
 const MAX_PROPERTIES = 10_000;
 const MAX_RANK = 32;
 const MAX_DIMENSIONS = 262_144;

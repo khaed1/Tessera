@@ -116,7 +116,7 @@ integers so operators can compare settings directly.
 | --- | ---: | ---: | --- | --- |
 | maxFileBytes | 1099511627776 | 17592186044416 | bytes bigint | One 1 TiB shard fits |
 | maxPackageBytes | 4398046511104 | 17592186044416 | bytes bigint | Four such shards fit, must cover maxFileBytes |
-| maxEntries | 10000 | 10000 | entries | Includes directories to bound traversal and progress rows |
+| maxEntries | 10000 | 100000 | entries | Counts directories too, bounding traversal and allowing one progress row and one checkpoint per file |
 | smallFileBytes | 4096 | 17592186044416 | bytes bigint | At or below one typical page counts as small |
 | maxSmallFiles | 5000 | 10000 | files | Limits per-open overhead, zero forbids even empty files |
 | maxMetadataBytes | 67108864 | 17592186044416 | bytes bigint | Bounds aggregate names and archive bookkeeping |
@@ -128,6 +128,10 @@ integers so operators can compare settings directly.
 | maxReadChunkBytes | 1048576 | 16777216 | bytes | Amortizes reads while bounding buffers |
 | maxConcurrency | 4 | 16 | children | Bounds simultaneous inspectors in one parent |
 
+The default policy has room to report 10000 measurements even with
+4096-byte paths. Before increasing multiple limits together, check
+[the reporting budget](#when-a-refusal-happens).
+
 Equality passes each upper-bound check. One extra byte, entry or segment
 fails that check. Declared and observed totals are checked separately.
 Inflation must stay within compressed bytes consumed times the ratio, even
@@ -136,7 +140,12 @@ can still reject the input. Projection re-validates paths against the same
 depth and path-length limits the inspection ran under. Reader windows may be smaller
 than the chunk setting. A positive safe integer service option `workLimit`
 defaults to 10000000 validation work units for canonical record processing.
-It is separate from the inspection policy.
+Before starting a new inspection the service reserves
+`N + 3 * min(N, 3800) + 4 * 256 + 8` units for N = maxEntries. This covers
+component references, pages, one batch of Findings and fixed validation
+work. A smaller allowance gives `limit-exceeded` with
+`intake/validation-budget` before launch. The reserve is conservative
+even for a small input. Existing settlements can still replay.
 
 ### Launch and progress budgets
 
@@ -192,14 +201,33 @@ Job 1 SHA-256 over uncompressed bytes, including payload beyond scan limits.
   Encryption, multi-disk layouts, unsupported flags or methods, contradictory
   local and central records and bad checksums fail.
 - Classification uses names and up to 16 prefix bytes. Recognized nested
-  containers generally fail. ZIP-based .pt, .pth, .ckpt and .bin members
-  are hashed with an incomplete Finding for unscanned internal content.
-  This is the default `torch.save` format, so most current PyTorch files
-  are only partly inspected: the pickle inside them is not scanned. Such a
-  package can still be `accepted-for-review`; that disposition is not a
-  safety pass, and admission must treat incomplete coverage explicitly.
-  Opaque members can be hashed without a format scan. Disguised formats
-  may evade detection.
+  containers generally fail. Opaque files may receive only a hash.
+
+**PyTorch ZIP checkpoints.** Put a ZIP-based `.pt`, `.pth`, `.ckpt` or
+`.bin` in a directory input so the reader can seek within it. The extension
+and ZIP signature select this scan. The manifest lists the outer file once
+with its full hash. Look for Findings against that file. For example, the
+JSON detail of an import Finding has a `member` such as `net/data.pkl`
+and a `detail` describing the observation.
+
+The ZIP reader applies entry count, path, depth, metadata, small-file,
+size and compression ratio limits inside the checkpoint. It drains stored
+and deflated members, including tensor data, to check lengths and CRCs.
+A pickle extension or any first byte in the scanner's opcode table selects
+the opcode scanner. This includes headerless protocols 0 and 1 even when
+the member has no extension. Non-pickle data with a matching first byte
+can consume scan budget and cause an incomplete result.
+It never unpickles. All pickles in one checkpoint share maxPickleScanBytes
+(default 256 MiB), so splitting a pickle across members cannot multiply
+the scan allowance.
+
+Complete coverage requires at least one pickle scanned and every detected
+pickle scanned completely. A skipped or truncated scan, lost observations,
+a deeper archive or a ZIP error such as traversal, duplicate names, a
+bomb or truncation leaves coverage incomplete. Check for
+`nested-container-unscanned` and scanner summaries. A ZIP error can stop
+the walk before a member name is available. Cancellation and changes to
+the input can interrupt the inspection itself.
 
 ### Scanner boundaries
 
@@ -216,7 +244,7 @@ values, rank four and alignment up to 1 MiB. Unsupported layouts and
 malformed headers can reject the package. Neither reader validates numerical
 weights.
 
-**Pickle** uses opcode analysis through protocol 5. Protocols 0 and 1 rely on
+**Pickle** uses opcode analysis through protocol 5. Outside checkpoints, protocols 0 and 1 rely on
 extensions such as .pkl and .pickle. A PROTO prefix can identify 2–5 under
 other names. GLOBAL and resolvable STACK_GLOBAL references become Findings.
 Dynamic behavior, unknown instructions, truncation or exhaustion can leave
@@ -243,23 +271,108 @@ A runner or transaction failure can leave no disposition. Check the result
 before interpreting any records.
 
 Scanner output has separate defaults of 160 Findings per file, 64 characters
-for kind and 8192 for detail, 48 KiB per file event and 64 MiB retained.
+for kind and 8192 for detail, 48 KiB per file event and 512 MiB retained.
 Progress intervals are 64 MiB and 250 ms with session writes throttled
 at 1000 ms and a 4000000-event limit. The wire caps frames at 1 MiB.
 Output bounds may reduce coverage or stop inspection.
 
-Job 3 allows 256 records per operation, 256 KiB per record including the
-entire manifest, 1 MiB per request and depth 64. Projection charges sealed
-Findings too. Even well below 10000 entries these limits can overflow.
-**Each file takes about 400 bytes of the single manifest record**, so a
-package of about 630 files with ordinary names (for example
-`model-00001-of-00163.safetensors` or `data/train/part-000001.parquet`)
-already fills it; longer paths lower that number. This is found only when
-the whole package has been inspected, not early. Many sharded models fit;
-many datasets do not.
-Projection then tries a compact rejection with an empty partial manifest
-and a Finding explaining omitted observations. No oversized record is
-silently split. Validation or write failure can still prevent publication.
+### Reading a complete manifest
+
+A single manifest still uses a version 1 disposition. Follow its
+`manifest` ID and revision. Existing version 1 records remain valid.
+For multiple parts only the intake disposition changes to schema version
+2. Each part is a separate version 1 `package-manifest` with basis
+`intake-observed`. The source and Findings also stay at version 1.
+
+The original `parseIntakeDispositionRecord` and its validator remain v1
+only. Use `parseVersionedIntakeDispositionRecord` or
+`validateVersionedIntakeDispositionRecord` for both versions. Narrow
+on schemaVersion before using the required v2 pins and digest.
+
+Start with the disposition. Discovery supplies `manifestParts` on version
+2 results. To check a listing independently against a trusted disposition:
+
+1. Fetch exactly the revisions in `partRevisionIds` in array order.
+   The first must match both IDs in `manifest`. Ignore newer heads.
+2. Check each revision and subject against its record. Require distinct
+   manifest IDs, one common source, the observed basis and nonempty parts.
+   Concatenate components in order and check uninterrupted entry keys
+   from `file-1` across every boundary.
+3. Compute the SHA-256 hex digest of each JCS canonical part record and
+   compare it with the stored revision hash. Canonicalize the **ordered JSON
+   array of those hex strings**, hash it the same way and compare with
+   `partsDigest`. Treat any missing part or mismatch as `incomplete`.
+
+Use `inspect` to verify the operation and its part operations. Export,
+archive and restore preserve the parts and their pins. Keep the whole set
+when moving a result.
+
+A small v1 result fits one create. A split publication writes the source
+with the first part, then one operation per
+remaining part, then Findings and the disposition last. All operations
+share one fenced transaction. A failed part or final write rolls back the
+prefix. Parts alone never establish an intake result. Retry the same
+request with the same operationRef. After a lost commit reply the service
+can recover the settled receipt without rehashing. Reusing the reference
+with a different request gives a conflict.
+
+### How many files fit
+
+Parts fill by canonical bytes, keeping each file on one part. Job 3 still
+allows 256 KiB per record, 1 MiB per request, depth 64 and 256 records per
+operation. A version 2 disposition pins 2 to 3800 parts. The ceiling keeps
+the pins within one disposition and reserves space for the source,
+disposition and Findings in the 4096-record validation set.
+
+For example, 10000 opaque files of 4097 bytes each avoid the default
+small-file threshold and can span many parts. For 10000 empty files,
+raise maxSmallFiles to 10000 as well. The 100000-entry ceiling matches
+the separate per-claim limits of 100000 progress rows and 100000
+checkpoints. Directories consume entries too.
+
+Public Findings can span multiple creates. Each group fits the record
+count and the canonical byte budget including null heads and the actual
+operation reference. Each file Finding pins the part containing its
+entry, including after release from embargo. Seals stay private and are
+validated individually. The last record is the disposition. For split
+writes, its history evidence reference binds the count and ordered
+digest of preceding Finding requests (plus the first create for split
+v1). Replay and archive checks verify those operations. Read all published
+Findings through discovery. The receipt covers the last operation only.
+
+### When a refusal happens
+
+Before launching the runner or hashing files, Tessera checks the policy
+even for a small input. Calculate the following in bytes.
+
+```text
+names = min(maxEntries * maxPathBytes, maxMetadataBytes)
+required = 6 * names + 512 * maxEntries
+```
+
+The factor six allows for JSON escapes and 512 bytes per entry cover
+fixed measurement fields. The retained inspection output and process
+result budgets are each 512 MiB (536870912 bytes), separate from the
+1 MiB frame limit. Equality passes. Defaults require 250880000 bytes.
+Raising only maxEntries to 100000 requires 453853184 bytes and passes.
+Also raising maxMetadataBytes to 512 MiB requires 2508800000 bytes and
+fails. Reduce the entry, path or metadata bound to fit.
+
+All 10000 default file events fit at 48 KiB each. Where the configured
+count times 48 KiB exceeds 512 MiB, scanner output may spend only the
+surplus after reserving measurements. Unused space carries forward.
+If observations are shortened or omitted the file remains incomplete.
+Check scanner summaries even on an accepted result.
+
+Look for `intake/result-too-large` (service error `limit-exceeded` with
+that marker in its message). A preflight refusal produces no inspection
+result. Actual Finding volume and malformed input can only be assessed
+during or after inspection. An outer ZIP can exceed maxEntries in its
+directory before member hashing begins. Directory and tar walks can hit
+`intake/too-many-entries` after earlier files have been hashed. Check the
+package Finding and partial listing on a rejected inspection.
+
+### Embargoed Findings
 
 An embargo seals Findings in private state, **leaving manifest paths,
 sizes and hashes public**. Avoid secrets in filenames. There is no public
@@ -272,6 +385,17 @@ releaseAt. The normal public history records the original seal instant in
 `nothing-due`. That empty result leaves the reference available. A committed
 release replays without consuming another item. Database administrators
 remain trusted. Separation provides no encryption guarantee.
+
+## Design limitations
+
+- Inspection needs random access to read a checkpoint ZIP. A checkpoint
+  streamed from an enclosing tar or ZIP is hashed with incomplete coverage.
+  There is no recursive archive scan inside checkpoints.
+- Outside checkpoints, disguised pickles may escape detection. Opcode analysis cannot determine runtime behavior.
+  `accepted-for-review` can include incomplete coverage and grants no admission.
+- More manifest parts do not increase scanner, Finding, memory or time
+  budgets. The reporting estimate covers measurements. It cannot guarantee
+  every scanner observation will fit or a large transaction will finish.
 
 ## Process boundary and residual races
 

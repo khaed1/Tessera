@@ -62,7 +62,7 @@ test("intake state: the module offers no way to read or list seals and nothing i
   assert.deepEqual(MIGRATIONS.map((m) => m.name), ["records-ledger-history", "discovery", "target-ordered-inbound"]);
   assert.ok(Object.isFrozen(INTAKE_STATE_LIMITS));
   assert.deepEqual(INTAKE_STATE_LIMITS, {
-    maxFilesPerClaim: 10_000, maxPathBytes: 4096, maxCheckpointResultBytes: 65_536, maxSealedPayloadBytes: 1_048_576,
+    maxFilesPerClaim: 100_000, maxPathBytes: 4096, maxCheckpointResultBytes: 65_536, maxSealedPayloadBytes: 1_048_576,
     maxConsume: 1000, defaultConsume: 100,
   });
 });

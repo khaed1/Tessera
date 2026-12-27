@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/intake-disposition-record.v2.schema.json",
+  "title": "Intake Disposition Record v2",
+  "$comment": "The primary pin must identify the first part. Resolve partRevisionIds in order, verify consecutive entry keys, and compare partsDigest with SHA-256 of the JCS array of lowercase SHA-256 hex digests of the JCS manifest records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "intakeId",
+    "revisionId",
+    "manifest",
+    "status",
+    "profile",
+    "scannerVersion",
+    "policyDigest",
+    "partRevisionIds",
+    "partsDigest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "2"
+    },
+    "recordType": {
+      "const": "intake-disposition"
+    },
+    "intakeId": {
+      "type": "string",
+      "pattern": "^urn:tessera:intake:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "$ref": "#/$defs/revisionId"
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestId",
+        "manifestRevisionId"
+      ],
+      "properties": {
+        "manifestId": {
+          "$ref": "#/$defs/manifestId"
+        },
+        "manifestRevisionId": {
+          "$ref": "#/$defs/revisionId"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "intakeDisposition"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1"
+        },
+        "intakeDisposition": {
+          "description": "D-02 assessment outcome. Acceptance means further review only.",
+          "type": "string",
+          "enum": [
+            "accepted-for-review",
+            "needs-information",
+            "rejected-at-intake",
+            "withdrawn-closed"
+          ]
+        }
+      }
+    },
+    "profile": {
+      "const": "process"
+    },
+    "scannerVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "policyDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "partRevisionIds": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3800,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/revisionId"
+      }
+    },
+    "partsDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    }
+  },
+  "$defs": {
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^urn:tessera:manifest:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    }
+  }
+}
