@@ -310,8 +310,9 @@ export async function* readDirectory(
   if (!root.directory) special();
   const seen: Snapshot[] = [];
   const registry = new PathRegistry();
-  // Names each directory held when it was enumerated. Metadata alone can miss an
-  // addition made in the same timestamp tick as the directory's last change.
+  // Raw name bytes (as latin1 strings, one char per byte) each directory held when it
+  // was enumerated. Metadata alone can miss an addition made in the same timestamp tick.
+  // Comparing bytes, not decoded text, keeps an invalid name from matching a valid one.
   const listings = new Map<string, string[]>();
 
   async function* walk(parent: Snapshot, prefix: string): AsyncGenerator<IntakeMember> {
@@ -341,7 +342,7 @@ export async function* readDirectory(
           if (name.includes("\\") || name.includes("/") || /^[A-Za-z]:/.test(name)) {
             throw new IntakeError("intake/path-ambiguous", "Unsafe directory component");
           }
-          names.push(name);
+          names.push(bytes.toString("latin1"));
           const raw = prefix + name;
           const path = validateEntryPath(limits, raw);
           accounting.addMetadataBytes(BigInt(Buffer.byteLength(raw)));
@@ -391,7 +392,7 @@ export async function* readDirectory(
     if (expected === undefined) changed();
     const now = await readdir(item.path, { encoding: "buffer" }).catch(gone);
     if (now.length !== expected.length) changed();
-    const names = now.map((bytes) => bytes.toString("utf8"));
+    const names = now.map((bytes) => bytes.toString("latin1"));
     const before = [...expected].sort();
     names.sort();
     for (let i = 0; i < names.length; i++) if (names[i] !== before[i]) changed();

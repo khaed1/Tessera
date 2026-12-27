@@ -132,8 +132,8 @@ Equality passes each upper-bound check. One extra byte, entry or segment
 fails that check. Declared and observed totals are checked separately.
 Inflation must stay within compressed bytes consumed times the ratio, even
 during streaming. Zero compressed bytes allow no output. Independent checks
-can still reject the input. In particular projection validates paths against
-default limits even if a caller raises depth. Reader windows may be smaller
+can still reject the input. Projection re-validates paths against the same
+depth and path-length limits the inspection ran under. Reader windows may be smaller
 than the chunk setting. A positive safe integer service option `workLimit`
 defaults to 10000000 validation work units for canonical record processing.
 It is separate from the inspection policy.
@@ -296,12 +296,17 @@ exit is observed.
 Readers check path components, opened descriptors and snapshots including
 device, inode, size, mode, link count, mtime and ctime, and revisit directory
 entries. After the walk every directory is listed again and must hold exactly
-the names it was enumerated with, so an addition is caught even within one
-timestamp tick. Detected mutation fails intake. Separate checks cannot create an
+the raw name bytes it was enumerated with, so an addition, removal or rename
+is caught even within one timestamp tick. Detected mutation fails intake.
+The re-listing is not an atomic snapshot: a directory can still change after
+its own re-list while later ones are re-listed, or after intake ends. An
+atomic tree needs staging or a filesystem snapshot, which this runner does
+not take. Separate checks cannot create an
 atomic snapshot or exclude every transient rename, mount swap or change
 after the last check. Use immutable, access-controlled input and trusted
 ancestors. The binding guarantee is the manifest itself: it pins the SHA-256
-of every byte inspected, and later stages must refuse content that does not
-match it. No new dependency is required. Node filesystem, process and zlib
+of every byte inspected. Later stages must consume only files listed in the
+manifest and verify each file's SHA-256 before use. No later stage exists in
+this release; that rule is a requirement on them. No new dependency is required. Node filesystem, process and zlib
 primitives handle streaming and isolation, with existing hashing, canonical
 validation and persistence code retaining the offline lock set.
