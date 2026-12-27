@@ -1,6 +1,6 @@
 import {
   ACTOR_ID_PATTERN, CAPABILITY_ACTIONS, CAPABILITY_ID_PATTERN, ISO_INSTANT_PATTERN,
-  MAX_CAPABILITY_SUBJECTS, SUBJECT_FIELDS,
+  MAX_CAPABILITY_SUBJECTS, SUBJECT_FIELDS, TARGETLESS_ACTIONS,
   type Authorizer, type AuthzDecision, type AuthzRequest, type Capability,
   type DenyReason, type Grants, type RecordType,
 } from "./contracts.js";
@@ -125,7 +125,10 @@ export function createAuthorizer(grants: Grants): Authorizer {
       const targets = request.targets;
       if (!Array.isArray(targets)) return deny("malformed");
       const count = targets.length;
-      const archive = action === "archive.import" || action === "archive.export";
+      // Archive and intake actions act on no named record: empty targets, and
+      // only an unfiltered grant over every record type. The action itself
+      // must be granted by name; no other action implies it.
+      const archive = (TARGETLESS_ACTIONS as readonly string[]).includes(action);
       if (!Number.isSafeInteger(count) || count < 0 || archive !== (count === 0)) return deny("malformed");
       if (archive && grant.recordTypes !== "*") return deny("type-out-of-scope");
       const subjects = grant.subjects && new Set(grant.subjects);

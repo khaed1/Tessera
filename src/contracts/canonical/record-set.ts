@@ -20,6 +20,8 @@ function subjectId(record: CanonicalRecord): string {
     case "occurrence": return record.occurrenceId;
     case "transformation": return record.transformationId;
     case "change": return record.changeId;
+    case "intake-disposition": return record.intakeId;
+    case "finding": return record.findingId;
   }
 }
 
@@ -28,11 +30,13 @@ const SUBJECT_FIELD = {
   "release-assertion": "releaseAssertionId", "lineage-assertion": "lineageAssertionId",
   "package-manifest": "manifestId", "completeness-assessment": "assessmentId",
   "occurrence": "occurrenceId", "transformation": "transformationId", "change": "changeId",
+  "intake-disposition": "intakeId", "finding": "findingId",
 } as const satisfies Record<RecordType, string>;
 
-/** A Change Record has no predecessor field. */
+/** A Change Record, an Intake Disposition Record and a Finding Record have no predecessor field. */
 function predecessorOf(record: CanonicalRecord | undefined): string | undefined {
-  return record === undefined || record.recordType === "change" ? undefined : record.previousRevisionId;
+  return record === undefined || record.recordType === "change" || record.recordType === "intake-disposition"
+    || record.recordType === "finding" ? undefined : record.previousRevisionId;
 }
 
 /** The fields, besides sourceId itself, that hold a Source ID. */
@@ -189,6 +193,8 @@ export function validateRecordSet(value: unknown, options: RecordSetOptions = {}
       if (firstRevisions.has(id)) {
         errors.push(ruleIssue(path, "duplicate-id", record.recordType === "change"
           ? "already identifies another Change Record"
+          : record.recordType === "intake-disposition" || record.recordType === "finding"
+          ? "already identifies another immutable record; an intake record is never revised"
           : "already has a first revision; a later one names its predecessor", { id }));
       }
       firstRevisions.add(id);
@@ -344,6 +350,21 @@ export function validateRecordSet(value: unknown, options: RecordSetOptions = {}
                 "must point to a value in the target revision", { pointer }));
             }
           });
+        }
+        break;
+      }
+      case "intake-disposition":
+      case "finding": {
+        // The Finding's assessor source was checked with the other Source IDs.
+        // Its links name other findings as opaque text and are never resolved:
+        // a public record holds no reference into the sealed area.
+        const { manifestId, manifestRevisionId } = record.manifest;
+        const known = refer("manifest/manifestId", manifestId, "package-manifest");
+        const manifest = pin("manifest/manifestRevisionId", manifestRevisionId, "package-manifest",
+          known ? manifestId : undefined);
+        if (manifest?.recordType === "package-manifest" && manifest.basis !== "intake-observed") {
+          errors.push(ruleIssue(`/${index}/manifest/manifestRevisionId`, "consistency",
+            "must pin an intake-observed manifest revision", { basis: manifest.basis }));
         }
         break;
       }

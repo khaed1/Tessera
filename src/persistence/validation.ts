@@ -9,6 +9,9 @@ import { checkRecordSize, checkValidationRecords, type PersistenceLimits } from 
 
 // Job 2 schemas are closed. Only these fields link records. In particular,
 // evidence URNs, acquisition keys, entry keys and free text are external.
+// So are findingId, intakeId and a Finding's scope recordId: an intake record
+// is expanded only through its manifest pin and its assessor source, and a
+// Finding's links to other findings are never looked up in any store.
 const subjects = new Set([
   "sourceId", "originSourceId", "assertedBy", "verifiedBy", "modelId", "modelVersionId",
   "artifactId", "artifactIds", "manifestId", "occurrenceId",

@@ -57,5 +57,15 @@ export type {
   FindingTarget, IntegrityFindingResult, IntegrityMapping, PreservationIntegrityStatus, VerificationActivityId,
 } from "./finding.js";
 
+export {
+  INTAKE_MANIFEST_BASIS, INTAKE_PROFILES, INTAKE_RECORD_SCHEMA_VERSION, IntakeRecordValidationError,
+  POLICY_DIGEST_PATTERN, SCANNER_VERSION_PATTERN,
+  parseFindingRecord, parseIntakeDispositionRecord, validateFindingRecord, validateIntakeDispositionRecord,
+} from "./intake.js";
+export type {
+  FindingRecord, IntakeContractName, IntakeDispositionRecord, IntakeId, IntakeManifestPin, IntakeProfile,
+  IntakeRecord, IntakeStatus,
+} from "./intake.js";
+
 export { ARCHIVE_CLASSES, CUSTODY_STATES, INTAKE_DISPOSITIONS, STATUS_SCHEMA_VERSION, validateStatus } from "./status.js";
 export type { ArchiveClass, CustodyState, IntakeDisposition, Status } from "./status.js";

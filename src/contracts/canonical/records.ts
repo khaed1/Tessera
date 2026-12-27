@@ -1,6 +1,7 @@
 /**
  * Canonical records v1: Model, Model Version, Artifact and Source, plus the
- * dispatch over every record kind a set may hold.
+ * dispatch over every record kind a set may hold, the two intake records of
+ * ./intake.ts included.
  * Field semantics, identity rules and compatibility policy: docs/contracts/records.md.
  *
  * Follows the Job 1 conventions in ../index.ts: closed JSON Schema 2020-12
@@ -14,6 +15,9 @@ import {
   validateOccurrenceRecord, validateTransformationRecord, type OccurrenceRecord, type TransformationRecord,
 } from "./artifact-events.js";
 import { validateChangeRecord, type ChangeRecord } from "./changes.js";
+import {
+  validateFindingRecord, validateIntakeDispositionRecord, type FindingRecord, type IntakeDispositionRecord,
+} from "./intake.js";
 import {
   validateCompletenessAssessmentRecord, validatePackageManifestRecord,
   type CompletenessAssessmentRecord, type PackageManifestRecord,
@@ -170,7 +174,8 @@ export interface SourceRecord extends RecordRevision {
 export type CanonicalRecord =
   | ModelRecord | ModelVersionRecord | ArtifactRecord | SourceRecord
   | ReleaseAssertionRecord | LineageAssertionRecord | PackageManifestRecord | CompletenessAssessmentRecord
-  | OccurrenceRecord | TransformationRecord | ChangeRecord;
+  | OccurrenceRecord | TransformationRecord | ChangeRecord
+  | IntakeDispositionRecord | FindingRecord;
 export type RecordType = CanonicalRecord["recordType"];
 export type RecordContractName =
   | "ModelRecord" | "ModelVersionRecord" | "ArtifactRecord" | "SourceRecord"
@@ -325,6 +330,8 @@ const validators: Record<RecordType, (value: unknown) => ValidationResult<Canoni
   "occurrence": validateOccurrenceRecord,
   "transformation": validateTransformationRecord,
   "change": validateChangeRecord,
+  "intake-disposition": validateIntakeDispositionRecord,
+  "finding": validateFindingRecord,
 };
 
 /** Validate one record of any kind, selected only by its own recordType. */

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/khaed1/Tessera/schemas/intake-disposition-record.v1.schema.json",
+  "title": "Intake Disposition Record v1",
+  "$comment": "validateRecordSet resolves the exact intake-observed manifest pin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "intakeId",
+    "revisionId",
+    "manifest",
+    "status",
+    "profile",
+    "scannerVersion",
+    "policyDigest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1"
+    },
+    "recordType": {
+      "const": "intake-disposition"
+    },
+    "intakeId": {
+      "type": "string",
+      "pattern": "^urn:tessera:intake:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revisionId": {
+      "$ref": "#/$defs/revisionId"
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestId",
+        "manifestRevisionId"
+      ],
+      "properties": {
+        "manifestId": {
+          "$ref": "#/$defs/manifestId"
+        },
+        "manifestRevisionId": {
+          "$ref": "#/$defs/revisionId"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "intakeDisposition"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1"
+        },
+        "intakeDisposition": {
+          "description": "D-02 assessment outcome. Acceptance means further review only.",
+          "type": "string",
+          "enum": [
+            "accepted-for-review",
+            "needs-information",
+            "rejected-at-intake",
+            "withdrawn-closed"
+          ]
+        }
+      }
+    },
+    "profile": {
+      "const": "process"
+    },
+    "scannerVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "policyDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    }
+  },
+  "$defs": {
+    "revisionId": {
+      "type": "string",
+      "pattern": "^urn:tessera:revision:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^urn:tessera:manifest:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    }
+  }
+}
