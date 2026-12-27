@@ -44,6 +44,8 @@ export interface SizedRandomAccessSource {
 
 /** A sequential, bounded-chunk byte stream, such as one tar/zip member being hashed or scanned. */
 export interface BoundedByteStream {
+  /** Borrow the pinned directory file while its chunk iterator is active. */
+  readonly source?: SizedRandomAccessSource;
   /** Yields chunks no larger than the configured `maxReadChunkBytes`. Throws if the source grows or shrinks mid-read. */
   chunks(): AsyncIterable<Uint8Array>;
   cancel(reason?: unknown): Promise<void>;

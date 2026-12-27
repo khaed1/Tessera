@@ -105,3 +105,56 @@ test("invalid dates and clock rollback cannot authorize or commit a publication"
     assert.equal((await store.read(reader => intakeClaim(reader, req.operationRef))).settledAt, null);
   }
 });
+
+test("a failed second Finding batch rolls back the first, and a lost reply replays every batch", async t => {
+  const { store, req, publication } = await setup();
+  t.after(() => store.close());
+  const files = Array.from({ length: 127 }, (_, i) => ({
+    path: i + ".pkl", sha256: hash("x"), size: 1, incomplete: false,
+    findings: [{ kind: "pickle-import", detail: "math.sqrt" }, { kind: "pickle-opcodes", detail: "GLOBAL" }],
+  }));
+  const input = { ...base, files, timestamp: at, outcome: "observed" };
+  assert.equal(projectIntake({ ...input, files: files.slice(1) }).publicRecords.length, 255);
+  const limit = { maxRecordsPerOperation: 128 };
+  const projection = projectIntake(input, limit);
+  assert.equal(projection.publicRecords.length, 257);
+  const request = { ...req, projection };
+  let staged, calls = 0;
+  const failed = { ...store, transact: fn => store.transact(async tx => {
+    try { return await fn(tx); }
+    catch (error) { staged = await tx.counts(); throw error; }
+  }) };
+  const publish = (target, clock = () => at) => createIntakePublication({ store: target, limits: limit, authorizer, clock })
+    .publish(actor, capability, request);
+  const refusal = await publish(failed, () => {
+    if (++calls === 5) throw Error("interrupted");
+    return at;
+  });
+  assert.notEqual(refusal.status, "succeeded");
+  assert.equal(staged.revisions, 2 + limit.maxRecordsPerOperation);
+  assert.equal((await store.read(r => r.counts())).revisions, 0);
+  const lost = { ...store, async transact(fn) { await store.transact(fn); throw Error("lost reply"); } };
+  const recovered = await publish(lost);
+  assert.equal(recovered.replayed, true);
+  assert.deepEqual((await publication.publish(actor, capability, request)).receipt, recovered.receipt);
+  assert.equal((await store.read(r => r.counts())).revisions, 257);
+});
+
+test("a large embargo stores all Findings privately and leaves only three public records", async t => {
+  const embargo = { sealId: "all", releaseAt: "2026-03-06T00:00:00.000Z" };
+  const { store, req, publication } = await setup({ embargo });
+  t.after(() => store.close());
+  const files = Array.from({ length: 130 }, (_, i) => ({
+    path: i + ".pkl", sha256: hash("x"), size: 1, incomplete: false,
+    findings: [{ kind: "pickle-import", detail: "math.sqrt" }, { kind: "pickle-opcodes", detail: "GLOBAL" }],
+  }));
+  const projection = projectIntake({ ...base, files, timestamp: at, outcome: "observed", embargoUntil: embargo.releaseAt });
+  assert.equal(projection.sealed.length, 260);
+  const request = { ...req, projection };
+  assert.equal((await publication.publish(actor, capability, request)).status, "succeeded");
+  assert.equal((await publication.publish(actor, capability, request)).replayed, true);
+  assert.equal((await store.read(r => r.counts())).revisions, 3);
+  const { consumeDueIntakeFindings } = await import("../dist/persistence/intake-state.js");
+  const due = await store.transact(tx => consumeDueIntakeFindings(tx, { now: embargo.releaseAt, limit: 300 }));
+  assert.equal(due.length, 260);
+});

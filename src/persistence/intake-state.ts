@@ -32,8 +32,8 @@ import { canonicalize, sha256Hex } from "./jcs.js";
  * sealed payloads one transaction may take out.
  */
 export const INTAKE_STATE_LIMITS = Object.freeze({
-  /** Progress rows, and separately checkpoint rows, per claim. Equals MAX_PAGE, the largest page the store hands out. */
-  maxFilesPerClaim: 10_000,
+  /** Progress rows, and separately checkpoint rows, per claim. Independent of public pagination. */
+  maxFilesPerClaim: 100_000,
   /** UTF-8 bytes of a file path; PATH_MAX on the platforms intake runs on. */
   maxPathBytes: 4096,
   /** Canonical JSON bytes of one checkpoint result. */
@@ -906,7 +906,7 @@ interface MemorySeal {
 export interface MemoryIntakeState {
   readonly claims: Map<string, string>;
   /** kind, U+0000, operationRef to (pathKey to text). */
-  readonly files: Map<string, Map<string, string>>;
+  readonly files: Map<string, { size: number; buckets: Map<string, Map<string, string>> }>;
   readonly seals: Map<string, MemorySeal>;
 }
 
@@ -915,7 +915,7 @@ export const emptyMemoryIntakeState = (): MemoryIntakeState => ({ claims: new Ma
 /** The staged copy a transaction writes to. Values are immutable strings and frozen entries. */
 export const copyMemoryIntakeState = (state: MemoryIntakeState): MemoryIntakeState => ({
   claims: new Map(state.claims),
-  files: new Map(Array.from(state.files, ([key, inner]) => [key, new Map(inner)])),
+  files: new Map(state.files),
   seals: new Map(state.seals),
 });
 
@@ -940,14 +940,22 @@ export function memoryIntakeBackend(read: () => MemoryIntakeState, write?: () =>
       staged().claims.set(operationRef, text);
     },
     async file(kind, operationRef, key) {
-      return read().files.get(fileGroup(kind, operationRef))?.get(key) ?? null;
+      return read().files.get(fileGroup(kind, operationRef))?.buckets.get(key.slice(0, 2))?.get(key) ?? null;
     },
     async putFile(kind, operationRef, key, text) {
       const { files } = staged();
       const group = fileGroup(kind, operationRef);
-      let inner = files.get(group);
-      if (inner === undefined) files.set(group, inner = new Map());
-      inner.set(key, text);
+      // Path keys are SHA-256. Copy just one bucket on write so each
+      // progress transaction retains snapshot isolation without cloning
+      // every preceding progress and checkpoint row.
+      const prior = files.get(group);
+      const buckets = new Map(prior?.buckets);
+      const prefix = key.slice(0, 2);
+      const bucket = new Map(buckets.get(prefix));
+      const size = (prior?.size ?? 0) + Number(!bucket.has(key));
+      bucket.set(key, text);
+      buckets.set(prefix, bucket);
+      files.set(group, { size, buckets });
     },
     async countFiles(kind, operationRef) {
       return read().files.get(fileGroup(kind, operationRef))?.size ?? 0;
@@ -955,7 +963,10 @@ export function memoryIntakeBackend(read: () => MemoryIntakeState, write?: () =>
     async listFiles(kind, operationRef, limit) {
       const inner = read().files.get(fileGroup(kind, operationRef));
       if (inner === undefined) return [];
-      return [...inner.keys()].sort(ascending).slice(0, limit).map((key) => inner.get(key)!);
+      return [...inner.buckets.keys()].sort(ascending).flatMap(prefix => {
+        const bucket = inner.buckets.get(prefix)!;
+        return [...bucket.keys()].sort(ascending).map(key => bucket.get(key)!);
+      }).slice(0, limit);
     },
     async clearFiles(operationRef) {
       const { files } = staged();

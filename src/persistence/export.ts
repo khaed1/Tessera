@@ -1,3 +1,4 @@
+import { batchCount, batchEvidence, verifyParts } from "./manifest-parts.js";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { open, opendir, writeFile } from "node:fs/promises";
@@ -150,6 +151,14 @@ function verifyOperations({ revisions, operations, events }: ArchiveContents, li
       expectedHeads[subjectId] = previousRevisionId;
       records.push(row.record);
     }
+    if (records.length === 1 && records[0].recordType === "intake-disposition") {
+      const count = batchCount(evidenceRef, op.sequence);
+      if (count) {
+        const prior = operations.slice(op.sequence - 1 - count, op.sequence - 1);
+        requireValid(prior.every(b => b.actorId === actorId && b.capabilityId === capabilityId)
+          && batchEvidence(prior.map(b => b.requestDigest)) === evidenceRef);
+      }
+    }
     const request = { operationRef, type, records, expectedHeads };
     // Omitted evidence and explicit null have the same digest. The smaller input
     // may have been exactly at the byte limit before normalization.
@@ -169,6 +178,12 @@ export function readArchive(archive: Archive, overrides?: Partial<Limits>): Arch
     const [rev, ops, history] = manifest.files;
     const revisions = rows<StoredRevision>(files[rev.name], rev, limits);
     requireValid(verifyRevisions(revisions, limits) === manifest.counts.subjects);
+    const index = new Map(revisions.map(row => [row.revisionId, row]));
+    for (const { record } of revisions) {
+      if (record.recordType === "intake-disposition" && record.schemaVersion === "2") {
+        verifyParts(record, record.partRevisionIds!.map(id => index.get(id)));
+      }
+    }
     const operations = rows<LedgerEntry>(files[ops.name], ops, limits);
     const events = rows<HistoryEvent>(files[history.name], history, limits);
     const contents = { manifest, revisions, operations, events };

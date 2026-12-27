@@ -14,7 +14,8 @@ import {
   claimIntake, intakeClaim, sealIntakeFinding,
 } from "../persistence/intake-state.js";
 import { canonicalDigest } from "../persistence/jcs.js";
-import { checkWriteRequest, resolveLimits } from "../persistence/limits.js";
+import { checkRecordSize, checkWriteRequest, measureCanonicalBytes, resolveLimits, type PersistenceLimits } from "../persistence/limits.js";
+import { batchEvidence } from "../persistence/manifest-parts.js";
 import { applyIntakeCreate, verifyOperationReceipt } from "../persistence/operations.js";
 import {
   authorizeIntakeAction, canonicalIntakeRequest, intakeRequestDigest,
@@ -83,7 +84,7 @@ function requestOf(value: unknown): IntakePublicationRequest {
   return given as unknown as IntakePublicationRequest;
 }
 
-function publicWrite(projection: IntakeProjection, operationRef: string) {
+function validateProjection(projection: IntakeProjection, limits: PersistenceLimits) {
   if (!Array.isArray(projection.publicRecords) || projection.publicRecords.length < 3
     || !Array.isArray(projection.sealed) || typeof projection.overflow !== "boolean") {
     throw new PersistenceError("invalid-request", "Invalid intake projection");
@@ -103,26 +104,41 @@ function publicWrite(projection: IntakeProjection, operationRef: string) {
     if (!row || typeof row !== "object" || !isInstant(row.releaseAt) || !row.payload
       || row.payload.recordType !== "finding" || typeof row.payload.findingId !== "string"
       || Object.hasOwn(expectedHeads, row.payload.findingId)) throw new PersistenceError("invalid-request", "Invalid intake projection");
+    checkRecordSize(row.payload, limits);
     if (!validateFindingRecord(row.payload).valid) throw new PersistenceError("invalid-record", "Invalid sealed Finding");
     expectedHeads[row.payload.findingId] = null;
   }
-  if (records.length + projection.sealed.length > 256) throw new PersistenceError("limit-exceeded", "Intake publication exceeds its record budget");
-  const budgetRecords = [...records, ...projection.sealed.map(row => row.payload)];
-  const budgetHeads: Record<string, null> = Object.create(null);
-  for (const record of budgetRecords) {
-    const subject = record.recordType === "source" ? record.sourceId : record.recordType === "package-manifest" ? record.manifestId
-      : record.recordType === "intake-disposition" ? record.intakeId : record.findingId;
-    budgetHeads[subject] = null;
+}
+
+type PublicRecord = IntakeProjection["publicRecords"][number];
+
+function create(operationRef: string, records: PublicRecord[], evidenceRef: string | null = null) {
+  const expectedHeads = Object.fromEntries(records.map(r => {
+    const subject = r.recordType === "source" ? r.sourceId : r.recordType === "package-manifest" ? r.manifestId
+      : r.recordType === "intake-disposition" ? r.intakeId : r.findingId;
+    return [subject, null];
+  }));
+  return { operationRef, type: "records.create" as const, records, expectedHeads, evidenceRef };
+}
+
+// Include the actual envelope, null heads, delimiters and quoting. Split
+// oversized groups only, never a single record. Job 3 checks every create.
+function* findingWrites(records: PublicRecord[], ref: string, limits: PersistenceLimits):
+    Generator<ReturnType<typeof create>> {
+  function* split(start: number, end: number): Generator<ReturnType<typeof create>> {
+    const write = create("facts:" + canonicalDigest([ref, records[start].revisionId]), records.slice(start, end));
+    if (end - start > 1 && measureCanonicalBytes(write, limits.maxRequestBytes, limits.maxDepth) > limits.maxRequestBytes) {
+      const mid = start + Math.floor((end - start) / 2);
+      yield* split(start, mid);
+      yield* split(mid, end);
+    } else {
+      checkWriteRequest(write, limits);
+      yield write;
+    }
   }
-  return { write: {
-    operationRef, type: "records.create" as const, records,
-    expectedHeads: Object.fromEntries(records.map(record => {
-      const subject = record.recordType === "source" ? record.sourceId : record.recordType === "package-manifest" ? record.manifestId
-        : record.recordType === "intake-disposition" ? record.intakeId : record.findingId;
-      return [subject, null];
-    })), evidenceRef: null,
-  }, budgetRequest: { operationRef, type: "records.create" as const, records: budgetRecords,
-    expectedHeads: budgetHeads, evidenceRef: null } };
+  for (let i = 0; i < records.length; i += limits.maxRecordsPerOperation) {
+    yield* split(i, Math.min(records.length, i + limits.maxRecordsPerOperation));
+  }
 }
 
 function failure(ref: string | null, cause: unknown): IntakePublicationResult {
@@ -166,8 +182,7 @@ export function createIntakePublication(options: IntakePublicationOptions): Inta
         });
         const digest = intakeRequestDigest(canonical);
         expectedDigest = digest;
-        const { write, budgetRequest } = publicWrite(given.projection, ref);
-        checkWriteRequest(budgetRequest, limits);
+        validateProjection(given.projection, limits);
         const receipt = await store.transact(async tx => {
           const now = instant(clock(), at);
           const current = authorizeIntakeAction(authorizer, actor, capability, ACTION, now);
@@ -176,15 +191,56 @@ export function createIntakePublication(options: IntakePublicationOptions): Inta
           if (claim === null || claim.requestDigest !== digest) throw new PersistenceError("operation-ref-reused", "Intake claim does not match");
           if (claim.settledAt !== null) return replay(tx, claim, identity);
           await claimIntake.lease.assert(tx, { operationRef: ref!, requestDigest: digest, owner: given.owner, fence: given.fence, at: now });
-          if (write.records.length + given.projection.sealed.length > limits.maxRecordsPerOperation) throw new PersistenceError("limit-exceeded", "Intake publication exceeds its record budget");
+          // A single commit boundary hides every prefix, including its ledger
+          // entries. Each create still passes Job 3 validation independently.
+          let last = now;
+          let renewed = now;
+          const options = { authorizer, actor, capability, action: ACTION, identity, limits, workLimit,
+            clock: () => last = instant(clock(), last) } as const;
+          async function renew() {
+            if (Date.parse(last) - Date.parse(renewed) >= 20_000) {
+              await claimIntake.lease.renew(tx, { operationRef: ref!, requestDigest: digest,
+                owner: given.owner, fence: given.fence, at: last });
+              renewed = last;
+            }
+          }
           for (const row of given.projection.sealed) {
             await sealIntakeFinding(tx, { sealId: row.payload.findingId, operationRef: ref!, payload: row.payload,
-              sealedAt: now, releaseAt: row.releaseAt, requestDigest: digest, owner: given.owner, fence: given.fence });
+              sealedAt: last, releaseAt: row.releaseAt, requestDigest: digest, owner: given.owner, fence: given.fence });
+            last = instant(clock(), last);
+            await renew();
           }
-          const applied = await applyIntakeCreate(tx, write, {
-            authorizer, actor, capability, action: ACTION, identity, limits, workLimit,
-            clock: () => instant(clock(), now),
-          });
+          const [source, first, disposition, ...findings] = given.projection.publicRecords;
+          const all = [first, ...(given.projection.continuations ?? [])];
+          if ((all.length > 1 || disposition.schemaVersion === "2") &&
+              (disposition.schemaVersion !== "2" || all.length < 2 || disposition.partRevisionIds?.length !== all.length ||
+               all.some((page, i) => page.recordType !== "package-manifest" ||
+                 page.revisionId !== disposition.partRevisionIds![i] || page.sourceId !== source.sourceId))) {
+            throw new PersistenceError("invalid-record", "Invalid manifest pins");
+          }
+          // Keep the ordinary v1 receipt in one operation whenever possible.
+          const compact = all.length === 1 && findings.length + 3 <= limits.maxRecordsPerOperation
+            ? create(ref!, [source, first, ...findings, disposition]) : undefined;
+          let write;
+          if (compact && measureCanonicalBytes(compact, limits.maxRequestBytes, limits.maxDepth) <= limits.maxRequestBytes) {
+            write = compact;
+          } else {
+            const digests: string[] = [];
+            for (const [i, page] of all.entries()) {
+              const part = create("part:" + canonicalDigest([ref, page.revisionId]), i ? [page] : [source, page]);
+              const result = await applyIntakeCreate(tx, part, options);
+              // v2 already commits all page revisions in its own ordered digest.
+              if (all.length === 1) digests.push(result.receipt.requestDigest);
+              await renew();
+            }
+            for (const batch of findingWrites(findings, ref!, limits)) {
+              const result = await applyIntakeCreate(tx, batch, options);
+              digests.push(result.receipt.requestDigest);
+              await renew();
+            }
+            write = create(ref!, [disposition], digests.length ? batchEvidence(digests) : null);
+          }
+          const applied = await applyIntakeCreate(tx, write, options);
           committed = true;
           await claimIntake.lease.settle(tx, { operationRef: ref!, requestDigest: digest, owner: given.owner,
             fence: given.fence, at: applied.receipt.committedAt, receiptDigest: canonicalDigest(applied.receipt) });

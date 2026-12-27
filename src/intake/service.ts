@@ -23,6 +23,7 @@ import {
   ISO_INSTANT_PATTERN, OPERATION_REF_PATTERN, PersistenceError,
   type Authorizer, type ErrorInfo, type Store,
 } from "../persistence/contracts.js";
+import { MAX_MANIFEST_PARTS } from "../contracts/canonical/manifest-limits.js";
 import { canonicalDigest } from "../persistence/jcs.js";
 import { verifyOperationReceipt } from "../persistence/operations.js";
 import {
@@ -31,7 +32,7 @@ import {
 } from "./identity.js";
 import { claimIntake, intakeClaim, intakeProgress, type IntakeFileProgress } from "../persistence/intake-state.js";
 import {
-  assertValidLimits, DEFAULT_INTAKE_LIMITS, type ByteScaledBudget, type IntakeErrorCode, type IntakeLimits,
+  assertValidLimits, DEFAULT_INTAKE_LIMITS, manifestFits, type ByteScaledBudget, type IntakeErrorCode, type IntakeLimits,
 } from "./policy.js";
 import { createProcessIsolationRunner, defaultInspectionBudgets } from "./process.js";
 import { projectIntake, type CompletedFile } from "./projection.js";
@@ -261,6 +262,18 @@ export function createIntakeService(options: IntakeServiceOptions): IntakeServic
       ));
       if (already !== null) return { status: "succeeded", operationRef: ref, replayed: true, receipt: already };
 
+      if (!manifestFits(bound.limits)) {
+        throw new PersistenceError("limit-exceeded", "intake/result-too-large: manifest policy exceeds reporting capacity");
+      }
+      // validateWriteSet charges each row and every reference. At most N
+      // component links, three charges per page (row, pin and source),
+      // four per Finding (row, pin, subject and assessor), plus fixed rows,
+      // primary pin, release overhead and one remaining unit for Job 2.
+      const n = bound.limits.maxEntries;
+      const validationBudget = n + 3 * Math.min(n, MAX_MANIFEST_PARTS) + 4 * 256 + 8;
+      if (bound.workLimit !== undefined && bound.workLimit < validationBudget) {
+        throw new PersistenceError("limit-exceeded", "intake/validation-budget: workLimit below publication reserve " + validationBudget);
+      }
       const active = running.get(ref);
       if (active) {
         if (active.digest !== digest) throw new PersistenceError("operation-ref-reused", "Different intake request");
@@ -301,7 +314,15 @@ export function createIntakeService(options: IntakeServiceOptions): IntakeServic
       const projectionInput = projectionInputOf(
         session.files, session.disposition, session.reason, bound, ref, given.embargo, instant(bound.clock()),
       );
-      const projection = projectIntake(projectionInput);
+      let projection = projectIntake(projectionInput);
+      if (projection.overflow && projectionInput.files.length) {
+        // Finding volume is data-dependent. A compact rejection must still
+        // bind every completed measurement even if the facts cannot fit.
+        projection = projectIntake({
+          ...projectionInput, outcome: "rejected", reasonCode: projectionInput.reasonCode ?? "intake/result-too-large",
+          measurementsOnly: true,
+        });
+      }
       const published = await publication.publish(actor, capability, {
         operationRef: ref, path: given.path, scannerVersion: bound.scannerVersion, policyDigest: bound.policyDigest,
         ...(given.totalBytes === undefined ? {} : { totalBytes: given.totalBytes }),

@@ -1,3 +1,4 @@
+import { canonicalDigest } from "../../persistence/jcs.js";
 import type { ValidationIssue, ValidationResult } from "../index.js";
 import { BudgetExceeded, DEFAULT_WORK_LIMIT, workBudget } from "./budget.js";
 import { ruleIssue, unwrap, validateCanonicalRecord, type CanonicalRecord, type RecordType } from "./records.js";
@@ -362,6 +363,25 @@ export function validateRecordSet(value: unknown, options: RecordSetOptions = {}
         const known = refer("manifest/manifestId", manifestId, "package-manifest");
         const manifest = pin("manifest/manifestRevisionId", manifestRevisionId, "package-manifest",
           known ? manifestId : undefined);
+        if (record.recordType === "intake-disposition" && record.schemaVersion === "2") {
+          const hashes: string[] = [];
+          const subjects = new Set<string>();
+          let ordinal = 0;
+          for (const [i, id] of record.partRevisionIds!.entries()) {
+            const part = pin(`partRevisionIds/${i}`, id, "package-manifest");
+            if (part?.recordType !== "package-manifest") continue;
+            if (part.basis !== "intake-observed" || manifest?.recordType !== "package-manifest" ||
+                part.sourceId !== manifest.sourceId || subjects.has(part.manifestId) || !part.components.length ||
+                part.components.some(c => c.entryKey !== `file-${++ordinal}`)) {
+              errors.push(ruleIssue(`/${index}/partRevisionIds/${i}`, "consistency", "invalid intake manifest part"));
+            }
+            subjects.add(part.manifestId);
+            hashes.push(canonicalDigest(part));
+          }
+          if (canonicalDigest(hashes) !== record.partsDigest) {
+            errors.push(ruleIssue(`/${index}/partsDigest`, "consistency", "ordered manifest digest mismatch"));
+          }
+        }
         if (manifest?.recordType === "package-manifest" && manifest.basis !== "intake-observed") {
           errors.push(ruleIssue(`/${index}/manifest/manifestRevisionId`, "consistency",
             "must pin an intake-observed manifest revision", { basis: manifest.basis }));

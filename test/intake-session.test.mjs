@@ -262,7 +262,7 @@ test("a rejected disposition is returned with its reason; an outer cancellation 
 
 test("request bounds may only tighten the defaults", async () => {
   const s = store(), c = clock(), timers = manualTimers();
-  for (const bad of [{ leaseTtlMs: 600_000 }, { maxEvents: 0 }, { maxFiles: 10_001 }, { progressIntervalMs: -1 }]) {
+  for (const bad of [{ leaseTtlMs: 600_000 }, { maxEvents: 0 }, { maxFiles: 100_001 }, { progressIntervalMs: -1 }]) {
     await assert.rejects(session.runIntakeSession({ transact: s.transact, runner: runner([]), now: c.now, timers }, { ...REQ, ...bad }), RangeError);
   }
 });

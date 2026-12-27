@@ -462,7 +462,7 @@ export interface DiscoveryPage<T> {
 }
 
 /** Point lookups also return a page, with zero or one item and no continuation. */
-export type DiscoveryResult = DiscoveryPage<StoredRevision> | DiscoveryPage<DiscoveryLink>;
+export type DiscoveryResult = DiscoveryPage<StoredRevision & { readonly manifestParts?: readonly StoredRevision[] }> | DiscoveryPage<DiscoveryLink>;
 
 export interface MemoryStoreOptions {
   /** For an archive snapshot, label the initial load with its last operation's committedAt. */

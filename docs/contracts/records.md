@@ -156,7 +156,8 @@ Both and the original minimal example remain valid v1 records.
 
 ## Further records
 
-All are closed, versioned `"1"` and carry a `revisionId`. Each schema is the
+All are closed and carry a `revisionId`. Only multipart intake dispositions use
+version `"2"`. The rest use version `"1"`. Each schema is the
 field list. All IDs are `urn:tessera:<kind>:<lowercase UUIDv4>`, except the
 opaque `artifactId`.
 
@@ -169,7 +170,7 @@ opaque `artifactId`.
 | `occurrence` | `occurrenceId` | [occurrence-record](../../schemas/occurrence-record.v1.schema.json) | `validateOccurrenceRecord`, `parseOccurrenceRecord` | §5.4 |
 | `transformation` | `transformationId` | [transformation-record](../../schemas/transformation-record.v1.schema.json) | `validateTransformationRecord`, `parseTransformationRecord` | §5.9 |
 | `change` | `changeId` | [change-record](../../schemas/change-record.v1.schema.json) | `validateChangeRecord` | §5.11, §12.7 |
-| `intake-disposition` | `intakeId` | [intake-disposition-record](../../schemas/intake-disposition-record.v1.schema.json) | `validateIntakeDispositionRecord` | Job 5 |
+| `intake-disposition` | `intakeId` | [intake-disposition-record](../../schemas/intake-disposition-record.v1.schema.json), [multipart v2](../../schemas/intake-disposition-record.v2.schema.json) | `validateIntakeDispositionRecord` (v1), `validateVersionedIntakeDispositionRecord` (both) | Job 5 |
 | `finding` | `findingId` | [finding-record](../../schemas/finding-record.v1.schema.json) | `validateFindingRecord` | §12.6, Job 5 |
 
 - A release assertion names a model version, artifacts or both, with an
@@ -191,12 +192,20 @@ opaque `artifactId`.
 
 ### Intake records
 
-The canonical index exports the union `IntakeRecord` and both envelope types.
+The canonical index exports the v1 union `IntakeRecord` and both v1 envelope types.
 Each validator above accepts decoded JSON. `parseIntakeDispositionRecord` and
 `parseFindingRecord` return the validated input or throw
 `IntakeRecordValidationError` with `contract` and `errors`. Both envelopes use
 `INTAKE_RECORD_SCHEMA_VERSION` ("1"). Every field is required. Neither accepts
 `previousRevisionId`. A reassessment needs a new subject ID and revision ID.
+
+For mixed data use `parseVersionedIntakeDispositionRecord` or
+`validateVersionedIntakeDispositionRecord`. Their result type
+`VersionedIntakeDispositionRecord` narrows on `schemaVersion`. Version
+`"2"` selects `MultipartIntakeDispositionRecord`. Its ordered
+`partRevisionIds` start with the primary revision and its `partsDigest`
+covers all manifest parts. See [verification steps](../intake.md#reading-a-complete-manifest).
+Each file Finding pins its own part, even after a sealed release.
 
 - `IntakeDispositionRecord` records one inspection. Its `status` contains only
   `schemaVersion` and `intakeDisposition`. Acceptance permits further review.

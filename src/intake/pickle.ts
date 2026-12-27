@@ -104,6 +104,11 @@ ops(4, "u8", [[0x8d, "BINUNICODE8"], [0x8e, "BINBYTES8"], [0x95, "FRAME"]]);
 ops(5, "none", [[0x97, "NEXT_BUFFER"], [0x98, "READONLY_BUFFER"]]);
 ops(5, "u8", [[0x96, "BYTEARRAY8"]]);
 
+/** Headerless protocols can start with any opcode, even under a tensor-like name. */
+export function startsWithPickleOpcode(bytes: Uint8Array): boolean {
+  return bytes.length > 0 && OPS.has(bytes[0]);
+}
+
 type Pending =
   | { kind: "fixed"; op: Op; need: number; bytes: number[] }
   | { kind: "line"; op: Op; bytes: number[]; first?: string }

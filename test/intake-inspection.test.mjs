@@ -285,6 +285,18 @@ describe("classification and scanners", () => {
     assert.match(few.findings[2].detail, /^omitted=499 shortened=0 reported=2;/);
   });
 
+  test("scanner facts cannot consume the next file's measurement reserve", async () => {
+    const members = [file("a.pkl", Buffer.from("N.")), file("b.pkl", Buffer.from("N."))];
+    const d = deps(members, { createPickleScanner: scannerFactory([], {
+      findings: [{ kind: "test", detail: "x".repeat(900) }],
+    })("pickle") });
+    const ev = await run(d, { limits: { ...L, maxEntries: 2, maxPathBytes: 5, maxSmallFiles: 2 },
+      output: { maxRetainedOutputBytes: 1200 } });
+    assert.equal(end(ev).outcome, "observed");
+    assert.equal(files(ev).length, 2);
+    assert.ok(files(ev).every(f => f.incomplete && f.sha256 === sha("N.")));
+  });
+
   test("total retained output is capped", async () => {
     const ms = [file("a", Buffer.from("1")), file("b", Buffer.from("2")), file("c", Buffer.from("3"))];
     const ev = await run(deps(ms), { output: { maxRetainedOutputBytes: 250 } });
@@ -696,4 +708,12 @@ describe("real scanners on the shared hash pass", () => {
     const large = await measure(512 << 20);
     assert.ok(large - small < 32 * 1024 * 1024, `heap grew ${(large - small) / 1048576} MiB`);
   });
+});
+
+test("unrecordable policy is refused before opening input or hashing", async () => {
+  let opened = false;
+  const limits = { ...L, maxEntries: 100000, maxMetadataBytes: 512n * 1024n * 1024n };
+  const events = await run(deps([], { withInput() { opened = true; throw Error("opened input"); } }), { limits });
+  assert.equal(opened, false);
+  assert.equal(end(events).reason, "intake/result-too-large");
 });

@@ -155,7 +155,7 @@ test("exact UTF-8 record budget includes escaping and wrapper", () => {
   rejection(projectIntake(many([detail + "x"])));
 });
 
-test("aggregate canonical request including heads fits exactly, one extra byte rejects", () => {
+test("one extra request byte requires batching without discarding facts", () => {
   const details = Array(4).fill("é".repeat(115000));
   const remaining = DEFAULT_LIMITS.maxRequestBytes - size(request(projectIntake(many([...details, ""]))));
   details.push("x".repeat(remaining));
@@ -163,27 +163,31 @@ test("aggregate canonical request including heads fits exactly, one extra byte r
   assert.equal(size(request(exact)), DEFAULT_LIMITS.maxRequestBytes);
   checkWriteRequest(request(exact), DEFAULT_LIMITS);
   details[4] += "x";
-  rejection(projectIntake(many(details)));
+  const split = projectIntake(many(details));
+  assert.equal(split.overflow, false);
+  assert.throws(() => checkWriteRequest(request(split), DEFAULT_LIMITS), { code: "limit-exceeded" });
   const hidden = projectIntake({ ...many(details), embargoUntil });
-  rejection(hidden);
+  assert.equal(hidden.overflow, false);
   assert.equal(hidden.publicRecords.length, 3);
-  assert.equal(hidden.sealed.length, 1);
+  assert.equal(hidden.sealed.length, 5);
 });
 
-test("count cap includes three base records and rejects before reading excess facts", () => {
+test("count cap still applies to individual writes, sparse overflows fail closed", () => {
   assert.equal(projectIntake(many(Array(253).fill("x"))).publicRecords.length, 256);
-  rejection(projectIntake(many(Array(254).fill("x"))));
+  const split = projectIntake(many(Array(254).fill("x")));
+  assert.equal(split.publicRecords.length, 257);
+  assert.throws(() => checkWriteRequest(request(split), DEFAULT_LIMITS), { code: "limit-exceeded" });
   rejection(projectIntake({ ...input, files: [{ ...file, findings: new Array(1_000_000) }] }));
   rejection(projectIntake({ ...input, files: new Array(1_000_000) }));
 });
 
-test("manifest growth stops at the record cap even without findings", () => {
+test("manifest growth creates bounded continuations even without findings", () => {
   const data = { ...input, files: Array.from({ length: 100 }, (_, i) => ({ ...file, path: i + "a".repeat(3000) })) };
-  rejection(projectIntake(data));
+  assert.equal(projectIntake(data).continuations.length, 1);
   data.files.length = 10;
   const bytes = size(projectIntake(data).publicRecords[1]);
   assert.equal(projectIntake(data, { maxRecordBytes: bytes }).overflow, false);
-  rejection(projectIntake(data, { maxRecordBytes: bytes - 1 }));
+  assert.equal(projectIntake(data, { maxRecordBytes: bytes - 1 }).continuations.length, 1);
   assert.throws(() => projectIntake(data, { maxRecordsPerOperation: 2 }), RangeError);
 });
 
@@ -192,4 +196,29 @@ test("bad metadata, path collisions and invalid measurements fail closed", () =>
     { outcome: "rejected", reasonCode: "arbitrary message" }, { files: [{ ...file, size: 2n ** 54n }] },
     { files: [{ ...file, sha256: "wrong" }] }, { files: [{ ...file, path: "é" }, { ...file, path: "e\u0301" }] }])
     assert.throws(() => projectIntake({ ...input, ...invalid }));
+});
+
+test("10,000 maximum paths with six-byte JSON escapes fit ordered pins", () => {
+  const files = Array.from({ length: 10000 }, (_, i) => ({
+    ...file, path: "\u0001".repeat(4092) + String(i).padStart(4, "0"),
+  }));
+  const { publicRecords: [, first, disposition], continuations, overflow } = projectIntake({ ...input, files });
+  assert.equal(overflow, false);
+  assert.equal(disposition.schemaVersion, "2");
+  const parts = [first, ...continuations];
+  assert.deepEqual(disposition.partRevisionIds, parts.map(p => p.revisionId));
+  assert.ok(size(disposition) <= DEFAULT_LIMITS.maxRecordBytes);
+  let i = 0;
+  for (const part of parts) {
+    assert.ok(Buffer.byteLength(JSON.stringify(part)) <= DEFAULT_LIMITS.maxRecordBytes);
+    for (const c of part.components) assert.equal(c.reference.description, "File " + files[i++].path);
+  }
+  assert.equal(i, 10000);
+});
+
+test("the v1 parser keeps its literal result and v2 narrows to required pins", async () => {
+  const { execFileSync } = await import("node:child_process");
+  execFileSync(process.execPath, ["node_modules/typescript/bin/tsc", "--ignoreConfig", "--strict", "--skipLibCheck",
+    "--module", "nodenext", "--target", "es2024", "--types", "node", "--noEmit", "test/intake-v1-consumer.ts"],
+  { cwd: new URL("../", import.meta.url) });
 });

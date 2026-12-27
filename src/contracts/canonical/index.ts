@@ -60,9 +60,11 @@ export type {
 export {
   INTAKE_MANIFEST_BASIS, INTAKE_PROFILES, INTAKE_RECORD_SCHEMA_VERSION, IntakeRecordValidationError,
   POLICY_DIGEST_PATTERN, SCANNER_VERSION_PATTERN,
+  parseVersionedIntakeDispositionRecord, validateVersionedIntakeDispositionRecord,
   parseFindingRecord, parseIntakeDispositionRecord, validateFindingRecord, validateIntakeDispositionRecord,
 } from "./intake.js";
 export type {
+  MultipartIntakeDispositionRecord, VersionedIntakeDispositionRecord,
   FindingRecord, IntakeContractName, IntakeDispositionRecord, IntakeId, IntakeManifestPin, IntakeProfile,
   IntakeRecord, IntakeStatus,
 } from "./intake.js";

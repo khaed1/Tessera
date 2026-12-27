@@ -144,8 +144,20 @@ export interface ByteScaledBudget {
   readonly maxMs: number;
 }
 
+// Separate from the 1 MiB per-frame limit. Reserve for JSON escapes in
+// every path and the constant-size fields of each file measurement.
+export const MAX_INSPECTION_RESULT_BYTES = 512 * 1024 * 1024;
+export function measurementReserve(limits: IntakeLimits): number {
+  const names = Math.min(limits.maxEntries * limits.maxPathBytes, Number(limits.maxMetadataBytes));
+  return 6 * names + 512 * limits.maxEntries;
+}
+
+export function manifestFits(limits: IntakeLimits): boolean {
+  return measurementReserve(limits) <= MAX_INSPECTION_RESULT_BYTES;
+}
+
 const MAX_TIMER_MS = 2 ** 31 - 1; // Larger Node delays become one millisecond.
-const MAX_ENTRIES = 10_000; // One private progress row per file at most.
+const MAX_ENTRIES = 100_000; // One private progress row per file at most.
 
 function assertInteger(name: string, value: number, max = Number.MAX_SAFE_INTEGER, min = 1): void {
   if (!Number.isSafeInteger(value) || value < min || value > max) {
@@ -187,7 +199,7 @@ export function assertValidLimits(limits: IntakeLimits): void {
   assertInteger("maxEntries", limits.maxEntries, MAX_ENTRIES);
   assertPositiveBigint("smallFileBytes", limits.smallFileBytes);
   // 0 is a valid, deny-by-default value: no small file is tolerated at all.
-  assertInteger("maxSmallFiles", limits.maxSmallFiles, MAX_ENTRIES, 0);
+  assertInteger("maxSmallFiles", limits.maxSmallFiles, 10_000, 0);
   assertPositiveBigint("maxMetadataBytes", limits.maxMetadataBytes);
   assertPositiveBigint("maxParsedHeaderBytes", limits.maxParsedHeaderBytes);
   assertPositiveBigint("maxPickleScanBytes", limits.maxPickleScanBytes);
@@ -207,8 +219,8 @@ export function assertValidLimits(limits: IntakeLimits): void {
 
 /**
  * Count directories against the progress capacity too, conservatively bounding
- * traversal. Reserve a tighter count for cheap-to-create tiny files. Neither
- * count guarantees a fit in Job 3's 256 KiB manifest; projection checks encoding.
+ * traversal. Reserve a tighter count for cheap-to-create tiny files. The
+ * manifest projection packs components by their canonical byte cost.
  * Wall clock: five minutes for startup and per-entry work, plus streaming at
  * 50 000 bytes/ms (50 MB/s) end to end, including hashing and decoding. A 1 TiB
  * file then needs 22 290 233 ms (about 6.2 hours) and a 4 TiB package needs
@@ -223,7 +235,7 @@ export function assertValidLimits(limits: IntakeLimits): void {
 export const DEFAULT_INTAKE_LIMITS: IntakeLimits = Object.freeze({
   maxFileBytes: TiB,
   maxPackageBytes: 4n * TiB,
-  maxEntries: MAX_ENTRIES,
+  maxEntries: 10_000,
   smallFileBytes: 4n * KiB,
   maxSmallFiles: 5_000,
   maxMetadataBytes: 64n * MiB,
