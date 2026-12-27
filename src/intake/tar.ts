@@ -453,4 +453,3 @@ export const readTar: ReadTar = async function* (source, limits, token) {
     }
   } finally { await reader.close(); }
 };
-

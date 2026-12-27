@@ -10,6 +10,9 @@
 const KiB = 1024n;
 const MiB = KiB * 1024n;
 const GiB = MiB * 1024n;
+
+/** Smallest child heap the process runner accepts; a policy below it can never run. */
+export const MIN_INSPECTION_HEAP_BYTES = 64 * Number(MiB);
 const TiB = GiB * 1024n;
 
 /** Largest value a byte counter or limit may hold. Keeps accounting overflow-safe on 64-bit bigint math. */
@@ -195,6 +198,10 @@ export function assertValidLimits(limits: IntakeLimits): void {
   assertByteScaledBudget("time", limits.time);
   assertByteScaledBudget("inactivity", limits.inactivity);
   assertByteScaledBudget("heap", limits.heap);
+  if (limits.heap.maxMs < MIN_INSPECTION_HEAP_BYTES) {
+    // The process runner refuses a smaller child heap, so such a policy could never inspect anything.
+    throw new IntakeError("intake/limit-invalid", `heap.maxMs must be at least ${MIN_INSPECTION_HEAP_BYTES} bytes`, { name: "heap" });
+  }
   assertInteger("maxConcurrency", limits.maxConcurrency, 16);
 }
 

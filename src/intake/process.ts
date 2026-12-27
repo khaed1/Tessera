@@ -28,6 +28,7 @@ import path from "node:path";
 import type { Readable, Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import {
+  MIN_INSPECTION_HEAP_BYTES,
   IntakeError, MAX_WALL_CLOCK_MS, evaluateHeapBudgetBytes, evaluateTimeBudgetMs, type IntakeLimits,
 } from "./policy.js";
 import type {
@@ -56,7 +57,7 @@ export const PROCESS_HARD_CAPS = Object.freeze({
   /** Children alive at once in this parent process, across all runners. */
   maxConcurrency: 16,
   /** Below this a Node child cannot reliably start and parse a header. */
-  minHeapBytes: BigInt(64 * MiB),
+  minHeapBytes: BigInt(MIN_INSPECTION_HEAP_BYTES),
   /** From the terminal frame to a clean exit. */
   exitGraceMs: 5_000,
   /** From a kill to the exit being observed. The slot stays taken until it is. */
@@ -330,6 +331,39 @@ export function defaultInspectionBudgets(policy: IntakeLimits): IsolationBudgets
   });
 }
 
+/** Ends a run during setup, before any child exists. */
+class Stop extends Error {
+  constructor(readonly outcome: "cancelled" | "budget-exceeded", readonly code: IsolationFailureCode) {
+    super(code);
+  }
+}
+
+/**
+ * Bounds setup (module loading, input metadata) by the job's cancellation and wall budget,
+ * so a stalled filesystem call cannot hold a concurrency slot past either. The stalled call
+ * itself cannot be interrupted; it is abandoned and holds no slot.
+ */
+async function withinSetup<T>(plan: Plan, startedAt: number, work: Promise<T>): Promise<T> {
+  const { cancellation, limits, budgets } = plan;
+  const wallMs = Math.min(limits.time.maxMs, budgets.timeMs, PROCESS_HARD_CAPS.timeMs);
+  let timer: NodeJS.Timeout | undefined;
+  let onAbort: (() => void) | undefined;
+  const stopped = new Promise<never>((_, reject) => {
+    onAbort = () => reject(new Stop("cancelled", "cancelled"));
+    if (cancellation?.aborted) return onAbort();
+    cancellation?.addEventListener("abort", onAbort, { once: true });
+    timer = setTimeout(() => reject(new Stop("budget-exceeded", "time-exceeded")),
+      Math.max(1, Math.ceil(startedAt + wallMs - performance.now())));
+  });
+  work.catch(() => {});
+  try {
+    return await Promise.race([work, stopped]);
+  } finally {
+    clearTimeout(timer);
+    if (onAbort) cancellation?.removeEventListener("abort", onAbort);
+  }
+}
+
 class Refusal extends Error {
   constructor(readonly code: IsolationFailureCode) {
     super(code);
@@ -530,6 +564,7 @@ async function supervise(
   modules: Readonly<Record<string, string>>,
   slot: { child?: ChildProcess },
   onEvent: InspectionEventSink,
+  startedAt: number,
 ): Promise<{ result: IsolationResult; reaped: Promise<void> }> {
   const { limits, budgets, cancellation } = plan;
   // A file's size is known from its grant, so an understated total cannot shrink its budgets; a directory's is not.
@@ -547,7 +582,7 @@ async function supervise(
   }), "utf8");
 
   let child: ChildProcess;
-  const startedAt = performance.now();
+  // The clock started when the slot was taken, so setup time counts against the wall budget.
   try {
     child = spawn(process.execPath, inspectionChildArguments(plan.path, heapBytes), {
       cwd: path.parse(plan.path).root,
@@ -727,13 +762,17 @@ export function createProcessIsolationRunner(): IsolationRunner {
         slot = takeSlot(Math.min(
           plan.budgets.maxConcurrency, plan.limits.maxConcurrency, PROCESS_HARD_CAPS.maxConcurrency,
         ));
-        const modules = await loadBundle().catch(() => { throw new Refusal("runtime-unavailable"); });
-        const grant = await resolveGrant(plan);
+        const startedAt = performance.now();
+        const [modules, grant] = await withinSetup(plan, startedAt, (async () => {
+          const loaded = await loadBundle().catch(() => { throw new Refusal("runtime-unavailable"); });
+          return [loaded, await resolveGrant(plan)] as const;
+        })());
         if (plan.cancellation?.aborted) return failure("cancelled", "cancelled");
-        const outcome = await supervise(plan, grant, modules, slot, onEvent);
+        const outcome = await supervise(plan, grant, modules, slot, onEvent, startedAt);
         reaped = outcome.reaped;
         return outcome.result;
       } catch (error) {
+        if (error instanceof Stop) return failure(error.outcome, error.code);
         if (error instanceof Refusal) return failure("refused", error.code);
         if (error instanceof IntakeError) return failure("refused", "job-invalid");
         return failure("crashed", "start-failed");

@@ -156,7 +156,8 @@ cap and the planned total (multiply by the ratio for compressed input).
 A file grant supplies at least the actual archive size before expansion.
 The wall allowance grows if proven bytes exceed the plan. Inactivity starts
 at zero proven bytes and tracks actual progress. Heap stays fixed at launch.
-The process requires at least 64 MiB heap allowance, rounds down to MiB and
+The process requires at least 64 MiB heap allowance (a smaller `heap.maxMs`
+is refused when the service is created), rounds down to MiB and
 reserves 24 MiB for young generation. V8 heap limits exclude native buffers
 and other RSS. Size host capacity for concurrent children and the parent.
 
@@ -193,6 +194,10 @@ Job 1 SHA-256 over uncompressed bytes, including payload beyond scan limits.
 - Classification uses names and up to 16 prefix bytes. Recognized nested
   containers generally fail. ZIP-based .pt, .pth, .ckpt and .bin members
   are hashed with an incomplete Finding for unscanned internal content.
+  This is the default `torch.save` format, so most current PyTorch files
+  are only partly inspected: the pickle inside them is not scanned. Such a
+  package can still be `accepted-for-review`; that disposition is not a
+  safety pass, and admission must treat incomplete coverage explicitly.
   Opaque members can be hashed without a format scan. Disguised formats
   may evade detection.
 
@@ -246,6 +251,12 @@ Output bounds may reduce coverage or stop inspection.
 Job 3 allows 256 records per operation, 256 KiB per record including the
 entire manifest, 1 MiB per request and depth 64. Projection charges sealed
 Findings too. Even well below 10000 entries these limits can overflow.
+**Each file takes about 400 bytes of the single manifest record**, so a
+package of about 630 files with ordinary names (for example
+`model-00001-of-00163.safetensors` or `data/train/part-000001.parquet`)
+already fills it; longer paths lower that number. This is found only when
+the whole package has been inspected, not early. Many sharded models fit;
+many datasets do not.
 Projection then tries a compact rejection with an empty partial manifest
 and a Finding explaining omitted observations. No oversized record is
 silently split. Validation or write failure can still prevent publication.
@@ -284,9 +295,13 @@ exit is observed.
 
 Readers check path components, opened descriptors and snapshots including
 device, inode, size, mode, link count, mtime and ctime, and revisit directory
-entries. Detected mutation fails intake. Separate checks cannot create an
+entries. After the walk every directory is listed again and must hold exactly
+the names it was enumerated with, so an addition is caught even within one
+timestamp tick. Detected mutation fails intake. Separate checks cannot create an
 atomic snapshot or exclude every transient rename, mount swap or change
 after the last check. Use immutable, access-controlled input and trusted
-ancestors. No new dependency is required. Node filesystem, process and zlib
+ancestors. The binding guarantee is the manifest itself: it pins the SHA-256
+of every byte inspected, and later stages must refuse content that does not
+match it. No new dependency is required. Node filesystem, process and zlib
 primitives handle streaming and isolation, with existing hashing, canonical
 validation and persistence code retaining the offline lock set.

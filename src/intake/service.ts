@@ -182,10 +182,10 @@ function projectionInputOf(
   const completed: CompletedFile[] = files.map(f => ({ path: f.path, size: f.size, sha256: f.sha256, findings: f.findings, incomplete: f.incomplete }));
   return outcome === "observed"
     ? { files: completed, scannerVersion: options.scannerVersion, policyDigest: options.policyDigest, timestamp: at,
-        operationRef, outcome: "observed" as const, reasonCode: null,
+        operationRef, intakeLimits: options.limits, outcome: "observed" as const, reasonCode: null,
         ...(embargo ? { embargoUntil: embargo.releaseAt } : {}) }
     : { files: completed, scannerVersion: options.scannerVersion, policyDigest: options.policyDigest, timestamp: at,
-        operationRef, outcome: "rejected" as const, reasonCode: reasonCode as IntakeErrorCode,
+        operationRef, intakeLimits: options.limits, outcome: "rejected" as const, reasonCode: reasonCode as IntakeErrorCode,
         ...(embargo ? { embargoUntil: embargo.releaseAt } : {}) };
 }
 

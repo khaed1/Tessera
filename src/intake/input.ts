@@ -1,5 +1,5 @@
 import { constants, type BigIntStats } from "node:fs";
-import { lstat, open, opendir, realpath, type FileHandle } from "node:fs/promises";
+import { lstat, open, opendir, readdir, realpath, type FileHandle } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
@@ -310,6 +310,9 @@ export async function* readDirectory(
   if (!root.directory) special();
   const seen: Snapshot[] = [];
   const registry = new PathRegistry();
+  // Names each directory held when it was enumerated. Metadata alone can miss an
+  // addition made in the same timestamp tick as the directory's last change.
+  const listings = new Map<string, string[]>();
 
   async function* walk(parent: Snapshot, prefix: string): AsyncGenerator<IntakeMember> {
     token?.throwIfCancelled();
@@ -318,12 +321,16 @@ export async function* readDirectory(
       // Node 24 supports raw Dirent names but OpenDirOptions omits "buffer".
       // Dir has no fd API. Keep a separate no-follow guard across enumeration.
       const dir = await opendir(parent.path, { encoding: "buffer" as BufferEncoding, bufferSize: 1 });
+      const names: string[] = [];
       try {
         await check(parent, guard);
         for (;;) {
           token?.throwIfCancelled();
           const entry = await dir.read();
-          if (!entry) break;
+          if (!entry) {
+            listings.set(parent.path, names);
+            break;
+          }
           token?.throwIfCancelled();
           const bytes: unknown = entry.name;
           if (!Buffer.isBuffer(bytes)) throw new Error("Raw directory names unavailable");
@@ -334,6 +341,7 @@ export async function* readDirectory(
           if (name.includes("\\") || name.includes("/") || /^[A-Za-z]:/.test(name)) {
             throw new IntakeError("intake/path-ambiguous", "Unsafe directory component");
           }
+          names.push(name);
           const raw = prefix + name;
           const path = validateEntryPath(limits, raw);
           accounting.addMetadataBytes(BigInt(Buffer.byteLength(raw)));
@@ -375,5 +383,18 @@ export async function* readDirectory(
     await check(item);
   }
   await check(root);
+  // Re-list every directory and require exactly the names it was enumerated with.
+  for (const item of [root, ...seen]) {
+    if (!item.directory) continue;
+    token?.throwIfCancelled();
+    const expected = listings.get(item.path);
+    if (expected === undefined) changed();
+    const now = await readdir(item.path, { encoding: "buffer" }).catch(gone);
+    if (now.length !== expected.length) changed();
+    const names = now.map((bytes) => bytes.toString("utf8"));
+    const before = [...expected].sort();
+    names.sort();
+    for (let i = 0; i < names.length; i++) if (names[i] !== before[i]) changed();
+  }
   token?.throwIfCancelled();
 }

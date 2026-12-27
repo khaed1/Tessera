@@ -10,7 +10,7 @@ import { checkRecordSize, checkWriteRequest, measureCanonicalBytes, resolveLimit
   type PersistenceLimits } from "../persistence/limits.js";
 import { INTAKE_STATE_LIMITS } from "../persistence/intake-state.js";
 import { PathRegistry, validateEntryPath } from "./paths.js";
-import { DEFAULT_INTAKE_LIMITS, isIntakeErrorCode, type IntakeErrorCode } from "./policy.js";
+import { DEFAULT_INTAKE_LIMITS, isIntakeErrorCode, type IntakeErrorCode, type IntakeLimits } from "./policy.js";
 import type { IntakeScanFinding } from "./ports.js";
 
 export interface CompletedFile {
@@ -28,6 +28,8 @@ export type ProjectionInput = {
   readonly timestamp: string;
   readonly embargoUntil?: string;
   readonly operationRef?: string;
+  /** The policy the inspection ran under. Paths are re-validated against it. Defaults to `DEFAULT_INTAKE_LIMITS`. */
+  readonly intakeLimits?: Pick<IntakeLimits, "maxNestingDepth" | "maxPathBytes">;
 } & (
   | { outcome: "observed"; reasonCode?: null }
   | { outcome: "rejected"; reasonCode: IntakeErrorCode }
@@ -74,6 +76,15 @@ function digest(value: string): boolean {
 }
 
 class Overflow extends Error {}
+
+function pick(limits: ProjectionInput["intakeLimits"]): Partial<IntakeLimits> {
+  if (limits === undefined) return {};
+  const { maxNestingDepth, maxPathBytes } = limits;
+  if (!Number.isSafeInteger(maxNestingDepth) || maxNestingDepth < 1 || !Number.isSafeInteger(maxPathBytes) || maxPathBytes < 1) {
+    throw new TypeError("Invalid intake path limits");
+  }
+  return { maxNestingDepth, maxPathBytes };
+}
 
 /** Pure record construction except for fresh identities. Call only once per claimed operation. */
 export function projectIntake(input: ProjectionInput, overrides: Partial<PersistenceLimits> = {}): IntakeProjection {
@@ -150,16 +161,17 @@ function build(input: ProjectionInput, limits: PersistenceLimits, overflow: bool
   let total = measureCanonicalBytes(request, limits.maxRequestBytes, limits.maxDepth);
   let manifestBytes = checkRecordSize(manifest, limits);
   if (total > limits.maxRequestBytes) throw new Overflow();
+  const pathLimits = { ...DEFAULT_INTAKE_LIMITS, ...pick(input.intakeLimits) };
   const registry = new PathRegistry();
   for (const file of files) {
     if (!Array.isArray(file.findings) || typeof file.incomplete !== "boolean") throw new TypeError("Invalid scan");
     count += file.findings.length + Number(file.incomplete);
     if (count > limits.maxRecordsPerOperation) throw new Overflow();
-    if (typeof file.path !== "string" || file.path.length > DEFAULT_INTAKE_LIMITS.maxPathBytes ||
+    if (typeof file.path !== "string" || file.path.length > pathLimits.maxPathBytes ||
         !file.path.isWellFormed() || file.path.includes("\0") ||
         !digest(file.sha256) || (typeof file.size !== "number" && typeof file.size !== "bigint") ||
         !Number.isSafeInteger(Number(file.size)) || file.size < 0) throw new TypeError("Invalid file observation");
-    registry.register(validateEntryPath(DEFAULT_INTAKE_LIMITS, file.path));
+    registry.register(validateEntryPath(pathLimits, file.path));
     // Job 2 has no component byteLength property. Preserve it as a decimal relationship.
     const component: ManifestComponent = {
       entryKey: `file-${manifest.components.length + 1}`,
